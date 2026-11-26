@@ -1,0 +1,94 @@
+# Kabyankur (কাব্যাঙ্কুর) — Step-by-Step Implementation Plan (`plan.md`)
+
+> **Tech Stack:** Vanilla HTML5, CSS3, ES6 JavaScript + PHP 8.x (Modular MVC) + MySQL (UTF8MB4) — 100% compatible with standard cPanel/Shared Hosting.
+> **Design Reference:** Strictly follows `design.md` (Mockup V3 — Global Conservatory & Tiro Bangla).
+> **Rule:** Execute steps sequentially, verify each step before marking `[x]`, and update `handoff.md` after every step.
+
+---
+
+## Phase 1: Foundation, Database & Core Engine
+- [x] **Step 1: Project Scaffolding, `.htaccess` Routing & MySQL Schema**
+  - Create directory structure (`app/Core`, `app/Controllers`, `app/Models`, `app/Services`, `app/Helpers`, `config`, `database`, `lang`, `views`, `public/css`, `public/js`, `public/uploads`, `storage/invoices`, `storage/certificates`, `scripts`).
+  - Create root `.htaccess` (clean URL routing to `index.php`, block direct access to `config/`, `app/`, `database/`, `storage/`).
+  - Create `public/uploads/.htaccess` (disable PHP/script execution).
+  - Create `config/config.php`, `config/constants.php`, `config/database.php` (PDO MySQL `utf8mb4_unicode_ci`).
+  - Create `app/Core/Router.php`, `app/Core/Controller.php`, `app/Core/View.php`, and `index.php` entry point.
+  - Write complete `database/schema.sql` (all 19 tables) and `database/seed.sql` (default admin, sample courses, batches, CMS pages).
+
+- [ ] **Step 2: Bilingual Engine, Auth System & Unified Student Master Profile**
+  - Build `app/Core/Language.php`, `lang/bn.php`, `lang/en.php`, and global `__()` helper with automatic fallback to Bangla (`bn` default).
+  - Build `app/Helpers/functions.php` (CSRF, sanitize, flash messages, redirect) and `app/Helpers/bengali_numbers.php` (`en2bn_num()`).
+  - Build `app/Core/Auth.php` (session login, `bcrypt`, role guards for `admin` and `student`).
+  - Build `app/Models/Student.php` with Master Profile (`REC-YYYY-XXX` ID generator, photo upload validation, guardian, hometown, address, WhatsApp, email, welcome kit fields).
+  - Build `app/Controllers/AuthController.php` and responsive `views/auth/login.php`, `views/auth/register.php`.
+
+- [ ] **Step 3: Shared Design CSS & Public Website (CMS-Managed)**
+  - Extract Mockup V3 styles into `public/css/style.css` and `public/js/app.js` matching `design.md` (`Tiro Bangla` + `Plus Jakarta Sans`, mobile drawer, responsive breakpoints).
+  - Build `app/Models/CmsContent.php`, `app/Models/Batch.php`, `app/Models/SupportTicket.php`.
+  - Build `app/Controllers/HomeController.php` and `views/layouts/public.php`.
+  - Build public views: `home.php` (Mockup V3 layout wired to live DB), `about.php`, `courses.php` (syllabus, fees, 2 exams/year overview, welcome kit), `slots.php` (live seat counts + direct enroll), and `contact.php` (pre-enrollment inquiry / alternate slot request form).
+
+---
+
+## Phase 2: Scheduling, Google Calendar & Student Portal Core
+- [ ] **Step 4: Tutor Google Calendar OAuth Sync & Batch/Slot Management**
+  - Build `app/Services/GoogleCalendarService.php` (pure-PHP cURL OAuth2 refresh token flow + event CRUD).
+  - Build `app/Controllers/GoogleCalendarController.php` (Tutor OAuth connect/callback + Student optional Google sync & `.ics` WebCal feed).
+  - Build `app/Models/Batch.php` & `app/Controllers/BatchController.php` (Group batches & Personal 1-on-1 slots, seat limits, calendar conflict check).
+  - Build Admin batch/slot management views (`views/admin/batches/`).
+
+- [ ] **Step 5: Class Reschedule, Cancellation & 1-on-1 Absence Workflow**
+  - Build `app/Models/ClassSession.php`, `app/Models/SessionRequest.php`, and `app/Services/MailService.php` (PHPMailer/SMTP wrapper).
+  - Build `app/Controllers/ClassScheduleController.php`:
+    - Tutor 1-click "Mark Class Off (Cancelled)" or "Reschedule" on Group/Personal sessions (auto-updates Google Calendar, posts highlighted Announcement banner, emails affected students).
+    - Student 1-on-1 absence / alternate slot request form + Tutor 1-click Approve/Reject workflow.
+
+- [ ] **Step 6: Student Portal Shell, Dashboard, Announcements & 15th Fee Gate**
+  - Build `public/css/portal.css` & `public/js/portal.js` adhering to `design.md`.
+  - Build `views/layouts/student.php` (responsive sidebar + mobile drawer + language toggle).
+  - Build `app/Models/Announcement.php` and `FeeGate` helper (`isMeetLinkAllowed($studentId)` enforcing 15th-of-the-month unpaid lockout + Grace Override check).
+  - Build `app/Controllers/StudentController.php` and views: `dashboard.php` (fee status, upcoming classes, notices, open exams), `announcements.php` (smart Google Meet URL vs Paywall banner), `profile.php` (contact updates + certificate-critical fields locked behind admin approval).
+
+---
+
+## Phase 3: Learning Resources, Billing & Assessments
+- [ ] **Step 7: Digital Library (YouTube, Google Drive Audio & Poem Lyrics)**
+  - Build `app/Models/LibraryItem.php` and `app/Controllers/LibraryController.php`.
+  - Build `views/student/library.php` (course/batch-scoped tabs: embedded unlisted YouTube videos, Google Drive audio player, clean Bangla/English Poem Lyrics reader, Drive PDF viewer).
+  - Build `views/admin/library/` CRUD manager (publish/unpublish, tag by course/batch).
+
+- [ ] **Step 8: Vacation & Annual Holiday Calendar**
+  - Build `app/Models/Vacation.php` and `app/Controllers/VacationController.php`.
+  - Build `views/student/vacations.php` (bilingual holiday calendar) and `views/admin/vacations.php` (manage breaks, auto-mark coinciding sessions as "No Class / Holiday", optional school-wide notice).
+
+- [ ] **Step 9: Fee Payments, Invoicing Ledger & Bangla PDF Generator**
+  - Bundle/configure `mPDF` with Bengali TTF (`Tiro Bangla` / `Hind Siliguri`) and `useOTL => 0xFF` in `app/Services/PdfService.php`.
+  - Build `views/pdf/invoice.php` (Bangla/English invoice template).
+  - Build `app/Models/FeeInvoice.php`, `app/Services/PaymentService.php`, `app/Controllers/FeeController.php` (Online gateway checkout + webhook, offline UPI/cash manual entry, Grace Override toggle).
+  - Build `views/student/fees.php` (pay now, payment history, PDF invoice download) and `views/admin/fees/` (monthly tracker, manual entry, grace override).
+
+- [ ] **Step 10: Biannual Exams, Results & Hybrid Certificate Engine**
+  - Build `app/Models/Exam.php`, `ExamRegistration.php`, `ExamResult.php`, `Certificate.php`.
+  - Build `app/Controllers/ExamController.php` & `CertificateController.php`.
+  - Build `views/student/exams/` (Term 1 & Term 2 biannual cycles, pre-filled registration forms, optional exam fee), `views/student/results.php` (marks, grade, distinction, tutor remarks, downloadable result sheet), `views/student/certificates.php`.
+  - Build `views/pdf/certificate_template.php` (Landscape A4 ornate certificate with QR code) + public `/verify-certificate/{cert_no}` verification route.
+  - Build `views/admin/exams/` & `views/admin/certificates/` (exam builder, bulk/individual marks entry, auto-generate certificates + manual PDF/image upload).
+
+---
+
+## Phase 4: Operations, Admin CMS & Shared Hosting Deployment
+- [ ] **Step 11: Welcome Kit Tracker & Support Desk System**
+  - Build `app/Models/WelcomeKit.php` & `SupportTicket.php`, `WelcomeKitController.php` & `SupportController.php`.
+  - Build `views/student/welcome_kit.php` & `support.php`.
+  - Build `views/admin/welcome_kits.php` (size counts summary/export, Pending/Dispatched/Delivered status + courier tracking) and `views/admin/support_inbox.php` (visitor & student tickets + email reply).
+
+- [ ] **Step 12: Admin Control Panel Dashboard, Directory & Bilingual CMS**
+  - Build `views/layouts/admin.php` and `app/Controllers/AdminController.php`.
+  - Build `views/admin/dashboard.php` (KPIs: active students, monthly collections vs due, today's classes, pending 1-on-1 requests, open tickets).
+  - Build `views/admin/students/` (searchable/filterable Student Directory by batch, fee status, hometown + profile lock approval).
+  - Build `views/admin/cms/edit_page.php` (bilingual CMS editor for Home, About, Courses, Contact) and `views/admin/settings.php` (school info, SMTP, Google OAuth, payment gateway keys).
+
+- [ ] **Step 13: Shared Hosting Cron, Security Hardening & Verification**
+  - Create `scripts/cron_daily.php` (16th-of-month overdue flagging, upcoming class reminders, invoice generation).
+  - Create `docs/SHARED_HOSTING_SETUP.md` (cPanel MySQL import, folder permissions, cron setup).
+  - Verify responsive layouts across all portal/public pages with Playwright, verify Bangla PDF conjunct rendering, and test 15th-of-month fee gate edge cases.
