@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>কাব্যাঙ্কুর | ডিজাইন প্রেজেন্টেশন ও ক্লায়েন্ট প্রিভিউ হাব</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Tiro+Bangla&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --gold: #F5A623;
+      --gold-dark: #D48806;
+      --charcoal: #141517;
+      --surface: #1E2024;
+      --card: #272A30;
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #F1F3F7;
+      --text-muted: #9DA3AF;
+      --radius: 12px;
+      --transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--charcoal);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Top Control Bar */
+    .showcase-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      z-index: 100;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-title img {
+      height: 38px;
+      width: auto;
+    }
+
+    .brand-title h1 {
+      font-size: 17px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .brand-title span {
+      font-size: 12px;
+      color: var(--gold);
+      background: rgba(245, 166, 35, 0.15);
+      border: 1px solid rgba(245, 166, 35, 0.3);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    /* Design Selectors */
+    .variant-selector {
+      display: flex;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .variant-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 7px 16px;
+      border-radius: 20px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .variant-btn:hover {
+      color: #FFFFFF;
+    }
+
+    .variant-btn.active {
+      background: var(--gold);
+      color: #000000;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(245, 166, 35, 0.35);
+    }
+
+    /* Device Toggles */
+    .controls-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .device-switcher {
+      display: flex;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+    }
+
+    .device-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: var(--transition);
+    }
+
+    .device-btn.active, .device-btn:hover {
+      background: var(--card);
+      color: #FFFFFF;
+    }
+
+    .open-full-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid var(--border);
+      color: #FFFFFF;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: var(--transition);
+    }
+
+    .open-full-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Viewport Area */
+    .preview-canvas {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      background: #0E0F11;
+      position: relative;
+    }
+
+    .frame-wrapper {
+      width: 100%;
+      height: 100%;
+      transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1), height 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      border-radius: var(--radius);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      overflow: hidden;
+    }
+
+    .frame-wrapper.mobile {
+      width: 390px;
+      height: 844px;
+      max-height: 95%;
+      border-radius: 40px;
+      border: 10px solid #272A30;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+    }
+
+    .frame-wrapper.tablet {
+      width: 768px;
+      height: 92%;
+      border-radius: 24px;
+      border: 8px solid #272A30;
+    }
+
+    .frame-wrapper.desktop {
+      width: 100%;
+      height: 100%;
+      border-radius: 8px;
+      border: none;
+    }
+
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      background: #FAF7F2;
+    }
+
+    /* Bottom Info & Spec Drawer */
+    .info-footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 10px 24px;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text-muted);
+    }
+
+    .badge-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: #27AE60;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Controller -->
+  <header class="showcase-header">
+    <div class="brand-title">
+      <img src="images/logo.png" alt="কাব্যাঙ্কুর" onerror="this.src='logo.png'">
+      <div>
+        <h1>কাব্যাঙ্কুর আবৃত্তি একাডেমি</h1>
+        <small style="color: #9DA3AF; font-size: 11px;">Client Design Review Hub</small>
+      </div>
+      <span>3 Mockup Options</span>
+    </div>
+
+    <!-- Variant Switcher -->
+    <div class="variant-selector">
+      <button class="variant-btn active" onclick="switchVariant('mockup_home_v3.html', this, 'Option 3: Global Academy (Tiro Bangla & Preply/MasterClass UX)')">
+        ⭐ Option 3: Global Academy (Tiro Bangla)
+      </button>
+      <button class="variant-btn" onclick="switchVariant('mockup_home_v2.html', this, 'Option 2: Dynamic Banners & Performance Gallery')">
+        Option 2: Banners & Gallery
+      </button>
+      <button class="variant-btn" onclick="switchVariant('mockup_home.html', this, 'Option 1: Clean Literary Sans & Studio Card')">
+        Option 1: Clean Studio Sans
+      </button>
+    </div>
+
+    <!-- Device & Fullscreen Controls -->
+    <div class="controls-right">
+      <div class="device-switcher">
+        <button class="device-btn active" onclick="setDevice('desktop', this)">💻 Desktop</button>
+        <button class="device-btn" onclick="setDevice('tablet', this)">📱 Tablet (768px)</button>
+        <button class="device-btn" onclick="setDevice('mobile', this)">📲 Mobile (390px)</button>
+      </div>
+
+      <a id="fullscreen-link" href="mockup_home_v3.html" target="_blank" class="open-full-btn">
+        ↗ Open Standalone
+      </a>
+    </div>
+  </header>
+
+  <!-- Interactive Canvas Frame -->
+  <main class="preview-canvas">
+    <div class="frame-wrapper desktop" id="frame-wrapper">
+      <iframe id="preview-iframe" src="mockup_home_v3.html" title="Client Mockup Preview"></iframe>
+    </div>
+  </main>
+
+  <!-- Footer Specs -->
+  <footer class="info-footer">
+    <div>
+      <span class="badge-dot"></span>
+      <span id="current-design-name" style="color: #FFFFFF; font-weight: 600;">Option 3: Global Academy (Tiro Bangla + Plus Jakarta Sans)</span>
+      &nbsp;—&nbsp;
+      <span style="color: var(--text-muted);">Fully Responsive (Playwright Verified) • 1-Click বাংলা / English Toggle</span>
+    </div>
+    <div>
+      <span style="color: var(--gold);">Tip:</span> Click <strong>"📲 Mobile"</strong> above to demo smartphone view, or <strong>"↗ Open Standalone"</strong> to present in full browser.
+    </div>
+  </footer>
+
+  <script>
+    function switchVariant(url, btn, desc) {
+      document.querySelectorAll('.variant-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('preview-iframe').src = url;
+      document.getElementById('fullscreen-link').href = url;
+      document.getElementById('current-design-name').innerText = desc;
+    }
+
+    function setDevice(device, btn) {
+      document.querySelectorAll('.device-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const wrapper = document.getElementById('frame-wrapper');
+      wrapper.className = 'frame-wrapper ' + device;
+    }
+  </script>
+</body>
+</html>

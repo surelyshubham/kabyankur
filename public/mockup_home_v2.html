@@ -1,0 +1,1576 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>কাব্যাঙ্কুর আবৃত্তি একাডেমি | Kabyankur Recitation Academy - Premium Mockup V2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --color-gold: #F5A623;
+      --color-gold-dark: #D48806;
+      --color-gold-light: #FFF7E6;
+      --color-amber-glow: rgba(245, 166, 35, 0.25);
+      --color-dark: #121316;
+      --color-dark-surface: #1A1C20;
+      --color-dark-elevated: #24272E;
+      --color-ink: #1C1E21;
+      --color-ink-muted: #656A73;
+      --color-bg-ivory: #FAF7F2;
+      --color-white: #FFFFFF;
+      --color-border: #E8E2D5;
+      --color-border-dark: rgba(255, 255, 255, 0.1);
+      --color-success: #27AE60;
+      
+      --font-bn: 'Hind Siliguri', sans-serif;
+      --font-en: 'Plus Jakarta Sans', sans-serif;
+      --font-serif: 'Playfair Display', serif;
+
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.06);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
+      --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.12);
+      --shadow-gold: 0 10px 30px rgba(245, 166, 35, 0.35);
+
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 22px;
+      --radius-full: 9999px;
+      --transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      overflow-x: hidden;
+      max-width: 100%;
+    }
+
+    body {
+      background-color: var(--color-bg-ivory);
+      color: var(--color-ink);
+      font-family: var(--font-bn);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body.lang-en {
+      font-family: var(--font-en);
+    }
+
+    /* Container Utility */
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Top Strip */
+    .top-strip {
+      background: var(--color-dark);
+      color: #D1D5DB;
+      font-size: 13px;
+      padding: 8px 24px;
+      border-bottom: 1px solid rgba(245, 166, 35, 0.3);
+    }
+
+    .top-strip-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .lang-switcher {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(245, 166, 35, 0.6);
+      border-radius: 20px;
+      padding: 2px;
+      cursor: pointer;
+    }
+
+    .lang-opt {
+      padding: 3px 12px;
+      border-radius: 16px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #E5E7EB;
+      transition: var(--transition);
+      user-select: none;
+    }
+
+    .lang-opt.active {
+      background: var(--color-gold);
+      color: var(--color-dark);
+    }
+
+    /* Main Navbar */
+    .navbar {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      border-bottom: 1px solid var(--color-border);
+      padding: 14px 0;
+      transition: var(--transition);
+    }
+
+    .nav-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand-logo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+
+    .brand-logo-wrap img {
+      height: 52px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.08));
+    }
+
+    .nav-menu {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      list-style: none;
+    }
+
+    .nav-menu a {
+      color: var(--color-ink);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 15px;
+      transition: var(--transition);
+      position: relative;
+    }
+
+    .nav-menu a:hover,
+    .nav-menu a.active {
+      color: var(--color-gold-dark);
+    }
+
+    .nav-menu a.active::after {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: var(--color-gold);
+      border-radius: 2px;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 24px;
+      border-radius: 10px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      font-size: 14.5px;
+      transition: var(--transition);
+      border: none;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #F8B133 0%, #E69512 100%);
+      color: var(--color-dark);
+      box-shadow: var(--shadow-gold);
+    }
+
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 35px rgba(245, 166, 35, 0.45);
+      background: linear-gradient(135deg, #FFBD4A 0%, #EDA01C 100%);
+    }
+
+    .btn-dark-outline {
+      background: transparent;
+      color: var(--color-ink);
+      border: 1.5px solid var(--color-ink);
+    }
+
+    .btn-dark-outline:hover {
+      background: var(--color-dark);
+      color: #FFFFFF;
+    }
+
+    .btn-white-glass {
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(8px);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-white-glass:hover {
+      background: rgba(255, 255, 255, 0.28);
+      border-color: rgba(255, 255, 255, 0.6);
+      transform: translateY(-2px);
+    }
+
+    /* HERO BANNER SLIDER */
+    .hero-banner-section {
+      position: relative;
+      background: var(--color-dark);
+      color: #FFFFFF;
+      min-height: 600px;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .hero-slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.8s ease-in-out, transform 8s ease-out;
+      transform: scale(1.0);
+    }
+
+    .hero-slide.active {
+      opacity: 1;
+      visibility: visible;
+      transform: scale(1.0);
+    }
+
+    .hero-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, rgba(18, 19, 22, 0.94) 0%, rgba(18, 19, 22, 0.82) 48%, rgba(18, 19, 22, 0.45) 100%);
+      z-index: 2;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 5;
+      padding: 80px 0;
+      max-width: 720px;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(245, 166, 35, 0.15);
+      border: 1px solid rgba(245, 166, 35, 0.5);
+      color: var(--color-gold);
+      padding: 6px 16px;
+      border-radius: var(--radius-full);
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 22px;
+      backdrop-filter: blur(6px);
+    }
+
+    .hero-title {
+      font-size: 50px;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 20px;
+      color: #FFFFFF;
+      letter-spacing: -0.5px;
+    }
+
+    .hero-title span {
+      background: linear-gradient(135deg, #F8B133 0%, #FFD680 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: inline-block;
+    }
+
+    .hero-desc {
+      font-size: 18px;
+      line-height: 1.7;
+      color: #D1D5DB;
+      margin-bottom: 34px;
+      max-width: 640px;
+    }
+
+    .hero-btns {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 40px;
+    }
+
+    /* Slider Indicators */
+    .slider-dots {
+      position: absolute;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+      z-index: 10;
+    }
+
+    .dot {
+      width: 32px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 4px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .dot.active {
+      background: var(--color-gold);
+      width: 48px;
+    }
+
+    /* Floating Stats Bar */
+    .stats-strip {
+      background: var(--color-white);
+      border-bottom: 1px solid var(--color-border);
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      z-index: 10;
+      margin-top: -30px;
+      border-radius: var(--radius-md);
+      padding: 24px 32px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      align-items: center;
+    }
+
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      border-right: 1px solid var(--color-border);
+      padding-right: 20px;
+    }
+
+    .stat-item:last-child {
+      border-right: none;
+      padding-right: 0;
+    }
+
+    .stat-icon {
+      width: 46px;
+      height: 46px;
+      background: var(--color-gold-light);
+      border: 1px solid rgba(245, 166, 35, 0.3);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .stat-number {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--color-ink);
+      line-height: 1.1;
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: var(--color-ink-muted);
+      font-weight: 600;
+    }
+
+    /* SECTION BASICS */
+    .section {
+      padding: 80px 0;
+    }
+
+    .section-title-wrap {
+      text-align: center;
+      max-width: 700px;
+      margin: 0 auto 52px;
+    }
+
+    .pill-label {
+      display: inline-block;
+      background: var(--color-gold-light);
+      border: 1px solid rgba(245, 166, 35, 0.4);
+      color: var(--color-gold-dark);
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--color-ink);
+      line-height: 1.25;
+      margin-bottom: 14px;
+    }
+
+    .section-subtitle {
+      font-size: 16.5px;
+      color: var(--color-ink-muted);
+      line-height: 1.6;
+    }
+
+    /* RICH GALLERY SECTION */
+    .gallery-section {
+      background: #FFFFFF;
+      border-top: 1px solid var(--color-border);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .gallery-filter-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 36px;
+    }
+
+    .filter-btn {
+      background: var(--color-bg-ivory);
+      border: 1.5px solid var(--color-border);
+      color: var(--color-ink);
+      padding: 8px 20px;
+      border-radius: var(--radius-full);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .filter-btn.active,
+    .filter-btn:hover {
+      background: var(--color-dark);
+      color: #FFFFFF;
+      border-color: var(--color-dark);
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+
+    .gallery-item {
+      position: relative;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      height: 270px;
+      cursor: pointer;
+      group: relative;
+    }
+
+    .gallery-item.span-2 {
+      grid-column: span 2;
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .gallery-item:hover img {
+      transform: scale(1.08);
+    }
+
+    .gallery-item-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.05) 0%, rgba(18, 19, 22, 0.88) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 20px;
+      color: #FFFFFF;
+      transition: var(--transition);
+    }
+
+    .gallery-tag {
+      display: inline-block;
+      align-self: flex-start;
+      background: var(--color-gold);
+      color: var(--color-dark);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .gallery-caption {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .gallery-subtext {
+      font-size: 12.5px;
+      color: #D1D5DB;
+      margin-top: 4px;
+    }
+
+    /* TUTOR & PEDAGOGY HERO CARD */
+    .tutor-section {
+      background: linear-gradient(180deg, #FAF7F2 0%, #F5EFE6 100%);
+    }
+
+    .tutor-card {
+      background: #FFFFFF;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+    }
+
+    .tutor-image-wrap {
+      position: relative;
+      min-height: 420px;
+    }
+
+    .tutor-image-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .tutor-badge-float {
+      position: absolute;
+      bottom: 24px;
+      left: 24px;
+      background: rgba(18, 19, 22, 0.9);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(245, 166, 35, 0.4);
+      color: #FFFFFF;
+      padding: 12px 20px;
+      border-radius: 12px;
+    }
+
+    .tutor-body {
+      padding: 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .tutor-creds {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin: 28px 0;
+    }
+
+    .cred-item {
+      background: var(--color-bg-ivory);
+      border: 1px solid var(--color-border);
+      border-radius: 10px;
+      padding: 14px 18px;
+    }
+
+    .cred-item strong {
+      display: block;
+      color: var(--color-ink);
+      font-size: 15px;
+    }
+
+    .cred-item span {
+      font-size: 12.5px;
+      color: var(--color-ink-muted);
+    }
+
+    /* COURSES GRID */
+    .courses-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+    }
+
+    .course-card {
+      background: #FFFFFF;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .course-card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-lg);
+      border-color: var(--color-gold);
+    }
+
+    .course-thumb-wrap {
+      position: relative;
+      height: 200px;
+      overflow: hidden;
+    }
+
+    .course-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+
+    .course-card:hover .course-thumb-wrap img {
+      transform: scale(1.06);
+    }
+
+    .course-badge {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: rgba(18, 19, 22, 0.85);
+      color: var(--color-gold);
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      backdrop-filter: blur(4px);
+    }
+
+    .course-content {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+      justify-content: space-between;
+    }
+
+    .course-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--color-ink);
+    }
+
+    .course-desc {
+      font-size: 14px;
+      color: var(--color-ink-muted);
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .course-perks {
+      list-style: none;
+      margin-bottom: 22px;
+      font-size: 13.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .course-perks li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--color-ink);
+    }
+
+    .course-footer {
+      border-top: 1px solid var(--color-border);
+      padding-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .course-price {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--color-ink);
+    }
+
+    /* WELCOME KIT SHOWCASE (PREMIUM PHOTO STYLE) */
+    .welcome-kit-section {
+      background: var(--color-dark);
+      color: #FFFFFF;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kit-visual-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .kit-mockup-frame {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid rgba(245, 166, 35, 0.3);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+      height: 440px;
+    }
+
+    .kit-mockup-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .kit-mockup-overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: linear-gradient(180deg, transparent 0%, rgba(18, 19, 22, 0.95) 100%);
+      padding: 30px;
+    }
+
+    /* TESTIMONIALS CAROUSEL */
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .testimonial-card {
+      background: #FFFFFF;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 32px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+    }
+
+    .testimonial-quote {
+      font-size: 15px;
+      color: var(--color-ink);
+      line-height: 1.7;
+      margin-bottom: 24px;
+      font-style: italic;
+    }
+
+    .student-meta {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .student-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--color-gold);
+    }
+
+    /* FOOTER */
+    footer {
+      background: #0E0F11;
+      color: #9CA3AF;
+      padding: 70px 0 30px;
+      border-top: 4px solid var(--color-gold);
+      font-size: 14.5px;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1fr;
+      gap: 40px;
+      margin-bottom: 50px;
+    }
+
+    .footer-col h4 {
+      color: #FFFFFF;
+      font-size: 17px;
+      margin-bottom: 20px;
+    }
+
+    .footer-col ul {
+      list-style: none;
+    }
+
+    .footer-col ul li {
+      margin-bottom: 10px;
+    }
+
+    .footer-col ul li a {
+      color: #9CA3AF;
+      text-decoration: none;
+      transition: var(--transition);
+    }
+
+    .footer-col ul li a:hover {
+      color: var(--color-gold);
+    }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    /* Mobile Hamburger & Drawer */
+    .mobile-menu-btn {
+      display: none;
+      background: var(--color-white);
+      border: 1.5px solid var(--color-ink);
+      border-radius: 10px;
+      width: 44px;
+      height: 44px;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      cursor: pointer;
+      color: var(--color-ink);
+    }
+
+    .mobile-drawer {
+      display: none;
+      background: var(--color-white);
+      border-bottom: 1px solid var(--color-border);
+      box-shadow: var(--shadow-md);
+      padding: 16px 20px 22px;
+      position: sticky;
+      top: 72px;
+      z-index: 199;
+    }
+
+    .mobile-drawer.open {
+      display: block;
+    }
+
+    .mobile-drawer ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .mobile-drawer ul a {
+      display: block;
+      padding: 11px 14px;
+      border-radius: 8px;
+      text-decoration: none;
+      color: var(--color-ink);
+      font-weight: 600;
+      background: var(--color-bg-ivory);
+    }
+
+    .mobile-drawer-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 1024px) {
+      .hero-title { font-size: 38px; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 18px; }
+      .stat-item { border-right: none; padding-right: 0; min-width: 0; }
+      .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+      .tutor-card { grid-template-columns: 1fr; }
+      .tutor-image-wrap { min-height: 300px; max-height: 380px; }
+      .tutor-body { padding: 32px; }
+      .courses-grid, .testimonials-grid, .kit-visual-grid { grid-template-columns: repeat(2, 1fr); gap: 20px; }
+      .kit-visual-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      .nav-menu, .nav-actions { display: none; }
+      .mobile-menu-btn { display: inline-flex; }
+    }
+
+    @media (max-width: 768px) {
+      .container { padding: 0 16px; }
+      .section { padding: 52px 0; }
+      .section-title { font-size: 28px; }
+      .courses-grid, .testimonials-grid { grid-template-columns: 1fr; }
+      .hero-banner-section { min-height: 500px; }
+      .hero-content { padding: 52px 0 64px; }
+      .hero-title { font-size: 32px; }
+      .hero-desc { font-size: 16px; }
+      .stats-strip { padding: 20px; margin-top: -20px; }
+    }
+
+    @media (max-width: 560px) {
+      .top-strip { padding: 8px 16px; font-size: 12px; }
+      .top-strip-inner { justify-content: center; text-align: center; }
+      .brand-logo-wrap img { height: 40px; }
+      .hero-title { font-size: 27px; }
+      .hero-btns { flex-direction: column; align-items: stretch; }
+      .hero-btns .btn { width: 100%; }
+      .stats-grid { grid-template-columns: 1fr; gap: 14px; }
+      .stat-item { border-bottom: 1px solid var(--color-border); padding-bottom: 12px; }
+      .stat-item:last-child { border-bottom: none; padding-bottom: 0; }
+      .gallery-grid { grid-template-columns: 1fr; }
+      .gallery-item.span-2 { grid-column: span 1; }
+      .gallery-item { height: 220px; }
+      .tutor-body { padding: 22px 18px; }
+      .tutor-creds { grid-template-columns: 1fr; gap: 12px; }
+      .kit-mockup-frame { height: 320px; }
+      .footer-grid { grid-template-columns: 1fr; gap: 28px; }
+      .footer-bottom { flex-direction: column; text-align: center; }
+      .mobile-drawer-actions { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Strip -->
+  <div class="top-strip">
+    <div class="top-strip-inner">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <span style="background: var(--color-gold); color: #000; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 4px;">NEW</span>
+        <span data-bn="২০২৬ সালের নতুন আবৃত্তি ব্যাচে সীমিত আসনে সরাসরি ভর্তি চলছে।" data-en="Admissions Open for 2026 Recitation Batches. Limited Slots.">
+          ২০২৬ সালের নতুন আবৃত্তি ব্যাচে সীমিত আসনে সরাসরি ভর্তি চলছে।
+        </span>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 18px;">
+        <span>📞 Helpline: <strong>+91 98765 43210</strong></span>
+        <!-- Language Switcher -->
+        <div class="lang-switcher" onclick="toggleLanguage()">
+          <span class="lang-opt active" id="btn-bn">বাংলা</span>
+          <span class="lang-opt" id="btn-en">English</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#" class="brand-logo-wrap">
+        <img src="images/logo.png" alt="কাব্যাঙ্কুর লোগো" onerror="this.src='logo.png'">
+      </a>
+
+      <ul class="nav-menu">
+        <li><a href="#" class="active" data-bn="হোম" data-en="Home">হোম</a></li>
+        <li><a href="#about-tutor" data-bn="শিক্ষক ও শিক্ষাপদ্ধতি" data-en="Pedagogy & Tutor">শিক্ষক ও শিক্ষাপদ্ধতি</a></li>
+        <li><a href="#courses" data-bn="কোর্স সমূহ" data-en="Courses">কোর্স সমূহ</a></li>
+        <li><a href="#gallery" data-bn="মঞ্চ ও গ্যালারি" data-en="Gallery">মঞ্চ ও গ্যালারি</a></li>
+        <li><a href="#welcome-kit" data-bn="ওয়েলকাম কিট" data-en="Welcome Kit">ওয়েলকাম কিট</a></li>
+        <li><a href="#contact" data-bn="যোগাযোগ" data-en="Contact">যোগাযোগ</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="#portal" class="btn btn-dark-outline" data-bn="স্টুডেন্ট লগইন" data-en="Student Portal">স্টুডেন্ট লগইন</a>
+        <a href="#courses" class="btn btn-gold" data-bn="ভর্তি ও স্লট দেখুন →" data-en="Enroll Now →">ভর্তি ও স্লট দেখুন →</a>
+      </div>
+
+      <button class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Toggle Menu" id="mobile-menu-toggle">☰</button>
+    </div>
+  </header>
+
+  <nav class="mobile-drawer" id="mobile-drawer">
+    <ul>
+      <li><a href="#" onclick="closeMobileMenu()" data-bn="হোম" data-en="Home">হোম</a></li>
+      <li><a href="#about-tutor" onclick="closeMobileMenu()" data-bn="শিক্ষক ও শিক্ষাপদ্ধতি" data-en="Pedagogy & Tutor">শিক্ষক ও শিক্ষাপদ্ধতি</a></li>
+      <li><a href="#courses" onclick="closeMobileMenu()" data-bn="কোর্স সমূহ" data-en="Courses">কোর্স সমূহ</a></li>
+      <li><a href="#gallery" onclick="closeMobileMenu()" data-bn="মঞ্চ ও গ্যালারি" data-en="Gallery">মঞ্চ ও গ্যালারি</a></li>
+      <li><a href="#welcome-kit" onclick="closeMobileMenu()" data-bn="ওয়েলকাম কিট" data-en="Welcome Kit">ওয়েলকাম কিট</a></li>
+      <li><a href="#contact" onclick="closeMobileMenu()" data-bn="যোগাযোগ" data-en="Contact">যোগাযোগ</a></li>
+    </ul>
+    <div class="mobile-drawer-actions">
+      <a href="#portal" class="btn btn-dark-outline" onclick="closeMobileMenu()" data-bn="স্টুডেন্ট লগইন" data-en="Student Portal">স্টুডেন্ট লগইন</a>
+      <a href="#courses" class="btn btn-gold" onclick="closeMobileMenu()" data-bn="ভর্তি ও স্লট দেখুন →" data-en="Enroll Now →">ভর্তি ও স্লট দেখুন →</a>
+    </div>
+  </nav>
+
+  <!-- HERO BANNER SECTION WITH CAROUSEL -->
+  <section class="hero-banner-section">
+    <!-- Slide 1: Acoustic Studio / Vocal Art -->
+    <div class="hero-slide active" id="slide-0" style="background-image: url('https://images.unsplash.com/photo-1590602847861-f357a9332bbc?auto=format&fit=crop&w=1600&q=80');"></div>
+    <!-- Slide 2: Stage Recitation Performance -->
+    <div class="hero-slide" id="slide-1" style="background-image: url('https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1600&q=80');"></div>
+    <!-- Slide 3: Teacher & Mentorship Learning -->
+    <div class="hero-slide" id="slide-2" style="background-image: url('https://images.unsplash.com/photo-1577896851231-70ef18881754?auto=format&fit=crop&w=1600&q=80');"></div>
+
+    <div class="hero-overlay"></div>
+
+    <div class="container" style="position: relative; z-index: 5;">
+      <div class="hero-content">
+        <div class="hero-eyebrow">
+          <span>🎙️</span>
+          <span data-bn="অনলাইন আবৃত্তি ও বাচনিক শিল্প বিদ্যাপীঠ" data-en="Premier Online Recitation & Vocal Art Academy">
+            অনলাইন আবৃত্তি ও বাচনিক শিল্প বিদ্যাপীঠ
+          </span>
+        </div>
+
+        <h1 class="hero-title" id="hero-headline" 
+            data-bn="শব্দে জাগুক প্রাণ, <br>ছন্দে ফুটুক <span>কাব্যাঙ্কুর</span>" 
+            data-en="Awaken the Soul of Words, <br>Let Verse Bloom at <span>Kabyankur</span>">
+          শব্দে জাগুক প্রাণ, <br>ছন্দে ফুটুক <span>কাব্যাঙ্কুর</span>
+        </h1>
+
+        <p class="hero-desc" id="hero-subtext"
+           data-bn="বাংলা কবিতার শুদ্ধ উচ্চারণ, কণ্ঠের শক্তি এবং ছন্দোবদ্ধ বাচনিক শিল্পের পূর্ণাঙ্গ অনুশীলন। সরাসরি শিক্ষকের সান্নিধ্যে গ্রুপ ও নমনীয় ১-অন-১ ক্লাসে নিজেকে গড়ে তুলুন আত্মবিশ্বাসী আবৃত্তিশিল্পী হিসেবে।"
+           data-en="Comprehensive training in authentic Bengali phonetics, vocal resonance, and poetic rhythm. Learn directly from expert instructors in structured group batches and personalized 1-on-1 sessions.">
+          বাংলা কবিতার শুদ্ধ উচ্চারণ, কণ্ঠের শক্তি এবং ছন্দোবদ্ধ বাচনিক শিল্পের পূর্ণাঙ্গ অনুশীলন। সরাসরি শিক্ষকের সান্নিধ্যে গ্রুপ ও নমনীয় ১-অন-১ ক্লাসে নিজেকে গড়ে তুলুন আত্মবিশ্বাসী আবৃত্তিশিল্পী হিসেবে।
+        </p>
+
+        <div class="hero-btns">
+          <a href="#courses" class="btn btn-gold" style="padding: 14px 32px; font-size: 16px;" data-bn="উন্মুক্ত ব্যাচ ও আসন বুকিং →" data-en="Explore Open Batches →">
+            উন্মুক্ত ব্যাচ ও আসন বুকিং →
+          </a>
+          <a href="#gallery" class="btn btn-white-glass" style="padding: 14px 28px; font-size: 16px;" data-bn="▶ মঞ্চ আবৃত্তি দেখুন" data-en="▶ Watch Performances">
+            ▶ মঞ্চ আবৃত্তি দেখুন
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Carousel Dots -->
+    <div class="slider-dots">
+      <div class="dot active" onclick="setSlide(0)"></div>
+      <div class="dot" onclick="setSlide(1)"></div>
+      <div class="dot" onclick="setSlide(2)"></div>
+    </div>
+  </section>
+
+  <!-- FLOATING STATS BAR -->
+  <div class="container">
+    <div class="stats-strip">
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-icon">🎓</div>
+          <div>
+            <div class="stat-number">৫০০+</div>
+            <div class="stat-label" data-bn="সফল শিক্ষার্থী ও আবৃত্তিশিল্পী" data-en="Trained Reciters">সফল শিক্ষার্থী ও আবৃত্তিশিল্পী</div>
+          </div>
+        </div>
+
+        <div class="stat-item">
+          <div class="stat-icon">🏆</div>
+          <div>
+            <div class="stat-number">২ বার</div>
+            <div class="stat-label" data-bn="বার্ষিক মূল্যায়ন ও ডিজিটাল সনদ" data-en="Biannual Formal Exams">বার্ষিক মূল্যায়ন ও ডিজিটাল সনদ</div>
+          </div>
+        </div>
+
+        <div class="stat-item">
+          <div class="stat-icon">📅</div>
+          <div>
+            <div class="stat-number">১০০%</div>
+            <div class="stat-label" data-bn="গুগল ক্যালেন্ডার লাইভ সিঙ্ক" data-en="Google Calendar Auto-Sync">গুগল ক্যালেন্ডার লাইভ সিঙ্ক</div>
+          </div>
+        </div>
+
+        <div class="stat-item">
+          <div class="stat-icon">🎁</div>
+          <div>
+            <div class="stat-number">বিনামূল্যে</div>
+            <div class="stat-label" data-bn="টি-শার্ট ও উত্তরীয় ওয়েলকাম কিট" data-en="T-Shirt & Uttoriyo Kit">টি-শার্ট ও উত্তরীয় ওয়েলকাম কিট</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RICH PHOTO & PERFORMANCE GALLERY -->
+  <section class="section gallery-section" id="gallery">
+    <div class="container">
+      <div class="section-title-wrap">
+        <span class="pill-label" data-bn="শিল্প ও সাধনা" data-en="Moments & Milestones">শিল্প ও সাধনা</span>
+        <h2 class="section-title" data-bn="মঞ্চ, স্টুডিও ও শিক্ষার্থীদের সাফল্য গাঁথা" data-en="Stage, Studio & Student Performances">মঞ্চ, স্টুডিও ও শিক্ষার্থীদের সাফল্য গাঁথা</h2>
+        <p class="section-subtitle" data-bn="কাব্যাঙ্কুরের নিয়মিত ক্লাস, আবৃত্তি উৎসব, স্টুডিও ভয়েস কালচার এবং শিক্ষার্থীদের প্রস্ফুটিত প্রতিভার কিছু স্থিরচিত্র।" data-en="Snapshots of live rehearsals, cultural stage events, vocal training sessions, and student celebrations.">
+          কাব্যাঙ্কুরের নিয়মিত ক্লাস, আবৃত্তি উৎসব, স্টুডিও ভয়েস কালচার এবং শিক্ষার্থীদের প্রস্ফুটিত প্রতিভার কিছু স্থিরচিত্র।
+        </p>
+
+        <!-- Filter Tabs -->
+        <div class="gallery-filter-tabs">
+          <button class="filter-btn active" onclick="filterGallery('all')" data-bn="সকল ছবি" data-en="All Highlights">সকল ছবি</button>
+          <button class="filter-btn" onclick="filterGallery('stage')" data-bn="মঞ্চ আবৃত্তি" data-en="Stage Performance">মঞ্চ আবৃত্তি</button>
+          <button class="filter-btn" onclick="filterGallery('studio')" data-bn="স্টুডিও ও কণ্ঠচর্চা" data-en="Studio & Practice">স্টুডিও ও কণ্ঠচর্চা</button>
+          <button class="filter-btn" onclick="filterGallery('students')" data-bn="শিক্ষার্থী ও সংবর্ধনা" data-en="Students & Awards">শিক্ষার্থী ও সংবর্ধনা</button>
+        </div>
+      </div>
+
+      <!-- Gallery Grid with High-Res Stock Images -->
+      <div class="gallery-grid">
+        <!-- Item 1: Wide Stage Performance -->
+        <div class="gallery-item span-2" data-category="stage">
+          <img src="https://images.unsplash.com/photo-1465847899084-d164df4dedc6?auto=format&fit=crop&w=1200&q=80" alt="মঞ্চ আবৃত্তি">
+          <div class="gallery-item-overlay">
+            <span class="gallery-tag" data-bn="মঞ্চ অনুষ্ঠান" data-en="STAGE PERFORMANCE">মঞ্চ অনুষ্ঠান</span>
+            <div class="gallery-caption" data-bn="বার্ষিক আবৃত্তি উৎসব ও কবিপ্রণাম অনুষ্ঠান" data-en="Annual Poetry Festival & Stage Recital">বার্ষিক আবৃত্তি উৎসব ও কবিপ্রণাম অনুষ্ঠান</div>
+            <div class="gallery-subtext" data-bn="শিক্ষার্থীদের যৌথ ও একক বাচনিক পরিবেশনা" data-en="Choral and solo poetry recitals by senior students">শিক্ষার্থীদের যৌথ ও একক বাচনিক পরিবেশনা</div>
+          </div>
+        </div>
+
+        <!-- Item 2: Vocal Studio Practice -->
+        <div class="gallery-item" data-category="studio">
+          <img src="https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=800&q=80" alt="স্টুডিও কণ্ঠচর্চা">
+          <div class="gallery-item-overlay">
+            <span class="gallery-tag" data-bn="স্টুডিও রেকর্ডিং" data-en="VOICE CULTURE">স্টুডিও রেকর্ডিং</span>
+            <div class="gallery-caption" data-bn="মাইক্রোফোন ও স্বরক্ষেপণ অনুশীলন" data-en="Acoustic Voice Calibration">মাইক্রোফোন ও স্বরক্ষেপণ অনুশীলন</div>
+          </div>
+        </div>
+
+        <!-- Item 3: Child Recitation Mentorship -->
+        <div class="gallery-item" data-category="students">
+          <img src="https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&w=800&q=80" alt="কিশোরী শিক্ষার্থীর আবৃত্তি">
+          <div class="gallery-item-overlay">
+            <span class="gallery-tag" data-bn="১-অন-১ ক্লাস" data-en="1-ON-1 COACHING">১-অন-১ ক্লাস</span>
+            <div class="gallery-caption" data-bn="কিশোর কণ্ঠে 'বীরপুরুষ' কবিতা পাঠ" data-en="Personal Expressive Reading">কিশোর কণ্ঠে 'বীরপুরুষ' কবিতা পাঠ</div>
+          </div>
+        </div>
+
+        <!-- Item 4: Master Poetry & Book Aesthetic -->
+        <div class="gallery-item" data-category="studio">
+          <img src="https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=800&q=80" alt="কবিতা ও সাহিত্য">
+          <div class="gallery-item-overlay">
+            <span class="gallery-tag" data-bn="পাঠ্যক্রম" data-en="CLASSIC LITERATURE">পাঠ্যক্রম</span>
+            <div class="gallery-caption" data-bn="রবীন্দ্র-নজরুল সাহিত্য ও ছন্দবোধ" data-en="Rabindrik Verse Analysis">রবীন্দ্র-নজরুল সাহিত্য ও ছন্দবোধ</div>
+          </div>
+        </div>
+
+        <!-- Item 5: Student Convocation & Certificates -->
+        <div class="gallery-item" data-category="students">
+          <img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=800&q=80" alt="সনদ প্রদান ও সাফল্য">
+          <div class="gallery-item-overlay">
+            <span class="gallery-tag" data-bn="সনদ বিতরণ" data-en="CERTIFICATION">সনদ বিতরণ</span>
+            <div class="gallery-caption" data-bn="বার্ষিক মূল্যায়নে উত্তীর্ণ শিক্ষার্থীদের সংবর্ধনা" data-en="Annual Convocation & Awards">বার্ষিক মূল্যায়নে উত্তীর্ণ শিক্ষার্থীদের সংবর্ধনা</div>
+          </div>
+        </div>
+
+        <!-- Item 6: Stage Spotlight -->
+        <div class="gallery-item span-2" data-category="stage">
+          <img src="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=1200&q=80" alt="লাইভ অডিটোরিয়াম পরিবেশনা">
+          <div class="gallery-item-overlay">
+            <span class="gallery-tag" data-bn="লাইভ লাইমলাইট" data-en="AUDITORIUM PERFORMANCE">লাইভ লাইমলাইট</span>
+            <div class="gallery-caption" data-bn="মঞ্চে স্বর ও আলোকের মেলবন্ধন" data-en="Poise and Dynamic Modulation on Stage">মঞ্চে স্বর ও আলোকের মেলবন্ধন</div>
+            <div class="gallery-subtext" data-bn="বাচনিক ড্রামা ও নাট্যকবিতা উপস্থাপনা" data-en="Dramatic recitals and poetic monologues">বাচনিক ড্রামা ও নাট্যকবিতা উপস্থাপনা</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TUTOR & PEDAGOGY SPOTLIGHT -->
+  <section class="section tutor-section" id="about-tutor">
+    <div class="container">
+      <div class="tutor-card">
+        <div class="tutor-image-wrap">
+          <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=1000&q=80" alt="আবৃত্তি শিক্ষক ও নির্দেশক">
+          <div class="tutor-badge-float">
+            <div style="color: var(--color-gold); font-size: 13px; font-weight: 700;" data-bn="প্রতিষ্ঠাতা ও প্রধান প্রশিক্ষক" data-en="Founder & Chief Instructor">
+              প্রতিষ্ঠাতা ও প্রধান প্রশিক্ষক
+            </div>
+            <div style="font-size: 18px; font-weight: 800;">সুস্মিতা রায়চৌধুরী (Susmita Raychaudhuri)</div>
+          </div>
+        </div>
+
+        <div class="tutor-body">
+          <span class="pill-label" data-bn="বাচনিক পরম্পরা" data-en="Pedagogical Philosophy">বাচনিক পরম্পরা</span>
+          <h2 style="font-size: 32px; font-weight: 800; margin-bottom: 16px; color: var(--color-ink);" 
+              data-bn="আবৃত্তি কেবল শব্দ উচ্চারণ নয়, হৃদয়ের অনুভূতির স্বরলিপি।"
+              data-en="Recitation is not merely uttering words; it is the vocal symphony of the soul.">
+            আবৃত্তি কেবল শব্দ উচ্চারণ নয়, হৃদয়ের অনুভূতির স্বরলিপি।
+          </h2>
+
+          <p style="font-size: 15.5px; color: var(--color-ink-muted); line-height: 1.7; margin-bottom: 20px;"
+             data-bn="দীর্ঘ দেড় দশকেরও বেশি সময় ধরে বাচনিক শিল্প ও মঞ্চ আবৃত্তির সাথে যুক্ত। কাব্যাঙ্কুরে আমরা প্রতিটি শিক্ষার্থীর কণ্ঠের অনন্য চরিত্রকে সম্মান জানাই। বিশুদ্ধ উচ্চারণ, পরিমিত শ্বাস-নিয়ন্ত্রণ, সঠিক বিরতি (Pause) এবং আবেগের যথার্থ প্রকাশ—এই চতুর্মুখী সমন্বয়েই একজন সাধারণ পাঠক হয়ে ওঠেন শ্রোতাপ্রিয় আবৃত্তিশিল্পী।"
+             data-en="With over 15 years dedicated to stage elocution and voice culture, Kabyankur honours each student's unique vocal timbre. Through precise phonetics, controlled breath stamina, meaningful cadence, and profound emotional depth, we transform everyday readers into captivating orators.">
+            দীর্ঘ দেড় দশকেরও বেশি সময় ধরে বাচনিক শিল্প ও মঞ্চ আবৃত্তির সাথে যুক্ত। কাব্যাঙ্কুরে আমরা প্রতিটি শিক্ষার্থীর কণ্ঠের অনন্য চরিত্রকে সম্মান জানাই। বিশুদ্ধ উচ্চারণ, পরিমিত শ্বাস-নিয়ন্ত্রণ, সঠিক বিরতি (Pause) এবং আবেগের যথার্থ প্রকাশ—এই চতুর্মুখী সমন্বয়েই একজন সাধারণ পাঠক হয়ে ওঠেন শ্রোতাপ্রিয় আবৃত্তিশিল্পী।
+          </p>
+
+          <div class="tutor-creds">
+            <div class="cred-item">
+              <strong data-bn="ধ্বনিবিজ্ঞান ও বর্ণোচ্চারণ" data-en="Phonetics & Articulation">ধ্বনিবিজ্ঞান ও বর্ণোচ্চারণ</strong>
+              <span data-bn="মুখবিবর ও জিভের সঠিক স্থানবিন্যাস" data-en="Scientific tongue and palate placement">মুখবিবর ও জিভের সঠিক স্থানবিন্যাস</span>
+            </div>
+            <div class="cred-item">
+              <strong data-bn="স্বরক্ষেপণ ও শ্বাসধারণ" data-en="Vocal Projection & Stamina">স্বরক্ষেপণ ও শ্বাসধারণ</strong>
+              <span data-bn="ডায়াফ্রামাটিক ব্রিদিং কৌশল" data-en="Diaphragmatic breath management">ডায়াফ্রামাটিক ব্রিদিং কৌশল</span>
+            </div>
+            <div class="cred-item">
+              <strong data-bn="ছন্দ ও বিরতির প্রয়োগ" data-en="Rhythm, Metre & Pause">ছন্দ ও বিরতির প্রয়োগ</strong>
+              <span data-bn="মাত্রাবৃত্ত, অক্ষরবৃত্ত ও গদ্যকবিতা" data-en="Classical Bengali poetic meters">মাত্রাবৃত্ত, অক্ষরবৃত্ত ও গদ্যকবিতা</span>
+            </div>
+            <div class="cred-item">
+              <strong data-bn="মঞ্চ উপস্থাপন ও প্রত্যয়" data-en="Stage Presence & Poise">মঞ্চ উপস্থাপন ও প্রত্যয়</strong>
+              <span data-bn="মাইক্রোফোন হ্যান্ডলিং ও বডি ল্যাঙ্গুয়েজ" data-en="Microphone technique & demeanor">মাইক্রোফোন হ্যান্ডলিং ও বডি ল্যাঙ্গুয়েজ</span>
+            </div>
+          </div>
+
+          <div>
+            <a href="#courses" class="btn btn-gold" data-bn="আমার সঙ্গে ক্লাসে যোগ দিন →" data-en="Join My Classes →">আমার সঙ্গে ক্লাসে যোগ দিন →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COURSES SECTION -->
+  <section class="section" id="courses">
+    <div class="container">
+      <div class="section-title-wrap">
+        <span class="pill-label" data-bn="পাঠ্যক্রম ও পর্যায়" data-en="Curriculum & Levels">পাঠ্যক্রম ও পর্যায়</span>
+        <h2 class="section-title" data-bn="আপনার দক্ষতা অনুযায়ী উপযুক্ত কোর্স বেছে নিন" data-en="Structured Recitation Courses for Every Age">আপনার দক্ষতা অনুযায়ী উপযুক্ত কোর্স বেছে নিন</h2>
+        <p class="section-subtitle" data-bn="শিশু-কিশোর থেকে শুরু করে পরিণত বয়সের সাহিত্যপ্রেমী—সবার জন্য বিজ্ঞানসম্মত পর্যায়ক্রমিক পাঠক্রম।" data-en="From young budding reciters to adults seeking polished stage eloquence.">
+          শিশু-কিশোর থেকে শুরু করে পরিণত বয়সের সাহিত্যপ্রেমী—সবার জন্য বিজ্ঞানসম্মত পর্যায়ক্রমিক পাঠক্রম।
+        </p>
+      </div>
+
+      <div class="courses-grid">
+        <!-- Course 1 -->
+        <div class="course-card">
+          <div class="course-thumb-wrap">
+            <img src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=800&q=80" alt="প্রারম্ভিক আবৃত্তি">
+            <span class="course-badge" data-bn="শিশু ও প্রারম্ভিক স্তর" data-en="Beginner & Kids">শিশু ও প্রারম্ভিক স্তর</span>
+          </div>
+          <div class="course-content">
+            <div>
+              <h3 class="course-title" data-bn="প্রারম্ভিক আবৃত্তি ও বর্ণোচ্চারণ" data-en="Foundation Elocution & Diction">প্রারম্ভিক আবৃত্তি ও বর্ণোচ্চারণ</h3>
+              <p class="course-desc" data-bn="যুক্তাক্ষর ও শ-ষ-স, ণ-ন, র-ড়-ঢ়-এর নির্ভুল উচ্চারণ, ছোটদের ছড়া ও ছন্দময় পদ্যপাঠের আনন্দময় ভিত্তি।" data-en="Mastery of tricky conjuncts and sibilants, playful rhymes, and joyful foundational poetry recitation.">
+                যুক্তাক্ষর ও শ-ষ-স, ণ-ন, র-ড়-ঢ়-এর নির্ভুল উচ্চারণ, ছোটদের ছড়া ও ছন্দময় পদ্যপাঠের আনন্দময় ভিত্তি।
+              </p>
+              <ul class="course-perks">
+                <li><span style="color: var(--color-gold);">✔</span> <span data-bn="সাপ্তাহিক ২টি গ্রুপ ক্লাস (সর্বোচ্চ ৮ জন)" data-en="2 Weekly Group Classes (Max 8)">সাপ্তাহিক ২টি গ্রুপ ক্লাস (সর্বোচ্চ ৮ জন)</span></li>
+                <li><span style="color: var(--color-gold);">✔</span> <span data-bn="ডিজিটাল অডিও লাইব্রেরি অ্যাক্সেস" data-en="Digital Audio Library Access">ডিজিটাল অডিও লাইব্রেরি অ্যাক্সেস</span></li>
+                <li><span style="color: var(--color-gold);">✔</span> <span data-bn="ফ্রি ওয়েলকাম কিট (টি-শার্ট ও উত্তরীয়)" data-en="Free Welcome Kit Included">ফ্রি ওয়েলকাম কিট (টি-শার্ট ও উত্তরীয়)</span></li>
+              </ul>
+            </div>
+            <div class="course-footer">
+              <div class="course-price">₹৮০০ <span style="font-size: 13px; font-weight: 500; color: var(--color-ink-muted);" data-bn="/ মাস" data-en="/ mo">/ মাস</span></div>
+              <a href="#contact" class="btn btn-gold" style="padding: 8px 18px;" data-bn="ভর্তি শুরু করুন" data-en="Enroll">ভর্তি শুরু করুন</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Course 2: 1-on-1 -->
+        <div class="course-card" style="border: 2px solid var(--color-gold); position: relative;">
+          <div style="position: absolute; top: 12px; right: 12px; background: var(--color-gold); color: #000; font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 20px; z-index: 5;">
+            POPULAR
+          </div>
+          <div class="course-thumb-wrap">
+            <img src="https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=800&q=80" alt="১-অন-১ পার্সোনাল মেন্টরশিপ">
+            <span class="course-badge" style="background: var(--color-gold); color: #000;" data-bn="ব্যক্তিগত ১-অন-১ ক্লাস" data-en="Personal 1-on-1">ব্যক্তিগত ১-অন-১ ক্লাস</span>
+          </div>
+          <div class="course-content">
+            <div>
+              <h3 class="course-title" data-bn="ব্যক্তিগত ১-অন-১ মেন্টরশিপ" data-en="Personal 1-on-1 Mentorship">ব্যক্তিগত ১-অন-১ মেন্টরশিপ</h3>
+              <p class="course-desc" data-bn="ব্যক্তিগত পছন্দসই স্লট, স্টুডেন্ট পোর্টাল থেকে নমনীয় রিশিডিউলিং সুবিধা এবং নিবিড় প্রত্যক্ষ তত্ত্বাবধান।" data-en="Dedicated mentor focus, flexible portal rescheduling, bespoke poem curation, and rigorous personal critique.">
+                ব্যক্তিগত পছন্দসই স্লট, স্টুডেন্ট পোর্টাল থেকে নমনীয় রিশিডিউলিং সুবিধা এবং নিবিড় প্রত্যক্ষ তত্ত্বাবধান।
+              </p>
+              <ul class="course-perks">
+                <li><span style="color: var(--color-gold);">✔</span> <span data-bn="একক পাঠদান • সম্পূর্ণ মনোযোগ" data-en="1-on-1 Private Attention">একক পাঠদান • সম্পূর্ণ মনোযোগ</span></li>
+                <li><span style="color: var(--color-gold);">✔</span> <span data-bn="অনুপস্থিতিতে স্লট পরিবর্তনের সুযোগ" data-en="Easy Reschedule via Portal">অনুপস্থিতিতে স্লট পরিবর্তনের সুযোগ</span></li>
+                <li><span style="color: var(--color-gold);">✔</span> <span data-bn="বার্ষিক ২টি একক মূল্যায়ন ও সনদ" data-en="2 Solo Exam Evaluations & Certs">বার্ষিক ২টি একক মূল্যায়ন ও সনদ</span></li>
+              </ul>
+            </div>
+            <div class="course-footer">
+              <div class="course-price">₹১,৫০০ <span style="font-size: 13px; font-weight: 500; color: var(--color-ink-muted);" data-bn="/ মাস" data-en="/ mo">/ মাস</span></div>
+              <a href="#contact" class="btn btn-gold" style="padding: 8px 18px;" data-bn="স্লট বুক করুন" data-en="Book Slot">স্লট বুক করুন</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Course 3 -->
+        <div class="course-card">
+          <div class="course-thumb-wrap">
+            <img src="https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=800&q=80" alt="উচ্চাঙ্গ আবৃত্তি ও মঞ্চ উপস্থাপনা">
+            <span class="course-badge" data-bn="উচ্চাঙ্গ ও মঞ্চ পর্যায়" data-en="Mastery & Stage">উচ্চাঙ্গ ও মঞ্চ পর্যায়</span>
+          </div>
+          <div class="course-content">
+            <div>
+              <h3 class="course-title" data-bn="উচ্চাঙ্গ আবৃত্তি ও মঞ্চ উপস্থাপনা" data-en="Advanced Stage Elocution">উচ্চাঙ্গ আবৃত্তি ও মঞ্চ উপস্থাপনা</h3>
+              <p class="course-desc" data-bn="নাট্যকবিতা, শ্রুতিনাটক, ব্যাকগ্রাউন্ড মিউজিক ট্র্যাকিং ও পাবলিক পারফরম্যান্সে সাবলীলতা অর্জনের বিশেষায়িত কোর্স।" data-en="Dramatic recitals, audio theatre, background score synchronization, and audience engagement mastery.">
+                নাট্যকবিতা, শ্রুতিনাটক, ব্যাকগ্রাউন্ড মিউজিক ট্র্যাকিং ও পাবলিক পারফরম্যান্সে সাবলীলতা অর্জনের বিশেষায়িত কোর্স।
+              </p>
+              <ul class="course-perks">
+                <li><span style="color: var(--color-gold);">✔</span> <span data-bn="মঞ্চ উপস্থাপনা ও মাইক টেকনিক" data-en="Stage Demeanor & Mic Mastery">মঞ্চ উপস্থাপনা ও মাইক টেকনিক</span></li>
+                <li><span style="color: var(--color-gold);">✔</span> <span data-bn="বার্ষিক অডিটোরিয়াম অনুষ্ঠানের সুযোগ" data-en="Live Auditorium Recital Access">বার্ষিক অডিটোরিয়াম অনুষ্ঠানের সুযোগ</span></li>
+                <li><span style="color: var(--color-gold);">✔</span> <span data-bn="ফ্রি ওয়েলকাম কিট ও ভেরিফায়েড সনদ" data-en="Free Kit + Verified Certificate">ফ্রি ওয়েলকাম কিট ও ভেরিফায়েড সনদ</span></li>
+              </ul>
+            </div>
+            <div class="course-footer">
+              <div class="course-price">₹১,০০০ <span style="font-size: 13px; font-weight: 500; color: var(--color-ink-muted);" data-bn="/ মাস" data-en="/ mo">/ মাস</span></div>
+              <a href="#contact" class="btn btn-gold" style="padding: 8px 18px;" data-bn="ভর্তি শুরু করুন" data-en="Enroll">ভর্তি শুরু করুন</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WELCOME KIT SHOWCASE (PREMIUM MERCHANDISE BANNER) -->
+  <section class="section welcome-kit-section" id="welcome-kit">
+    <div class="container">
+      <div class="kit-visual-grid">
+        <div class="kit-mockup-frame">
+          <img src="https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=1000&q=80" alt="কাব্যাঙ্কুর প্রিমিয়াম টি-শার্ট ও উত্তরীয়">
+          <div class="kit-mockup-overlay">
+            <span style="background: var(--color-gold); color: #000; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 4px;">
+              FREE WITH ADMISSION
+            </span>
+            <h3 style="font-size: 22px; font-weight: 800; margin-top: 8px;" data-bn="কাব্যাঙ্কুর অফিসিয়াল টি-শার্ট ও উত্তরীয়" data-en="Official Kabyankur T-Shirt & Uttoriyo">
+              কাব্যাঙ্কুর অফিসিয়াল টি-শার্ট ও উত্তরীয়
+            </h3>
+            <p style="font-size: 13px; color: #D1D5DB;" data-bn="হোম কুরিয়ার সম্পূর্ণ ফ্রি • সাইজ: S থেকে XXL" data-en="Free Home Courier • Sizes: S to XXL">
+              হোম কুরিয়ার সম্পূর্ণ ফ্রি • সাইজ: S থেকে XXL
+            </p>
+          </div>
+        </div>
+
+        <div>
+          <span class="pill-label" style="background: rgba(245, 166, 35, 0.2); color: var(--color-gold);" data-bn="বিশেষ শিক্ষার্থী সংবর্ধনা" data-en="Student Onboarding Gift">বিশেষ শিক্ষার্থী সংবর্ধনা</span>
+          <h2 style="font-size: 36px; font-weight: 800; line-height: 1.25; margin-bottom: 18px;"
+              data-bn="ভর্তি হলেই আপনার দরজায় পৌঁছে যাবে কাব্যাঙ্কুর ওয়েলকাম কিট"
+              data-en="Complimentary Welcome Kit Shipped Straight to Your Home">
+            ভর্তি হলেই আপনার দরজায় পৌঁছে যাবে কাব্যাঙ্কুর ওয়েলকাম কিট
+          </h2>
+
+          <p style="color: #9CA3AF; font-size: 16px; line-height: 1.7; margin-bottom: 24px;"
+             data-bn="প্রতিটি নতুন শিক্ষার্থী আমাদের পরিবারের অমূল্য সদস্য। ক্লাসে ও মঞ্চ অনুষ্ঠানে পরার জন্য আমরা উপহার দিই আমাদের সিগনেচার লোগো সংবলিত কালো ও সোনালি টি-শার্ট এবং উৎসব ও কবিতার মঞ্চের জন্য তৈরি ঐতিহ্যবাহী উত্তরীয় (Uttoriyo)।"
+             data-en="Every new student is welcomed into our artistic family with custom attire: our signature black and gold recitation T-shirt, along with a traditional gold-bordered Uttoriyo suitable for festive recitals and examinations.">
+            প্রতিটি নতুন শিক্ষার্থী আমাদের পরিবারের অমূল্য সদস্য। ক্লাসে ও মঞ্চ অনুষ্ঠানে পরার জন্য আমরা উপহার দিই আমাদের সিগনেচার লোগো সংবলিত কালো ও সোনালি টি-শার্ট এবং উৎসব ও কবিতার মঞ্চের জন্য তৈরি ঐতিহ্যবাহী উত্তরীয় (Uttoriyo)।
+          </p>
+
+          <div style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: var(--radius-md); padding: 20px; margin-bottom: 28px;">
+            <div style="display: flex; gap: 20px; align-items: center;">
+              <div style="font-size: 32px;">🎁</div>
+              <div>
+                <strong style="color: #FFFFFF; font-size: 16px;" data-bn="সহজ সাইজ সিলেকশন ও ট্র্যাকিং" data-en="Easy Sizing & Delivery Tracking">সহজ সাইজ সিলেকশন ও ট্র্যাকিং</strong>
+                <p style="font-size: 13.5px; color: #9CA3AF; margin-top: 4px;" data-bn="রেজিস্ট্রেশনের সময়ই আপনার টি-শার্ট ও উত্তরীয় সাইজ সিলেক্ট করুন। স্টুডেন্ট পোর্টাল থেকে ডেলিভারি স্ট্যাটাস ট্র্যাক করতে পারবেন।" data-en="Select your preferred size during registration and track shipment progress from your student portal.">
+                  রেজিস্ট্রেশনের সময়ই আপনার টি-শার্ট ও উত্তরীয় সাইজ সিলেক্ট করুন। স্টুডেন্ট পোর্টাল থেকে ডেলিভারি স্ট্যাটাস ট্র্যাক করতে পারবেন।
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <a href="#courses" class="btn btn-gold" data-bn="এখনই ভর্তি হয়ে কিট নিশ্চিত করুন →" data-en="Enroll Now & Claim Welcome Kit →">
+            এখনই ভর্তি হয়ে কিট নিশ্চিত করুন →
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="section">
+    <div class="container">
+      <div class="section-title-wrap">
+        <span class="pill-label" data-bn="অভিভাবক ও শিক্ষার্থীদের মতামত" data-en="Testimonials">অভিভাবক ও শিক্ষার্থীদের মতামত</span>
+        <h2 class="section-title" data-bn="কাব্যাঙ্কুরের সাথে পথচলার অনুভূতি" data-en="Voices of Our Students & Parents">কাব্যাঙ্কুরের সাথে পথচলার অনুভূতি</h2>
+      </div>
+
+      <div class="testimonials-grid">
+        <div class="testimonial-card">
+          <p class="testimonial-quote">
+            "আমার মেয়ের মুখে যুক্তাক্ষরের ভুল উচ্চারণ নিয়ে খুব চিন্তায় ছিলাম। মাত্র চার মাসের মধ্যে সুস্মিতা ম্যাডামের পরম যত্নে ওর উচ্চারণে অবিশ্বাস্য পরিবর্তন এসেছে। এখন ও স্কুলে আত্মবিশ্বাসের সাথে কবিতা আবৃত্তি করে পুরস্কারও পেয়েছে।"
+          </p>
+          <div class="student-meta">
+            <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=80" alt="অভিভাবক" class="student-avatar">
+            <div>
+              <strong style="font-size: 15px; color: var(--color-ink);">মৈত্রেয়ী ব্যানার্জি</strong>
+              <div style="font-size: 12.5px; color: var(--color-ink-muted);">অভিভাবক (প্রারম্ভিক ব্যাচ A)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testimonial-card">
+          <p class="testimonial-quote">
+            "পার্সোনাল ১-অন-১ ক্লাসের সবচেয়ে বড় সুবিধা হল নমনীয়তা। অফিসের কাজের চাপে কোনো দিন ক্লাসে বসতে না পারলে পোর্টাল থেকে রিশিডিউল করতে পারি। গুগল ক্যালেন্ডারে সময়মতো অ্যালার্ম বেজে ওঠে। শেখার অভিজ্ঞতা দারুণ!"
+          </p>
+          <div class="student-meta">
+            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80" alt="শিক্ষার্থী" class="student-avatar">
+            <div>
+              <strong style="font-size: 15px; color: var(--color-ink);">অনির্বাণ সেনগুপ্ত</strong>
+              <div style="font-size: 12.5px; color: var(--color-ink-muted);">শিক্ষার্থী (১-অন-১ মেন্টরশিপ)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testimonial-card">
+          <p class="testimonial-quote">
+            "ড্রাইভ অডিও ট্র্যাক এবং পোর্টালে বাংলা ফন্টের লিরিক্স খাতা দেখে নিয়মিত প্র্যাকটিস করা যায়। বার্ষিক পরীক্ষার পরে যে সুন্দর ভেরিফায়েড সার্টিফিকেট ও মেডেল পেয়েছি, তা আমার শিল্পচর্চার অন্যতম সেরা প্রাপ্তি।"
+          </p>
+          <div class="student-meta">
+            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80" alt="শিক্ষার্থী" class="student-avatar">
+            <div>
+              <strong style="font-size: 15px; color: var(--color-ink);">শ্রাবণী মজুমদার</strong>
+              <div style="font-size: 12.5px; color: var(--color-ink-muted);">উচ্চাঙ্গ আবৃত্তি শিক্ষার্থী</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer id="contact">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 18px;">
+            <img src="images/logo.png" alt="কাব্যাঙ্কুর লোগো" style="height: 48px;" onerror="this.src='logo.png'">
+          </div>
+          <p style="line-height: 1.7; margin-bottom: 20px;">
+            শব্দ ও ছন্দের মেলবন্ধনে নবীন কণ্ঠের বিকাশ। ক্লাসিক্যাল বাংলা আবৃত্তি, স্বরক্ষেপণ ও শুদ্ধ বাচনিক শিল্পের বিশ্বস্ত অনলাইন প্রতিষ্ঠান।
+          </p>
+          <p style="color: #FFFFFF;">
+            📞 WhatsApp: +91 98765 43210<br>
+            ✉️ Email: info@kabyankur.com
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4 data-bn="প্রয়োজনীয় লিংক" data-en="Quick Links">প্রয়োজনীয় লিংক</h4>
+          <ul>
+            <li><a href="#" data-bn="হোম পেজ" data-en="Home">হোম পেজ</a></li>
+            <li><a href="#about-tutor" data-bn="শিক্ষক পরিচিতি" data-en="About Tutor">শিক্ষক পরিচিতি</a></li>
+            <li><a href="#courses" data-bn="সকল কোর্স" data-en="All Courses">সকল কোর্স</a></li>
+            <li><a href="#gallery" data-bn="মঞ্চ ও গ্যালারি" data-en="Performance Gallery">মঞ্চ ও গ্যালারি</a></li>
+            <li><a href="#welcome-kit" data-bn="ওয়েলকাম কিট" data-en="Welcome Kit">ওয়েলকাম কিট</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4 data-bn="স্টুডেন্ট কর্নার" data-en="Student Portal">স্টুডেন্ট কর্নার</h4>
+          <ul>
+            <li><a href="#portal" data-bn="স্টুডেন্ট লগইন" data-en="Student Portal Login">স্টুডেন্ট লগইন</a></li>
+            <li><a href="#portal" data-bn="মাসিক ফি পরিশোধ" data-en="Fee Payment & Receipt">মাসিক ফি পরিশোধ</a></li>
+            <li><a href="#portal" data-bn="ডিজিটাল কবিতার লাইব্রেরি" data-en="Poem Library & Audio">ডিজিটাল কবিতার লাইব্রেরি</a></li>
+            <li><a href="#portal" data-bn="সনদ যাচাই (Certificate Verify)" data-en="Verify Certificate">সনদ যাচাই (Certificate Verify)</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4 data-bn="ক্লাস শিডিউল" data-en="Class Schedules">ক্লাস শিডিউল</h4>
+          <p style="font-size: 13.5px; line-height: 1.7;">
+            শুক্রবার, শনিবার ও রবিবার নিয়মিত গ্রুপ ব্যাচ। পার্সোনাল ১-অন-১ ক্লাসের জন্য নমনীয় সময়সূচি উপলব্ধ।
+          </p>
+          <div style="margin-top: 14px; padding: 10px; background: rgba(255,255,255,0.05); border-radius: 6px; font-size: 12px; color: var(--color-gold);">
+            ⚡ গুগল ক্যালেন্ডার স্বয়ংক্রিয় সিঙ্ক সমর্থিত
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>© ২০২৬ কাব্যাঙ্কুর আবৃত্তি একাডেমি। সর্বস্বত্ব সংরক্ষিত।</div>
+        <div style="display: flex; gap: 20px;">
+          <a href="#" style="color: #9CA3AF; text-decoration: none;">Privacy Policy</a>
+          <a href="#" style="color: #9CA3AF; text-decoration: none;">Terms of Service</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Hero Slider Carousel
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.hero-slide');
+    const dots = document.querySelectorAll('.dot');
+    
+    function setSlide(index) {
+      slides[currentSlide].classList.remove('active');
+      dots[currentSlide].classList.remove('active');
+      currentSlide = index;
+      slides[currentSlide].classList.add('active');
+      dots[currentSlide].classList.add('active');
+    }
+
+    // Auto rotate slides every 5.5s
+    setInterval(() => {
+      let next = (currentSlide + 1) % slides.length;
+      setSlide(next);
+    }, 5500);
+
+    // Gallery Filter
+    function filterGallery(category) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      event.target.classList.add('active');
+
+      const items = document.querySelectorAll('.gallery-item');
+      items.forEach(item => {
+        if (category === 'all' || item.getAttribute('data-category') === category) {
+          item.style.display = 'block';
+        } else {
+          item.style.display = 'none';
+        }
+      });
+    }
+
+    // Bilingual Toggle
+    let currentLang = 'bn';
+    function toggleLanguage() {
+      currentLang = currentLang === 'bn' ? 'en' : 'bn';
+      document.body.classList.toggle('lang-en', currentLang === 'en');
+      
+      document.getElementById('btn-bn').classList.toggle('active', currentLang === 'bn');
+      document.getElementById('btn-en').classList.toggle('active', currentLang === 'en');
+
+      document.querySelectorAll('[data-bn]').forEach(el => {
+        const text = el.getAttribute(`data-${currentLang}`);
+        if (text) {
+          el.innerHTML = text;
+        }
+      });
+    }
+
+    function toggleMobileMenu() {
+      const drawer = document.getElementById('mobile-drawer');
+      const btn = document.getElementById('mobile-menu-toggle');
+      const isOpen = drawer.classList.toggle('open');
+      btn.innerText = isOpen ? '✕' : '☰';
+    }
+
+    function closeMobileMenu() {
+      const drawer = document.getElementById('mobile-drawer');
+      const btn = document.getElementById('mobile-menu-toggle');
+      drawer.classList.remove('open');
+      btn.innerText = '☰';
+    }
+  </script>
+</body>
+</html>
