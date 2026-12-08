@@ -31,19 +31,19 @@
 ---
 
 ## Phase 2: Scheduling, Google Calendar & Student Portal Core
-- [ ] **Step 4: Tutor Google Calendar OAuth Sync & Batch/Slot Management**
+- [x] **Step 4: Tutor Google Calendar OAuth Sync & Batch/Slot Management**
   - Build `app/Services/GoogleCalendarService.php` (pure-PHP cURL OAuth2 refresh token flow + event CRUD).
   - Build `app/Controllers/GoogleCalendarController.php` (Tutor OAuth connect/callback + Student optional Google sync & `.ics` WebCal feed).
   - Build `app/Models/Batch.php` & `app/Controllers/BatchController.php` (Group batches & Personal 1-on-1 slots, seat limits, calendar conflict check).
   - Build Admin batch/slot management views (`views/admin/batches/`).
 
-- [ ] **Step 5: Class Reschedule, Cancellation & 1-on-1 Absence Workflow**
+- [x] **Step 5: Class Reschedule, Cancellation & 1-on-1 Absence Workflow**
   - Build `app/Models/ClassSession.php`, `app/Models/SessionRequest.php`, and `app/Services/MailService.php` (PHPMailer/SMTP wrapper).
   - Build `app/Controllers/ClassScheduleController.php`:
     - Tutor 1-click "Mark Class Off (Cancelled)" or "Reschedule" on Group/Personal sessions (auto-updates Google Calendar, posts highlighted Announcement banner, emails affected students).
     - Student 1-on-1 absence / alternate slot request form + Tutor 1-click Approve/Reject workflow.
 
-- [ ] **Step 6: Student Portal Shell, Dashboard, Announcements & 15th Fee Gate**
+- [x] **Step 6: Student Portal Shell, Dashboard, Announcements & 15th Fee Gate**
   - Build `public/css/portal.css` & `public/js/portal.js` adhering to `design.md`.
   - Build `views/layouts/student.php` (responsive sidebar + mobile drawer + language toggle).
   - Build `app/Models/Announcement.php` and `FeeGate` helper (`isMeetLinkAllowed($studentId)` enforcing 15th-of-the-month unpaid lockout + Grace Override check).

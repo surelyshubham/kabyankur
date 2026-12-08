@@ -15,9 +15,9 @@ return [
     'db' => [
         'host' => 'localhost',
         'port' => '3306',
-        'name' => 'kabyankur_db',
-        'user' => 'root',
-        'pass' => '',
+        'name' => 'skaby546_kabyankur',
+        'user' => 'skaby546_kabyankur_admin',
+        'pass' => 'P@$$word@123',
         'charset' => 'utf8mb4',
         'collation' => 'utf8mb4_unicode_ci',
     ],

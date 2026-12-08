@@ -22,4 +22,68 @@ class Batch
                 ORDER BY cs.id ASC';
         return $pdo->query($sql)->fetchAll();
     }
+
+    public static function getAllBatches(): array
+    {
+        $pdo = Database::getInstance()->getConnection();
+        $sql = 'SELECT b.*, c.title_bn AS course_title_bn, c.title_en AS course_title_en,
+                (SELECT COUNT(*) FROM students s WHERE s.batch_id = b.id) AS enrolled_count
+                FROM batches b
+                INNER JOIN courses c ON b.course_id = c.id
+                ORDER BY b.id DESC';
+        return $pdo->query($sql)->fetchAll();
+    }
+
+    public static function createBatch(array $data): int
+    {
+        $pdo = Database::getInstance()->getConnection();
+        $pdo->beginTransaction();
+        try {
+            $stmt = $pdo->prepare(
+                'INSERT INTO batches (course_id, name_bn, name_en, batch_type, day_of_week, start_time, end_time, max_students, meet_link, is_active)
+                 VALUES (:cid, :nbn, :nen, :btype, :dow, :stime, :etime, :maxs, :meet, 1)'
+            );
+            $stmt->execute([
+                'cid' => (int)$data['course_id'],
+                'nbn' => $data['name_bn'],
+                'nen' => $data['name_en'] ?: null,
+                'btype' => $data['batch_type'],
+                'dow' => $data['day_of_week'],
+                'stime' => $data['start_time'],
+                'etime' => $data['end_time'],
+                'maxs' => (int)$data['max_students'],
+                'meet' => $data['meet_link'] ?: null,
+            ]);
+            $batchId = (int)$pdo->lastInsertId();
+
+            if (!empty($data['publish_slot'])) {
+                $slotStmt = $pdo->prepare(
+                    'INSERT INTO class_slots (batch_id, course_id, day_of_week, start_time, end_time, slot_type, total_seats, booked_seats, is_active)
+                     VALUES (:bid, :cid, :dow, :stime, :etime, :stype, :seats, 0, 1)'
+                );
+                $slotStmt->execute([
+                    'bid' => $batchId,
+                    'cid' => (int)$data['course_id'],
+                    'dow' => $data['day_of_week'],
+                    'stime' => $data['start_time'],
+                    'etime' => $data['end_time'],
+                    'stype' => $data['batch_type'],
+                    'seats' => (int)$data['max_students'],
+                ]);
+            }
+
+            $pdo->commit();
+            return $batchId;
+        } catch (Throwable $e) {
+            $pdo->rollBack();
+            throw $e;
+        }
+    }
+
+    public static function assignStudent(int $studentPk, int $batchId): void
+    {
+        $pdo = Database::getInstance()->getConnection();
+        $stmt = $pdo->prepare('UPDATE students SET batch_id = :bid WHERE id = :sid');
+        $stmt->execute(['bid' => $batchId, 'sid' => $studentPk]);
+    }
 }

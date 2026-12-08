@@ -1,0 +1,114 @@
+/* Kabyankur Student & Admin Portal Stylesheet (design.md) */
+:root {
+  --gold: #F5A623; --gold-bright: #FFB940; --gold-deep: #D48806; --gold-soft: #FEF6E6;
+  --ink: #141517; --ink-secondary: #4B5058; --ink-muted: #6E7582;
+  --charcoal: #191B1F; --paper: #FBF9F5; --surface: #FFFFFF; --border: #E6E0D4;
+  --success: #1F8A4C; --success-bg: #EAF8EF;
+  --warning: #E67E22; --warning-bg: #FDF3E8;
+  --danger: #C0392B; --danger-bg: #FDF0EE;
+  --info: #2980B9; --info-bg: #EBF5FB;
+  --font-bn: 'Tiro Bangla', Georgia, serif;
+  --font-en: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --radius-sm: 8px; --radius-md: 14px; --radius-lg: 18px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { overflow-x: hidden; max-width: 100%; }
+body {
+  background: var(--paper); color: var(--ink);
+  font-family: var(--font-bn); line-height: 1.6;
+  display: flex; min-height: 100vh;
+}
+body.lang-en { font-family: var(--font-en); }
+.font-en { font-family: var(--font-en); }
+
+/* Charcoal Sidebar */
+.portal-sidebar {
+  width: 260px; background: var(--charcoal); color: #E2E8F0;
+  display: flex; flex-direction: column; flex-shrink: 0;
+  border-right: 1px solid rgba(255,255,255,0.08);
+}
+.sidebar-brand {
+  padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.08);
+  display: flex; align-items: center; gap: 10px; text-decoration: none; color: #FFF;
+}
+.sidebar-brand img { height: 38px; }
+.sidebar-nav { padding: 16px 12px; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.sidebar-link {
+  display: flex; align-items: center; gap: 10px; padding: 10px 14px;
+  border-radius: var(--radius-sm); color: #CBD5E1; text-decoration: none;
+  font-size: 14.5px; font-weight: 500; transition: 0.2s ease;
+}
+.sidebar-link:hover { background: rgba(255,255,255,0.06); color: #FFF; }
+.sidebar-link.active { background: var(--gold); color: var(--ink); font-weight: 700; }
+
+/* Main Content Area */
+.portal-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.portal-topbar {
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+}
+.portal-content { padding: 28px 24px; max-width: 1180px; width: 100%; margin: 0 auto; }
+
+/* Cards, Badges & Buttons */
+.p-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-md); padding: 22px; margin-bottom: 20px;
+  box-shadow: 0 2px 10px rgba(20,21,23,0.04);
+}
+.p-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+.p-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+.badge-success { background: var(--success-bg); color: var(--success); }
+.badge-warning { background: var(--warning-bg); color: var(--warning); }
+.badge-danger { background: var(--danger-bg); color: var(--danger); }
+.badge-info { background: var(--info-bg); color: var(--info); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 9px 18px; border-radius: var(--radius-sm); font-weight: 600;
+  font-size: 14px; text-decoration: none; cursor: pointer; border: 1.5px solid transparent; font-family: inherit;
+}
+.btn-gold { background: var(--gold); color: var(--ink); border-color: var(--gold-deep); }
+.btn-gold:hover { background: var(--gold-bright); }
+.btn-outline { background: transparent; color: var(--ink); border-color: var(--border); }
+.btn-danger { background: var(--danger); color: #FFF; }
+.btn-success { background: var(--success); color: #FFF; }
+
+/* Fee Gate Banners (design.md 3.2) */
+.fee-gate-locked {
+  background: var(--danger-bg); border: 1px solid rgba(192,57,43,0.25);
+  border-left: 5px solid var(--danger); border-radius: var(--radius-md);
+  padding: 20px; margin-bottom: 20px;
+}
+.fee-gate-unlocked {
+  background: var(--gold-soft); border: 1px solid rgba(212,136,6,0.25);
+  border-left: 5px solid var(--gold); border-radius: var(--radius-md);
+  padding: 20px; margin-bottom: 20px;
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+}
+
+.form-group { margin-bottom: 14px; }
+.form-label { display: block; font-size: 13.5px; font-weight: 600; margin-bottom: 5px; color: var(--ink-secondary); }
+.form-control {
+  width: 100%; padding: 10px 12px; border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border); background: var(--paper); font-family: inherit; font-size: 14.5px;
+}
+.table-wrap { width: 100%; overflow-x: auto; }
+table.p-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.p-table th, table.p-table td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+table.p-table th { font-weight: 700; color: var(--ink-muted); font-size: 12.5px; text-transform: uppercase; }
+
+.alert { padding: 12px 16px; border-radius: var(--radius-sm); margin-bottom: 18px; font-size: 14px; }
+.alert-success { background: var(--success-bg); color: var(--success); border-left: 4px solid var(--success); }
+.alert-error { background: var(--danger-bg); color: var(--danger); border-left: 4px solid var(--danger); }
+
+.mobile-sidebar-btn { display: none; background: var(--surface); border: 1.5px solid var(--border); border-radius: 8px; padding: 6px 11px; font-size: 18px; cursor: pointer; }
+
+@media (max-width: 900px) {
+  .portal-sidebar { position: fixed; left: -270px; top: 0; bottom: 0; z-index: 1000; transition: left 0.25s ease; }
+  .portal-sidebar.open { left: 0; }
+  .mobile-sidebar-btn { display: inline-flex; }
+  .p-grid-2, .p-grid-3 { grid-template-columns: 1fr; }
+  .portal-content { padding: 18px 14px; }
+}

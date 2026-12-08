@@ -1,0 +1,76 @@
+<?php
+declare(strict_types=1);
+
+require_once APP_PATH . '/Models/Batch.php';
+require_once APP_PATH . '/Models/CmsContent.php';
+
+/**
+ * Admin Batch & Availability Management Controller
+ */
+class BatchController extends Controller
+{
+    public function index(): void
+    {
+        Auth::requireRole('admin');
+        $pdo = Database::getInstance()->getConnection();
+        $unassigned = $pdo->query('SELECT id, student_id, name_bn, name_en, class_type FROM students WHERE batch_id IS NULL ORDER BY id DESC')->fetchAll();
+
+        $this->view('admin/batches/index', [
+            'pageTitle' => Language::current() === 'en' ? 'Batches & Calendar' : 'ব্যাচ ও সময়সূচি ব্যবস্থাপনা',
+            'batches' => Batch::getAllBatches(),
+            'unassigned' => $unassigned,
+            'googleConnected' => CmsContent::getSetting('tutor_google_connected', '0') === '1',
+        ], 'admin');
+    }
+
+    public function createForm(): void
+    {
+        Auth::requireRole('admin');
+        $this->view('admin/batches/create', [
+            'pageTitle' => Language::current() === 'en' ? 'Create Batch / Slot' : 'নতুন ব্যাচ তৈরি করুন',
+            'courses' => Batch::getActiveCourses(),
+        ], 'admin');
+    }
+
+    public function store(): void
+    {
+        Auth::requireRole('admin');
+        if (!verify_csrf()) {
+            flash('error', __('csrf_error'));
+            $this->redirect(base_url('admin/batches'));
+        }
+
+        Batch::createBatch([
+            'course_id' => $_POST['course_id'],
+            'name_bn' => sanitize($_POST['name_bn'] ?? ''),
+            'name_en' => sanitize($_POST['name_en'] ?? ''),
+            'batch_type' => sanitize($_POST['batch_type'] ?? 'group'),
+            'day_of_week' => sanitize($_POST['day_of_week'] ?? ''),
+            'start_time' => sanitize($_POST['start_time'] ?? '18:00:00'),
+            'end_time' => sanitize($_POST['end_time'] ?? '19:00:00'),
+            'max_students' => (int)($_POST['max_students'] ?? 8),
+            'meet_link' => sanitize($_POST['meet_link'] ?? ''),
+            'publish_slot' => isset($_POST['publish_slot']),
+        ]);
+
+        flash('success', Language::current() === 'en' ? 'Batch created successfully.' : 'নতুন ব্যাচ সফলভাবে তৈরি হয়েছে।');
+        $this->redirect(base_url('admin/batches'));
+    }
+
+    public function assignStudent(): void
+    {
+        Auth::requireRole('admin');
+        if (!verify_csrf()) {
+            flash('error', __('csrf_error'));
+            $this->redirect(base_url('admin/batches'));
+        }
+
+        $studentPk = (int)($_POST['student_id'] ?? 0);
+        $batchId = (int)($_POST['batch_id'] ?? 0);
+        if ($studentPk > 0 && $batchId > 0) {
+            Batch::assignStudent($studentPk, $batchId);
+            flash('success', Language::current() === 'en' ? 'Student assigned to batch.' : 'শিক্ষার্থীকে ব্যাচে যুক্ত করা হয়েছে।');
+        }
+        $this->redirect(base_url('admin/batches'));
+    }
+}

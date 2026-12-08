@@ -51,4 +51,29 @@ $router->get('/slots', ['HomeController', 'slots']);
 $router->get('/contact', ['HomeController', 'contact']);
 $router->post('/contact', ['HomeController', 'submitInquiry']);
 
+// Google Calendar OAuth & .ics Feed
+$router->get('/admin/google/connect', ['GoogleCalendarController', 'connectTutor']);
+$router->get('/student/google/connect', ['GoogleCalendarController', 'connectStudent']);
+$router->get('/google/callback', ['GoogleCalendarController', 'callback']);
+$router->get('/calendar/feed/{token}.ics', ['GoogleCalendarController', 'icsFeed']);
+
+// Student Portal Core (Phase 2)
+$router->get('/student/dashboard', ['StudentController', 'dashboard']);
+$router->get('/student/announcements', ['StudentController', 'announcements']);
+$router->get('/student/profile', ['StudentController', 'profile']);
+$router->post('/student/profile', ['StudentController', 'updateProfile']);
+$router->get('/student/reschedule', ['ClassScheduleController', 'studentRequestForm']);
+$router->post('/student/reschedule', ['ClassScheduleController', 'studentSubmitRequest']);
+
+// Admin Batch & Schedule Management (Phase 2)
+$router->get('/admin/batches', ['BatchController', 'index']);
+$router->get('/admin/batches/create', ['BatchController', 'createForm']);
+$router->post('/admin/batches/create', ['BatchController', 'store']);
+$router->post('/admin/batches/assign', ['BatchController', 'assignStudent']);
+$router->get('/admin/schedule', ['ClassScheduleController', 'adminIndex']);
+$router->post('/admin/schedule/create', ['ClassScheduleController', 'adminCreateSession']);
+$router->post('/admin/schedule/cancel', ['ClassScheduleController', 'adminCancelSession']);
+$router->post('/admin/schedule/reschedule', ['ClassScheduleController', 'adminRescheduleSession']);
+$router->post('/admin/schedule/decide', ['ClassScheduleController', 'adminDecideRequest']);
+
 $router->dispatch($_SERVER['REQUEST_URI'] ?? '/', $_SERVER['REQUEST_METHOD'] ?? 'GET');
