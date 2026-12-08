@@ -15,7 +15,7 @@
   - Create `app/Core/Router.php`, `app/Core/Controller.php`, `app/Core/View.php`, and `index.php` entry point.
   - Write complete `database/schema.sql` (all 19 tables) and `database/seed.sql` (default admin, sample courses, batches, CMS pages).
 
-- [ ] **Step 2: Bilingual Engine, Auth System & Unified Student Master Profile**
+- [x] **Step 2: Bilingual Engine, Auth System & Unified Student Master Profile**
   - Build `app/Core/Language.php`, `lang/bn.php`, `lang/en.php`, and global `__()` helper with automatic fallback to Bangla (`bn` default).
   - Build `app/Helpers/functions.php` (CSRF, sanitize, flash messages, redirect) and `app/Helpers/bengali_numbers.php` (`en2bn_num()`).
   - Build `app/Core/Auth.php` (session login, `bcrypt`, role guards for `admin` and `student`).

@@ -11,9 +11,15 @@ $config = require CONFIG_PATH . '/config.php';
 date_default_timezone_set($config['timezone'] ?? 'Asia/Kolkata');
 
 require_once CONFIG_PATH . '/database.php';
+require_once APP_PATH . '/Core/Language.php';
+require_once APP_PATH . '/Core/Auth.php';
 require_once APP_PATH . '/Core/Router.php';
 require_once APP_PATH . '/Core/Controller.php';
 require_once APP_PATH . '/Core/View.php';
+require_once APP_PATH . '/Helpers/functions.php';
+require_once APP_PATH . '/Helpers/bengali_numbers.php';
+
+Language::init();
 
 $router = new Router();
 
@@ -24,9 +30,18 @@ $router->get('/api/health', function () {
         'status' => 'ok',
         'app' => 'Kabyankur Recitation Academy',
         'php_version' => PHP_VERSION,
+        'lang' => Language::current(),
         'timestamp' => date('c'),
     ]);
 });
+
+// Authentication & Language Routes
+$router->get('/login', ['AuthController', 'showLogin']);
+$router->post('/login', ['AuthController', 'login']);
+$router->get('/register', ['AuthController', 'showRegister']);
+$router->post('/register', ['AuthController', 'register']);
+$router->get('/logout', ['AuthController', 'logout']);
+$router->get('/lang/{code}', ['AuthController', 'switchLang']);
 
 // Temporary Root Route until HomeController is wired in Step 3
 $router->get('/', function () {
