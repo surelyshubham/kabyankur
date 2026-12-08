@@ -1,28 +1,42 @@
 <div class="p-card">
-  <form method="GET" action="<?= e(base_url('admin/students')) ?>" style="display:flex; gap:10px; flex-wrap:wrap;">
-    <input type="text" name="q" value="<?= e($q) ?>" placeholder="Search by ID (REC-2026), Name, or Hometown..." class="form-control" style="max-width:360px;">
-    <button type="submit" class="btn btn-gold">Search</button>
-  </form>
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+    <form method="GET" action="<?= e(base_url('admin/students')) ?>" style="display:flex; gap:8px; flex-wrap:wrap;">
+      <input type="hidden" name="filter" value="<?= e($filter) ?>">
+      <input type="text" name="q" value="<?= e($q) ?>" placeholder="Search ID, Name, Hometown..." class="form-control" style="max-width:280px;">
+      <button type="submit" class="btn btn-gold">Search</button>
+    </form>
+    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+      <a href="<?= e(base_url('admin/students?filter=all')) ?>" class="btn <?= $filter==='all'?'btn-gold':'btn-outline' ?>">All</a>
+      <a href="<?= e(base_url('admin/students?filter=active')) ?>" class="btn <?= $filter==='active'?'btn-gold':'btn-outline' ?>">Active</a>
+      <a href="<?= e(base_url('admin/students?filter=inactive')) ?>" class="btn <?= $filter==='inactive'?'btn-gold':'btn-outline' ?>">Inactive</a>
+      <a href="<?= e(base_url('admin/students?filter=unpaid')) ?>" class="btn <?= $filter==='unpaid'?'btn-gold':'btn-outline' ?>">Unpaid</a>
+    </div>
+  </div>
 </div>
 
 <div class="p-card">
   <h3 style="margin-bottom:14px;">Student Master Directory</h3>
   <div class="table-wrap">
     <table class="p-table">
-      <thead><tr><th>ID</th><th>Name</th><th>Hometown</th><th>Batch / Type</th><th>WhatsApp</th><th>Pending Edit</th></tr></thead>
+      <thead><tr><th>ID</th><th>Name</th><th>Status</th><th>Fee (This Month)</th><th>DOB</th><th>Batch</th><th>Actions</th></tr></thead>
       <tbody>
+        <?php if (empty($students)): ?>
+          <tr><td colspan="7" style="text-align:center; color:var(--ink-muted);">No students found matching this filter.</td></tr>
+        <?php endif; ?>
         <?php foreach ($students as $s): ?>
           <tr>
             <td class="font-en"><strong><?= e($s['student_id']) ?></strong></td>
             <td><?= e($s['name_bn']) ?><br><small><?= e($s['name_en']) ?></small></td>
-            <td><?= e($s['hometown_city']) ?>, <?= e($s['hometown_state']) ?></td>
-            <td><?= e($s['batch_name_bn'] ?: 'Unassigned') ?> (<?= e($s['class_type']) ?>)</td>
-            <td class="font-en"><?= e($s['phone_whatsapp']) ?></td>
-            <td>
+            <td><span class="badge badge-<?= $s['user_status']==='active'?'success':'danger' ?>"><?= strtoupper(e($s['user_status'])) ?></span></td>
+            <td><span class="badge badge-<?= ($s['fee_status']??'')==='paid'?'success':'warning' ?>"><?= strtoupper(e($s['fee_status'] ?? 'unpaid')) ?></span></td>
+            <td class="font-en"><?= e($s['dob'] ?: '—') ?></td>
+            <td><?= e($s['batch_name_bn'] ?: 'Unassigned') ?></td>
+            <td style="display:flex; gap:6px; flex-wrap:wrap;">
+              <a href="<?= e(base_url('admin/students/toggle/' . $s['id'])) ?>" class="btn btn-outline" style="padding:4px 8px; font-size:12px;">
+                <?= $s['user_status']==='active' ? 'Deactivate' : 'Activate' ?>
+              </a>
               <?php if (!empty($s['pending_profile_json'])): ?>
-                <a href="<?= e(base_url('admin/students/approve/' . $s['id'])) ?>" class="btn btn-success" style="padding:4px 10px; font-size:12px;">Approve Name Change</a>
-              <?php else: ?>
-                <span style="color:var(--ink-muted); font-size:12px;">—</span>
+                <a href="<?= e(base_url('admin/students/approve/' . $s['id'])) ?>" class="btn btn-success" style="padding:4px 8px; font-size:12px;">Approve Name</a>
               <?php endif; ?>
             </td>
           </tr>

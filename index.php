@@ -115,6 +115,7 @@ $router->post('/student/support', ['SupportController', 'studentSubmit']);
 
 $router->get('/admin/dashboard', ['AdminController', 'dashboard']);
 $router->get('/admin/students', ['AdminController', 'students']);
+$router->get('/admin/students/toggle/{id}', ['AdminController', 'toggleStudentStatus']);
 $router->get('/admin/students/approve/{id}', ['AdminController', 'approveProfileEdit']);
 $router->get('/admin/announcements', ['AdminController', 'announcements']);
 $router->post('/admin/announcements', ['AdminController', 'storeAnnouncement']);

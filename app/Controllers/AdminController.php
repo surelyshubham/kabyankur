@@ -17,19 +17,72 @@ class AdminController extends Controller
         $m = (int)date('n');
         $y = (int)date('Y');
 
-        $totalStudents = (int)$pdo->query('SELECT COUNT(*) FROM students')->fetchColumn();
+        $activeStudentsCount = (int)$pdo->query("SELECT COUNT(*) FROM students s INNER JOIN users u ON s.user_id = u.id WHERE u.status = 'active'")->fetchColumn();
+        $inactiveStudentsCount = (int)$pdo->query("SELECT COUNT(*) FROM students s INNER JOIN users u ON s.user_id = u.id WHERE u.status != 'active'")->fetchColumn();
         $paidThisMonth = (int)$pdo->query("SELECT COALESCE(SUM(amount),0) FROM fee_invoices WHERE billing_month={$m} AND billing_year={$y} AND status='paid'")->fetchColumn();
         $pendingReqs = (int)$pdo->query("SELECT COUNT(*) FROM session_requests WHERE status='pending'")->fetchColumn();
         $openTickets = (int)$pdo->query("SELECT COUNT(*) FROM support_tickets WHERE status='open'")->fetchColumn();
         $todayClasses = $pdo->query("SELECT cs.*, b.name_bn FROM class_sessions cs LEFT JOIN batches b ON cs.batch_id=b.id WHERE cs.session_date = CURDATE() ORDER BY cs.start_time ASC")->fetchAll();
 
+        // Active, Inactive, and Unpaid Students lists
+        $allStudentsSql = "SELECT s.id, s.student_id, s.name_bn, s.name_en, s.phone_whatsapp, s.dob, u.status AS user_status,
+                                  b.name_bn AS batch_name_bn, COALESCE(c.monthly_fee, 800) AS monthly_fee,
+                                  fi.status AS fee_status
+                           FROM students s
+                           INNER JOIN users u ON s.user_id = u.id
+                           LEFT JOIN batches b ON s.batch_id = b.id
+                           LEFT JOIN courses c ON s.course_id = c.id
+                           LEFT JOIN fee_invoices fi ON fi.student_id = s.id AND fi.billing_month = {$m} AND fi.billing_year = {$y}
+                           ORDER BY s.id DESC";
+        $allStudents = $pdo->query($allStudentsSql)->fetchAll();
+
+        $activeList = [];
+        $inactiveList = [];
+        $unpaidList = [];
+        $upcomingBirthdays = [];
+
+        $today = new DateTimeImmutable('today');
+
+        foreach ($allStudents as $stu) {
+            if ($stu['user_status'] === 'active') {
+                $activeList[] = $stu;
+                if (($stu['fee_status'] ?? 'unpaid') !== 'paid') {
+                    $unpaidList[] = $stu;
+                }
+            } else {
+                $inactiveList[] = $stu;
+            }
+
+            if (!empty($stu['dob'])) {
+                $dob = new DateTimeImmutable($stu['dob']);
+                $nextBday = DateTimeImmutable::createFromFormat('Y-m-d', $today->format('Y') . '-' . $dob->format('m-d'));
+                if ($nextBday < $today) {
+                    $nextBday = $nextBday->modify('+1 year');
+                }
+                $daysUntil = (int)$today->diff($nextBday)->days;
+                if ($daysUntil <= 7) {
+                    $stu['days_until_bday'] = $daysUntil;
+                    $stu['bday_date'] = $nextBday->format('Y-m-d');
+                    $upcomingBirthdays[] = $stu;
+                }
+            }
+        }
+
+        usort($upcomingBirthdays, fn($a, $b) => $a['days_until_bday'] <=> $b['days_until_bday']);
+
         $this->view('admin/dashboard', [
             'pageTitle' => Language::current() === 'en' ? 'Tutor Admin Dashboard' : 'টিউটর অ্যাডমিন ড্যাশবোর্ড',
-            'totalStudents' => $totalStudents,
+            'activeStudentsCount' => $activeStudentsCount,
+            'inactiveStudentsCount' => $inactiveStudentsCount,
+            'unpaidCount' => count($unpaidList),
             'paidThisMonth' => $paidThisMonth,
             'pendingReqs' => $pendingReqs,
             'openTickets' => $openTickets,
             'todayClasses' => $todayClasses,
+            'activeList' => $activeList,
+            'inactiveList' => $inactiveList,
+            'unpaidList' => $unpaidList,
+            'upcomingBirthdays' => $upcomingBirthdays,
         ], 'admin');
     }
 
@@ -37,28 +90,60 @@ class AdminController extends Controller
     {
         Auth::requireRole('admin');
         $pdo = Database::getInstance()->getConnection();
+        $m = (int)date('n');
+        $y = (int)date('Y');
         $q = sanitize($_GET['q'] ?? '');
-        $sql = 'SELECT s.*, b.name_bn AS batch_name_bn, c.title_bn AS course_title_bn
+        $filter = sanitize($_GET['filter'] ?? 'all');
+
+        $sql = "SELECT s.*, u.status AS user_status, b.name_bn AS batch_name_bn, c.title_bn AS course_title_bn,
+                       fi.status AS fee_status
                 FROM students s
+                INNER JOIN users u ON s.user_id = u.id
                 LEFT JOIN batches b ON s.batch_id = b.id
-                LEFT JOIN courses c ON s.course_id = c.id';
+                LEFT JOIN courses c ON s.course_id = c.id
+                LEFT JOIN fee_invoices fi ON fi.student_id = s.id AND fi.billing_month = {$m} AND fi.billing_year = {$y}
+                WHERE 1=1";
+
+        $params = [];
         if ($q !== '') {
-            $sql .= ' WHERE s.student_id LIKE :q OR s.name_bn LIKE :q2 OR s.name_en LIKE :q3 OR s.hometown_city LIKE :q4';
+            $sql .= ' AND (s.student_id LIKE :q OR s.name_bn LIKE :q2 OR s.name_en LIKE :q3 OR s.hometown_city LIKE :q4)';
+            $like = '%' . $q . '%';
+            $params = ['q' => $like, 'q2' => $like, 'q3' => $like, 'q4' => $like];
         }
+        if ($filter === 'active') {
+            $sql .= " AND u.status = 'active'";
+        } elseif ($filter === 'inactive') {
+            $sql .= " AND u.status != 'active'";
+        } elseif ($filter === 'unpaid') {
+            $sql .= " AND u.status = 'active' AND (fi.status IS NULL OR fi.status != 'paid')";
+        }
+
         $sql .= ' ORDER BY s.id DESC';
         $stmt = $pdo->prepare($sql);
-        if ($q !== '') {
-            $like = '%' . $q . '%';
-            $stmt->execute(['q' => $like, 'q2' => $like, 'q3' => $like, 'q4' => $like]);
-        } else {
-            $stmt->execute();
-        }
+        $stmt->execute($params);
 
         $this->view('admin/students/index', [
             'pageTitle' => Language::current() === 'en' ? 'Student Directory' : 'শিক্ষার্থী ডিরেক্টরি',
             'students' => $stmt->fetchAll(),
             'q' => $q,
+            'filter' => $filter,
         ], 'admin');
+    }
+
+    public function toggleStudentStatus(string $id): void
+    {
+        Auth::requireRole('admin');
+        $pdo = Database::getInstance()->getConnection();
+        $stmt = $pdo->prepare('SELECT u.id, u.status FROM users u INNER JOIN students s ON s.user_id = u.id WHERE s.id = :sid LIMIT 1');
+        $stmt->execute(['sid' => (int)$id]);
+        $user = $stmt->fetch();
+        if ($user) {
+            $newStatus = $user['status'] === 'active' ? 'suspended' : 'active';
+            $upd = $pdo->prepare('UPDATE users SET status = :st WHERE id = :uid');
+            $upd->execute(['st' => $newStatus, 'uid' => (int)$user['id']]);
+            flash('success', 'Student status updated to ' . $newStatus . '.');
+        }
+        $this->redirect($_SERVER['HTTP_REFERER'] ?? base_url('admin/students'));
     }
 
     public function approveProfileEdit(string $id): void

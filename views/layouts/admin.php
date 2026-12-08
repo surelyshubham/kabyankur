@@ -19,6 +19,7 @@
     </a>
     <nav class="sidebar-nav">
       <a href="<?= e(base_url('admin/dashboard')) ?>" class="sidebar-link">📊 <?= $lang === 'en' ? 'Dashboard' : 'ড্যাশবোর্ড' ?></a>
+      <a href="<?= e(base_url('admin/students')) ?>" class="sidebar-link">👥 <?= $lang === 'en' ? 'Students' : 'শিক্ষার্থী তালিকা' ?></a>
       <a href="<?= e(base_url('admin/batches')) ?>" class="sidebar-link">📅 <?= $lang === 'en' ? 'Batches & Calendar' : 'ব্যাচ ও ক্যালেন্ডার' ?></a>
       <a href="<?= e(base_url('admin/schedule')) ?>" class="sidebar-link">🔄 <?= $lang === 'en' ? 'Reschedules & Offs' : 'রিশিডিউল ও ছুটি' ?></a>
       <a href="<?= e(base_url('admin/announcements')) ?>" class="sidebar-link">📢 <?= $lang === 'en' ? 'Announcements & Meet' : 'নোটিশ ও মিট লিংক' ?></a>

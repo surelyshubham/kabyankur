@@ -12,6 +12,7 @@ date_default_timezone_set($config['timezone'] ?? 'Asia/Kolkata');
 require_once CONFIG_PATH . '/database.php';
 require_once APP_PATH . '/Services/MailService.php';
 require_once APP_PATH . '/Models/FeeInvoice.php';
+require_once APP_PATH . '/Models/CmsContent.php';
 
 $pdo = Database::getInstance()->getConnection();
 $month = (int)date('n');
@@ -19,7 +20,7 @@ $year = (int)date('Y');
 $day = (int)date('j');
 
 // 1. Ensure every active student has a monthly invoice record
-$students = $pdo->query("SELECT s.id, s.email, s.name_en, COALESCE(c.monthly_fee, 800) AS fee FROM students s LEFT JOIN courses c ON s.course_id = c.id")->fetchAll();
+$students = $pdo->query("SELECT s.id, s.email, s.name_en, COALESCE(c.monthly_fee, 800) AS fee FROM students s INNER JOIN users u ON s.user_id = u.id LEFT JOIN courses c ON s.course_id = c.id WHERE u.status = 'active'")->fetchAll();
 foreach ($students as $stu) {
     FeeInvoice::getOrCreateCurrentMonthInvoice((int)$stu['id'], (float)$stu['fee']);
 }
@@ -44,6 +45,35 @@ if ($day === 14) {
             'Kabyankur Fee Reminder (Due by 15th)',
             '<p>Dear ' . htmlspecialchars($row['name_bn']) . ',</p><p>Your monthly fee of ₹' . $row['amount'] . ' is due by the 15th to keep your Google Meet class link active.</p>'
         );
+    }
+}
+
+// 4. Birthday Email Alerts to Tutor/Admin (48h prior, 24h prior, and Same Day)
+$tutorEmail = CmsContent::getSetting('contact_email', 'admin@kabyankur.com');
+$bdayWindows = [
+    0 => 'Today is Birthday! 🎂',
+    1 => '24 Hours Prior Reminder: Birthday Tomorrow 🎂',
+    2 => '48 Hours Prior Reminder: Birthday in 2 Days 🎂',
+];
+
+$bdayStmt = $pdo->prepare(
+    "SELECT s.student_id, s.name_bn, s.name_en, s.dob, s.phone_whatsapp, s.email
+     FROM students s
+     INNER JOIN users u ON s.user_id = u.id
+     WHERE u.status = 'active' AND s.dob IS NOT NULL
+       AND DATE_FORMAT(s.dob, '%m-%d') = DATE_FORMAT(DATE_ADD(CURDATE(), INTERVAL :days DAY), '%m-%d')"
+);
+
+foreach ($bdayWindows as $daysAhead => $label) {
+    $bdayStmt->execute(['days' => $daysAhead]);
+    foreach ($bdayStmt->fetchAll() as $b) {
+        $subject = "[Kabyankur Birthday] {$label} — {$b['name_en']} ({$b['student_id']})";
+        $body = "<h3>{$label}</h3>"
+              . "<p><strong>Student:</strong> {$b['name_bn']} ({$b['name_en']})</p>"
+              . "<p><strong>Student ID:</strong> {$b['student_id']}</p>"
+              . "<p><strong>Date of Birth:</strong> {$b['dob']}</p>"
+              . "<p><strong>WhatsApp:</strong> {$b['phone_whatsapp']} | <strong>Email:</strong> {$b['email']}</p>";
+        MailService::send($tutorEmail, $subject, $body);
     }
 }
 

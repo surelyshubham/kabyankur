@@ -22,8 +22,8 @@
 ## 2. Files Created / Modified in Phase 4 (Steps 11–13)
 - `app/Models/WelcomeKit.php`, `app/Controllers/WelcomeKitController.php`, `views/student/welcome_kit.php`, `views/admin/welcome_kits.php` — Size summary counts, Pending/Dispatched/Delivered status + courier tracking.
 - `app/Models/SupportTicket.php`, `app/Controllers/SupportController.php`, `views/admin/support_inbox.php` — Student & visitor support desk with email replies.
-- `app/Controllers/AdminController.php`, `views/admin/dashboard.php`, `views/admin/students/index.php`, `views/admin/announcements.php`, `views/admin/cms/edit_page.php` — KPIs, Student Directory with legal name approval, Targeted Announcements & Meet Publisher, Bilingual CMS editor.
-- `scripts/cron_daily.php` — Daily cPanel cron job (monthly invoice generation, 14th fee reminder, 16th overdue flagging).
+- `app/Controllers/AdminController.php`, `views/admin/dashboard.php`, `views/admin/students/index.php`, `views/admin/announcements.php`, `views/admin/cms/edit_page.php`, `views/layouts/admin.php` — KPIs, Active/Inactive/Unpaid student status tabs & 1-click Activate/Deactivate toggle, Upcoming Birthdays widget (Today / 24h / 48h / Next 7 days), Student Directory with filters, Targeted Announcements & Meet Publisher, Bilingual CMS editor.
+- `scripts/cron_daily.php` — Daily cPanel cron job (monthly invoice generation, 14th fee reminder, 16th overdue flagging, and 48h / 24h / same-day student birthday email alerts to tutor).
 - `docs/SHARED_HOSTING_SETUP.md` — Complete cPanel upload, DB import, permissions, and cron setup guide.
 - `index.php` — Wired all Phase 4 routes.
 
