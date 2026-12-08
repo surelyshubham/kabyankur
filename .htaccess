@@ -4,6 +4,11 @@ Options -Indexes
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
+    # Force HTTPS (handles both standard Apache SSL and proxy X-Forwarded-Proto)
+    RewriteCond %{HTTPS} off
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https
+    RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
+
     # Block direct web access to sensitive internal directories (allow /lang/bn & /lang/en routes)
     RewriteRule ^(app|config|database|storage|scripts|docs|views|vendor)(/|$) - [F,L]
     RewriteRule ^lang/.*\.php$ - [F,L]
