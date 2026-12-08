@@ -22,7 +22,7 @@
   - Build `app/Models/Student.php` with Master Profile (`REC-YYYY-XXX` ID generator, photo upload validation, guardian, hometown, address, WhatsApp, email, welcome kit fields).
   - Build `app/Controllers/AuthController.php` and responsive `views/auth/login.php`, `views/auth/register.php`.
 
-- [ ] **Step 3: Shared Design CSS & Public Website (CMS-Managed)**
+- [x] **Step 3: Shared Design CSS & Public Website (CMS-Managed)**
   - Extract Mockup V3 styles into `public/css/style.css` and `public/js/app.js` matching `design.md` (`Tiro Bangla` + `Plus Jakarta Sans`, mobile drawer, responsive breakpoints).
   - Build `app/Models/CmsContent.php`, `app/Models/Batch.php`, `app/Models/SupportTicket.php`.
   - Build `app/Controllers/HomeController.php` and `views/layouts/public.php`.

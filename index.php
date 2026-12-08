@@ -43,9 +43,12 @@ $router->post('/register', ['AuthController', 'register']);
 $router->get('/logout', ['AuthController', 'logout']);
 $router->get('/lang/{code}', ['AuthController', 'switchLang']);
 
-// Temporary Root Route until HomeController is wired in Step 3
-$router->get('/', function () {
-    readfile(PUBLIC_PATH . '/mockup_home_v3.html');
-});
+// Public Website Routes (CMS-Managed)
+$router->get('/', ['HomeController', 'index']);
+$router->get('/about', ['HomeController', 'about']);
+$router->get('/courses', ['HomeController', 'courses']);
+$router->get('/slots', ['HomeController', 'slots']);
+$router->get('/contact', ['HomeController', 'contact']);
+$router->post('/contact', ['HomeController', 'submitInquiry']);
 
 $router->dispatch($_SERVER['REQUEST_URI'] ?? '/', $_SERVER['REQUEST_METHOD'] ?? 'GET');

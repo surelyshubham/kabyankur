@@ -1,6 +1,6 @@
 # Kabyankur (কাব্যাঙ্কুর) — Detailed Project Status & Session Handoff (`handoff.md`)
 
-**Last Updated:** 2026-12-08 20:23 IST
+**Last Updated:** 2026-12-08 20:26 IST
 **Repository:** `https://github.com/surelyshubham/kabyankur.git`
 **Branch:** `main`
 **Active Design Reference:** `design.md` (Locked to **Mockup V3 — Global Conservatory & Tiro Bangla**)
@@ -8,37 +8,33 @@
 
 ---
 
-## 1. Overall Progress Snapshot (`2 / 13` Implementation Steps Completed)
+## 1. Overall Progress Snapshot (`3 / 13` Implementation Steps Completed — Phase 1 Complete!)
 
 | Phase | Step | Description | Status |
 | :--- | :---: | :--- | :--- |
-| **Pre-Build** | — | Brand Identity (`logo.png`, `design.md`), 3 Responsive Homepage Mockups, Client Hub (`public/index.html`) | **Done** |
 | **Phase 1** | **Step 1** | Project Scaffolding, `.htaccess` Routing, Core MVC & 20-Table MySQL UTF8MB4 Schema | **Done (`30b2b1a`)** |
-| **Phase 1** | **Step 2** | Bilingual Engine (`bn`/`en` + Bangla fallback), Auth System (`bcrypt`, CSRF, roles) & Unified Student Master Profile (`REC-YYYY-XXX`) | **Done** |
-| **Phase 1** | **Step 3** | Shared Design CSS (`style.css`, `app.js`) & CMS-Managed Public Website (Home, About, Courses, Slots, Contact) | **Next** |
-| **Phase 2** | **Steps 4–6** | Google Calendar Sync, Reschedule/Absence Workflow, Student Portal Shell & 15th-of-Month Fee Gate | Pending |
+| **Phase 1** | **Step 2** | Bilingual Engine (`bn`/`en` + Bangla fallback), Auth System (`bcrypt`, CSRF, roles) & Unified Student Master Profile (`REC-YYYY-XXX`) | **Done (`bea83bd`)** |
+| **Phase 1** | **Step 3** | Shared Design CSS (`style.css`, `app.js`) & CMS-Managed Public Website (Home, About, Courses, Slots, Contact) | **Done** |
+| **Phase 2** | **Step 4** | Tutor Google Calendar OAuth2 Sync, Student `.ics` Feed & Batch/Slot Management | **Next** |
+| **Phase 2** | **Steps 5–6** | Class Reschedule/Absence Workflow, Student Portal Shell & 15th-of-the-Month Fee Gate | Pending |
 | **Phase 3** | **Steps 7–10** | Digital Library, Vacations, Fee Ledger & Bangla PDFs (`mPDF`), Biannual Exams & Hybrid Certificates | Pending |
 | **Phase 4** | **Steps 11–13** | Welcome Kit Tracker, Support Desk, Admin Panel & CMS, Shared Hosting Cron & Verification | Pending |
 
 ---
 
-## 2. Files Created / Modified in Step 2
-- `app/Core/Language.php` — Session-based `bn`/`en` switcher, `Language::get()` UI translation with automatic Bangla fallback, `Language::field()` for bilingual DB columns.
-- `lang/bn.php` & `lang/en.php` — Bilingual UI dictionaries for navigation, auth, and Master Profile registration fields.
-- `app/Helpers/functions.php` — Global `__()` helper, `e()` HTML escaping, `sanitize()`, `csrf_token()`, `csrf_field()`, `verify_csrf()`, `flash()`, `get_flash()`, `base_url()`.
-- `app/Helpers/bengali_numbers.php` — `en2bn_num()`, `bn2en_num()`, `format_num_lang()`.
-- `app/Core/Auth.php` — Session login (`password_verify`), `session_regenerate_id(true)`, `Auth::requireRole()`, `Auth::logout()`.
-- `app/Models/Student.php` — `generateStudentId()` (`REC-YYYY-XXX`), `uploadPhoto()` (2MB limit, `finfo` MIME check), `createMasterProfile()` (transactional insert into `users`, `students`, and `welcome_kits`).
-- `app/Controllers/AuthController.php` — Login, register, logout, and `/lang/{code}` switcher.
-- `views/auth/login.php` & `views/auth/register.php` — Responsive `design.md`-compliant auth pages (`Tiro Bangla` + `Plus Jakarta Sans`, `--gold`, `--charcoal`, `--paper`).
-- `index.php` — Wired `/login`, `/register`, `/logout`, `/lang/{code}` routes and initialized `Language::init()`.
+## 2. Files Created / Modified in Step 3
+- `.htaccess` — Added clean asset rewrite mapping `/css/*`, `/js/*`, `/images/*`, `/uploads/*`, `/fonts/*` to `public/*` on shared hosting.
+- `public/css/style.css` & `public/js/app.js` — Extracted `design.md` tokens, `Tiro Bangla` + `Plus Jakarta Sans` typography, responsive breakpoints (`1024px`, `768px`, `560px`), and mobile drawer toggle.
+- `app/Models/CmsContent.php`, `app/Models/Batch.php`, `app/Models/SupportTicket.php` — DB models for bilingual CMS pages, active courses, live open slots, and pre-enrollment inquiries.
+- `app/Controllers/HomeController.php` — Public routes (`/`, `/about`, `/courses`, `/slots`, `/contact`, `POST /contact`).
+- `views/layouts/public.php` & `views/public/{home,about,courses,slots,contact}.php` — Responsive CMS-driven public website templates.
+- `index.php` — Wired all public routes to `HomeController`.
 
 ---
 
-## 3. Exact Next Action (Step 3 in `plan.md`)
-Implement **Step 3: Shared Design CSS & Public Website (CMS-Managed)**:
-1. Extract Mockup V3 styles into `public/css/style.css` and `public/js/app.js` matching `design.md`.
-2. Update `.htaccess` so `/css/*`, `/js/*`, `/images/*`, `/uploads/*` resolve cleanly to `public/` on shared hosting.
-3. Build `app/Models/CmsContent.php`, `app/Models/Batch.php`, `app/Models/SupportTicket.php`.
-4. Build `app/Controllers/HomeController.php`, `views/layouts/public.php`, and public views (`home.php`, `about.php`, `courses.php`, `slots.php`, `contact.php`).
-5. Update `plan.md` (`[x]` Step 3) and `handoff.md`.
+## 3. Exact Next Action (Step 4 in `plan.md`)
+Implement **Step 4: Tutor Google Calendar OAuth Sync & Batch/Slot Management**:
+1. Build `app/Services/GoogleCalendarService.php` (pure-PHP cURL OAuth2 refresh token flow + event CRUD).
+2. Build `app/Controllers/GoogleCalendarController.php` (Tutor OAuth connect/callback + Student `.ics` WebCal feed).
+3. Extend `app/Models/Batch.php` & build `app/Controllers/BatchController.php` + `views/admin/batches/` views.
+4. Update `plan.md` (`[x]` Step 4) and `handoff.md`.
