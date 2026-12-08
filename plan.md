@@ -92,3 +92,11 @@
   - Create `scripts/cron_daily.php` (16th-of-month overdue flagging, upcoming class reminders, invoice generation).
   - Create `docs/SHARED_HOSTING_SETUP.md` (cPanel MySQL import, folder permissions, cron setup).
   - Verify responsive layouts across all portal/public pages with Playwright, verify Bangla PDF conjunct rendering, and test 15th-of-month fee gate edge cases.
+
+---
+
+## Phase 5: Interactive Practice Modules
+- [x] **Step 14: Tongue Twisters Practice, In-Browser Voice Recording & Scoring**
+  - Add `tongue_twisters` and `tongue_twister_submissions` tables (`database/migration_tongue_twisters.sql` + `schema.sql`).
+  - Build `app/Models/TongueTwister.php` & `app/Controllers/TongueTwisterController.php` (language selection `bn`/`en`/`both`, group batch assignment, tutor audio upload, student MediaRecorder upload, tutor audio review & scoring).
+  - Build `views/admin/tongue_twisters.php` & `views/student/tongue_twisters.php` strictly following `design.md`.

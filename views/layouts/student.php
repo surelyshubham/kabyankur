@@ -27,6 +27,7 @@
       <a href="<?= e(base_url('student/announcements')) ?>" class="sidebar-link">📢 <?= $lang === 'en' ? 'Announcements & Meet' : 'নোটিশ ও ক্লাস লিংক' ?></a>
       <a href="<?= e(base_url('student/reschedule')) ?>" class="sidebar-link">🔄 <?= $lang === 'en' ? '1-on-1 Reschedule' : 'রিশিডিউল আবেদন' ?></a>
       <a href="<?= e(base_url('student/library')) ?>" class="sidebar-link">📚 <?= $lang === 'en' ? 'Digital Library' : 'ডিজিটাল লাইব্রেরি' ?></a>
+      <a href="<?= e(base_url('student/tongue-twisters')) ?>" class="sidebar-link">🗣️ <?= $lang === 'en' ? 'Tongue Twisters' : 'জিভের ব্যায়াম' ?></a>
       <a href="<?= e(base_url('student/vacations')) ?>" class="sidebar-link">🌴 <?= $lang === 'en' ? 'Holiday Calendar' : 'ছুটির তালিকা' ?></a>
       <a href="<?= e(base_url('student/fees')) ?>" class="sidebar-link">💳 <?= $lang === 'en' ? 'Fees & Invoices' : 'ফি ও রসিদ' ?></a>
       <a href="<?= e(base_url('student/exams')) ?>" class="sidebar-link">📝 <?= $lang === 'en' ? 'Exam Forms' : 'পরীক্ষার ফর্ম' ?></a>

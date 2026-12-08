@@ -126,4 +126,11 @@ $router->post('/admin/welcome-kits/update', ['WelcomeKitController', 'adminUpdat
 $router->get('/admin/support', ['SupportController', 'adminIndex']);
 $router->post('/admin/support/reply', ['SupportController', 'adminReply']);
 
+// Phase 5: Tongue Twisters Practice, Recording & Scoring
+$router->get('/student/tongue-twisters', ['TongueTwisterController', 'studentIndex']);
+$router->post('/student/tongue-twisters/submit', ['TongueTwisterController', 'studentSubmit']);
+$router->get('/admin/tongue-twisters', ['TongueTwisterController', 'adminIndex']);
+$router->post('/admin/tongue-twisters/create', ['TongueTwisterController', 'adminStore']);
+$router->post('/admin/tongue-twisters/score', ['TongueTwisterController', 'adminScore']);
+
 $router->dispatch($_SERVER['REQUEST_URI'] ?? '/', $_SERVER['REQUEST_METHOD'] ?? 'GET');

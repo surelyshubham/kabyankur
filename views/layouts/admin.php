@@ -24,6 +24,7 @@
       <a href="<?= e(base_url('admin/schedule')) ?>" class="sidebar-link">🔄 <?= $lang === 'en' ? 'Reschedules & Offs' : 'রিশিডিউল ও ছুটি' ?></a>
       <a href="<?= e(base_url('admin/announcements')) ?>" class="sidebar-link">📢 <?= $lang === 'en' ? 'Announcements & Meet' : 'নোটিশ ও মিট লিংক' ?></a>
       <a href="<?= e(base_url('admin/library')) ?>" class="sidebar-link">📚 <?= $lang === 'en' ? 'Digital Library' : 'ডিজিটাল লাইব্রেরি' ?></a>
+      <a href="<?= e(base_url('admin/tongue-twisters')) ?>" class="sidebar-link">🗣️ <?= $lang === 'en' ? 'Tongue Twisters' : 'টাং টুইস্টার' ?></a>
       <a href="<?= e(base_url('admin/fees')) ?>" class="sidebar-link">💳 <?= $lang === 'en' ? 'Fee Tracker' : 'ফি ও রসিদ' ?></a>
       <a href="<?= e(base_url('admin/exams')) ?>" class="sidebar-link">📝 <?= $lang === 'en' ? 'Exams & Results' : 'পরীক্ষা ও ফলাফল' ?></a>
       <a href="<?= e(base_url('admin/certificates')) ?>" class="sidebar-link">🏆 <?= $lang === 'en' ? 'Certificates' : 'সার্টিফিকেট' ?></a>
