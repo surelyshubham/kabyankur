@@ -76,4 +76,36 @@ $router->post('/admin/schedule/cancel', ['ClassScheduleController', 'adminCancel
 $router->post('/admin/schedule/reschedule', ['ClassScheduleController', 'adminRescheduleSession']);
 $router->post('/admin/schedule/decide', ['ClassScheduleController', 'adminDecideRequest']);
 
+// Phase 3: Digital Library, Vacations, Fees & Bangla PDFs, Exams & Certificates
+$router->get('/student/library', ['LibraryController', 'studentIndex']);
+$router->get('/admin/library', ['LibraryController', 'adminIndex']);
+$router->post('/admin/library/create', ['LibraryController', 'adminStore']);
+$router->get('/admin/library/toggle/{id}', ['LibraryController', 'adminToggle']);
+
+$router->get('/student/vacations', ['VacationController', 'studentIndex']);
+$router->get('/admin/vacations', ['VacationController', 'adminIndex']);
+$router->post('/admin/vacations/create', ['VacationController', 'adminStore']);
+$router->get('/admin/vacations/delete/{id}', ['VacationController', 'adminDelete']);
+
+$router->get('/student/fees', ['FeeController', 'studentIndex']);
+$router->post('/student/fees/pay', ['FeeController', 'studentPay']);
+$router->get('/fees/invoice/{id}', ['FeeController', 'downloadInvoice']);
+$router->get('/admin/fees', ['FeeController', 'adminIndex']);
+$router->post('/admin/fees/manual-pay', ['FeeController', 'adminManualPay']);
+$router->post('/admin/fees/grace', ['FeeController', 'adminGraceOverride']);
+
+$router->get('/student/exams', ['ExamController', 'studentExams']);
+$router->post('/student/exams/register', ['ExamController', 'studentRegisterExam']);
+$router->get('/student/results', ['ExamController', 'studentResults']);
+$router->get('/admin/exams', ['ExamController', 'adminIndex']);
+$router->post('/admin/exams/create', ['ExamController', 'adminCreateExam']);
+$router->post('/admin/exams/result', ['ExamController', 'adminSaveResult']);
+
+$router->get('/student/certificates', ['CertificateController', 'studentVault']);
+$router->get('/certificates/download/{certNo}', ['CertificateController', 'download']);
+$router->get('/verify-certificate/{certNo}', ['CertificateController', 'verifyPublic']);
+$router->get('/admin/certificates', ['CertificateController', 'adminIndex']);
+$router->post('/admin/certificates/auto', ['CertificateController', 'adminIssueAuto']);
+$router->post('/admin/certificates/upload', ['CertificateController', 'adminUploadManual']);
+
 $router->dispatch($_SERVER['REQUEST_URI'] ?? '/', $_SERVER['REQUEST_METHOD'] ?? 'GET');

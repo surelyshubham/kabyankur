@@ -52,22 +52,22 @@
 ---
 
 ## Phase 3: Learning Resources, Billing & Assessments
-- [ ] **Step 7: Digital Library (YouTube, Google Drive Audio & Poem Lyrics)**
+- [x] **Step 7: Digital Library (YouTube, Google Drive Audio & Poem Lyrics)**
   - Build `app/Models/LibraryItem.php` and `app/Controllers/LibraryController.php`.
   - Build `views/student/library.php` (course/batch-scoped tabs: embedded unlisted YouTube videos, Google Drive audio player, clean Bangla/English Poem Lyrics reader, Drive PDF viewer).
   - Build `views/admin/library/` CRUD manager (publish/unpublish, tag by course/batch).
 
-- [ ] **Step 8: Vacation & Annual Holiday Calendar**
+- [x] **Step 8: Vacation & Annual Holiday Calendar**
   - Build `app/Models/Vacation.php` and `app/Controllers/VacationController.php`.
   - Build `views/student/vacations.php` (bilingual holiday calendar) and `views/admin/vacations.php` (manage breaks, auto-mark coinciding sessions as "No Class / Holiday", optional school-wide notice).
 
-- [ ] **Step 9: Fee Payments, Invoicing Ledger & Bangla PDF Generator**
+- [x] **Step 9: Fee Payments, Invoicing Ledger & Bangla PDF Generator**
   - Bundle/configure `mPDF` with Bengali TTF (`Tiro Bangla` / `Hind Siliguri`) and `useOTL => 0xFF` in `app/Services/PdfService.php`.
   - Build `views/pdf/invoice.php` (Bangla/English invoice template).
   - Build `app/Models/FeeInvoice.php`, `app/Services/PaymentService.php`, `app/Controllers/FeeController.php` (Online gateway checkout + webhook, offline UPI/cash manual entry, Grace Override toggle).
   - Build `views/student/fees.php` (pay now, payment history, PDF invoice download) and `views/admin/fees/` (monthly tracker, manual entry, grace override).
 
-- [ ] **Step 10: Biannual Exams, Results & Hybrid Certificate Engine**
+- [x] **Step 10: Biannual Exams, Results & Hybrid Certificate Engine**
   - Build `app/Models/Exam.php`, `ExamRegistration.php`, `ExamResult.php`, `Certificate.php`.
   - Build `app/Controllers/ExamController.php` & `CertificateController.php`.
   - Build `views/student/exams/` (Term 1 & Term 2 biannual cycles, pre-filled registration forms, optional exam fee), `views/student/results.php` (marks, grade, distinction, tutor remarks, downloadable result sheet), `views/student/certificates.php`.
