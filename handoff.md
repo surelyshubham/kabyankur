@@ -27,7 +27,7 @@
 - `public/css/style.css` & `public/js/app.js` — Extracted `design.md` tokens, `Tiro Bangla` + `Plus Jakarta Sans` typography, responsive breakpoints (`1024px`, `768px`, `560px`), and mobile drawer toggle.
 - `app/Models/CmsContent.php`, `app/Models/Batch.php`, `app/Models/SupportTicket.php` — DB models for bilingual CMS pages, active courses, live open slots, and pre-enrollment inquiries.
 - `app/Controllers/HomeController.php` — Public routes (`/`, `/about`, `/courses`, `/slots`, `/contact`, `POST /contact`).
-- `views/layouts/public.php` & `views/public/{home,about,courses,slots,contact}.php` — Responsive CMS-driven public website templates.
+- `views/layouts/public.php` & `views/public/{home,about,courses,slots,contact}.php` — Responsive CMS-driven public website templates; `home.php` includes all 8 Mockup V3 sections (Hero + Class Finder, Credibility Strip, Audio Sample Preview, Filterable Open Slots, 4-Step Student Journey, Ecosystem Bento Grid, Performance Gallery, Instructor Profile, Global Testimonials).
 - `index.php` — Wired all public routes to `HomeController`.
 
 ---

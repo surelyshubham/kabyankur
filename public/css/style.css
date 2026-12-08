@@ -148,11 +148,41 @@ footer { background: #111214; color: #9CA3AF; padding: 64px 0 28px; border-top: 
 .footer-grid ul li a { color: #9CA3AF; text-decoration: none; transition: var(--transition); }
 .footer-grid ul li a:hover { color: var(--gold); }
 
+/* Global Credibility Strip */
+.accolade-strip { background: #FFFFFF; border-bottom: 1px solid var(--border); padding: 24px 0; }
+.accolade-flex { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; color: var(--ink-muted); font-size: 14px; }
+.accolade-item { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+
+/* Sensory Audio Preview Showcase */
+.sensory-showcase { background: var(--charcoal); color: #FFFFFF; border-radius: var(--radius-lg); padding: 48px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; box-shadow: var(--shadow-lg); }
+.sample-player-card { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: var(--radius-md); padding: 20px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; transition: var(--transition); gap: 12px; }
+.sample-player-card:hover, .sample-player-card.playing { background: rgba(245, 166, 35, 0.12); border-color: var(--gold); }
+.play-circle { width: 44px; height: 44px; background: rgba(255,255,255,0.15); color: #FFFFFF; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; transition: var(--transition); }
+.sample-player-card.playing .play-circle { background: var(--gold); color: var(--ink); }
+
+/* Pathway Filter Tabs */
+.pathway-tabs { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 36px; }
+.tab-pill { padding: 9px 20px; border-radius: 30px; border: 1.5px solid var(--border); background: #FFFFFF; color: var(--ink-secondary); font-family: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; transition: var(--transition); }
+.tab-pill.active, .tab-pill:hover { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+
+/* Performance Gallery Masonry */
+.gallery-masonry { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.gal-card { border-radius: var(--radius-md); overflow: hidden; position: relative; height: 250px; cursor: pointer; }
+.gal-card.tall { grid-column: span 2; }
+.gal-card img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+.gal-card:hover img { transform: scale(1.06); }
+.gal-caption { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, rgba(20, 21, 23, 0.9) 100%); display: flex; flex-direction: column; justify-content: flex-end; padding: 18px; color: #FFFFFF; }
+
+/* Testimonials */
+.testimonials-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.review-card { background: #FFFFFF; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 28px; }
+
 /* Responsive Breakpoints (design.md) */
 @media (max-width: 1024px) {
-  .hero-grid, .tutor-split-grid { grid-template-columns: 1fr; gap: 32px; }
-  .courses-grid, .journey-grid { grid-template-columns: repeat(2, 1fr); }
+  .hero-grid, .sensory-showcase, .tutor-split-grid { grid-template-columns: 1fr; gap: 32px; }
+  .courses-grid, .journey-grid, .testimonials-grid { grid-template-columns: repeat(2, 1fr); }
   .bento-span-7, .bento-span-5, .bento-span-6 { grid-column: span 12; }
+  .gallery-masonry { grid-template-columns: repeat(2, 1fr); }
   .footer-grid { grid-template-columns: 1fr 1fr; }
   .nav-links, .nav-cta-group { display: none; }
   .mobile-menu-btn { display: inline-flex; }
@@ -165,7 +195,8 @@ footer { background: #111214; color: #9CA3AF; padding: 64px 0 28px; border-top: 
   .hero-section { padding: 48px 0 60px; }
   .section { padding: 52px 0; }
   .section-title { font-size: 28px; }
-  .courses-grid, .journey-grid { grid-template-columns: 1fr; }
+  .courses-grid, .journey-grid, .testimonials-grid { grid-template-columns: 1fr; }
+  .sensory-showcase { padding: 28px 22px; }
   .bento-card { padding: 24px 20px; }
   .utility-inner, .utility-right { justify-content: center; text-align: center; }
 }
@@ -174,7 +205,11 @@ footer { background: #111214; color: #9CA3AF; padding: 64px 0 28px; border-top: 
   .logo-box img { height: 40px; }
   .hero-title { font-size: 30px; }
   .finder-card, .surface-card { padding: 22px 18px; }
+  .gallery-masonry { grid-template-columns: 1fr; }
+  .gal-card.tall { grid-column: span 1; }
+  .gal-card { height: 220px; }
   .tutor-photo-img { height: 300px; }
+  .sample-player-card { flex-direction: column; align-items: flex-start; }
   .footer-grid { grid-template-columns: 1fr; gap: 28px; }
   .mobile-drawer-actions { grid-template-columns: 1fr; }
 }
