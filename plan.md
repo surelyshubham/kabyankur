@@ -77,18 +77,18 @@
 ---
 
 ## Phase 4: Operations, Admin CMS & Shared Hosting Deployment
-- [ ] **Step 11: Welcome Kit Tracker & Support Desk System**
+- [x] **Step 11: Welcome Kit Tracker & Support Desk System**
   - Build `app/Models/WelcomeKit.php` & `SupportTicket.php`, `WelcomeKitController.php` & `SupportController.php`.
   - Build `views/student/welcome_kit.php` & `support.php`.
   - Build `views/admin/welcome_kits.php` (size counts summary/export, Pending/Dispatched/Delivered status + courier tracking) and `views/admin/support_inbox.php` (visitor & student tickets + email reply).
 
-- [ ] **Step 12: Admin Control Panel Dashboard, Directory & Bilingual CMS**
+- [x] **Step 12: Admin Control Panel Dashboard, Directory & Bilingual CMS**
   - Build `views/layouts/admin.php` and `app/Controllers/AdminController.php`.
   - Build `views/admin/dashboard.php` (KPIs: active students, monthly collections vs due, today's classes, pending 1-on-1 requests, open tickets).
   - Build `views/admin/students/` (searchable/filterable Student Directory by batch, fee status, hometown + profile lock approval).
   - Build `views/admin/cms/edit_page.php` (bilingual CMS editor for Home, About, Courses, Contact) and `views/admin/settings.php` (school info, SMTP, Google OAuth, payment gateway keys).
 
-- [ ] **Step 13: Shared Hosting Cron, Security Hardening & Verification**
+- [x] **Step 13: Shared Hosting Cron, Security Hardening & Verification**
   - Create `scripts/cron_daily.php` (16th-of-month overdue flagging, upcoming class reminders, invoice generation).
   - Create `docs/SHARED_HOSTING_SETUP.md` (cPanel MySQL import, folder permissions, cron setup).
   - Verify responsive layouts across all portal/public pages with Playwright, verify Bangla PDF conjunct rendering, and test 15th-of-month fee gate edge cases.

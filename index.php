@@ -108,4 +108,21 @@ $router->get('/admin/certificates', ['CertificateController', 'adminIndex']);
 $router->post('/admin/certificates/auto', ['CertificateController', 'adminIssueAuto']);
 $router->post('/admin/certificates/upload', ['CertificateController', 'adminUploadManual']);
 
+// Phase 4: Welcome Kits, Support Desk, Admin Dashboard, Student Directory & CMS
+$router->get('/student/welcome-kit', ['WelcomeKitController', 'studentIndex']);
+$router->post('/student/welcome-kit', ['WelcomeKitController', 'studentUpdateSizes']);
+$router->post('/student/support', ['SupportController', 'studentSubmit']);
+
+$router->get('/admin/dashboard', ['AdminController', 'dashboard']);
+$router->get('/admin/students', ['AdminController', 'students']);
+$router->get('/admin/students/approve/{id}', ['AdminController', 'approveProfileEdit']);
+$router->get('/admin/announcements', ['AdminController', 'announcements']);
+$router->post('/admin/announcements', ['AdminController', 'storeAnnouncement']);
+$router->get('/admin/cms', ['AdminController', 'cms']);
+$router->post('/admin/cms/save', ['AdminController', 'saveCms']);
+$router->get('/admin/welcome-kits', ['WelcomeKitController', 'adminIndex']);
+$router->post('/admin/welcome-kits/update', ['WelcomeKitController', 'adminUpdate']);
+$router->get('/admin/support', ['SupportController', 'adminIndex']);
+$router->post('/admin/support/reply', ['SupportController', 'adminReply']);
+
 $router->dispatch($_SERVER['REQUEST_URI'] ?? '/', $_SERVER['REQUEST_METHOD'] ?? 'GET');
