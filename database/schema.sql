@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS `users` (
     `email` VARCHAR(191) NOT NULL UNIQUE,
     `password_hash` VARCHAR(255) NOT NULL,
     `role` ENUM('admin', 'student') NOT NULL DEFAULT 'student',
-    `status` ENUM('active', 'pending', 'suspended') NOT NULL DEFAULT 'active',
+    `status` ENUM('active', 'pending', 'suspended', 'cancelled') NOT NULL DEFAULT 'active',
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -73,6 +73,8 @@ CREATE TABLE IF NOT EXISTS `students` (
     `google_refresh_token` TEXT DEFAULT NULL,
     `ics_feed_token` VARCHAR(64) DEFAULT NULL UNIQUE,
     `pending_profile_json` JSON DEFAULT NULL COMMENT 'Locked certificate-critical edits awaiting admin approval',
+    `break_months` TINYINT UNSIGNED NOT NULL DEFAULT 0,
+    `re_registration_required` TINYINT(1) NOT NULL DEFAULT 0,
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     INDEX `idx_students_batch` (`batch_id`),
@@ -184,6 +186,7 @@ CREATE TABLE IF NOT EXISTS `fee_invoices` (
     `billing_month` TINYINT UNSIGNED NOT NULL,
     `billing_year` SMALLINT UNSIGNED NOT NULL,
     `amount` DECIMAL(10,2) NOT NULL,
+    `invoice_type` ENUM('monthly', 're_registration', 'admission', 'merchandise') NOT NULL DEFAULT 'monthly',
     `due_date` DATE NOT NULL,
     `status` ENUM('unpaid', 'paid', 'overdue') NOT NULL DEFAULT 'unpaid',
     `payment_method` VARCHAR(50) DEFAULT NULL COMMENT 'razorpay, upi, cash, bank_transfer',
@@ -414,6 +417,81 @@ CREATE TABLE IF NOT EXISTS `event_registrations` (
     UNIQUE KEY `uniq_event_email` (`event_id`, `attendee_email`),
     CONSTRAINT `fk_er_event` FOREIGN KEY (`event_id`) REFERENCES `events`(`id`) ON DELETE CASCADE,
     CONSTRAINT `fk_er_student` FOREIGN KEY (`student_id`) REFERENCES `students`(`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 26. Merchandise Products (Admin Managed)
+CREATE TABLE IF NOT EXISTS `merchandise_products` (
+    `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `slug` VARCHAR(120) NOT NULL UNIQUE,
+    `name_bn` VARCHAR(255) NOT NULL,
+    `name_en` VARCHAR(255) DEFAULT NULL,
+    `description_bn` TEXT DEFAULT NULL,
+    `description_en` TEXT DEFAULT NULL,
+    `category` ENUM('tshirt', 'uttoriyo', 'bundle', 'other') NOT NULL DEFAULT 'tshirt',
+    `price` DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    `delivery_charge` DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    `image_url` VARCHAR(500) DEFAULT NULL,
+    `sizes_json` JSON DEFAULT NULL COMMENT 'e.g. ["XS","S","M","L","XL","XXL"]',
+    `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+    `sort_order` INT NOT NULL DEFAULT 0,
+    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 27. Merchandise Orders (Admission Add-on & Student Portal Store)
+CREATE TABLE IF NOT EXISTS `merchandise_orders` (
+    `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `order_no` VARCHAR(40) NOT NULL UNIQUE,
+    `student_id` INT UNSIGNED DEFAULT NULL,
+    `user_id` INT UNSIGNED DEFAULT NULL,
+    `order_source` ENUM('admission', 'portal') NOT NULL DEFAULT 'portal',
+    `subtotal` DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    `delivery_charge` DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    `total_amount` DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    `payment_method` ENUM('cashfree', 'manual', 'invoice') NOT NULL DEFAULT 'cashfree',
+    `payment_status` ENUM('pending', 'paid', 'failed') NOT NULL DEFAULT 'pending',
+    `cashfree_order_id` VARCHAR(120) DEFAULT NULL UNIQUE,
+    `payment_ref` VARCHAR(191) DEFAULT NULL,
+    `shipping_address` TEXT DEFAULT NULL,
+    `phone_whatsapp` VARCHAR(30) DEFAULT NULL,
+    `order_status` ENUM('pending', 'confirmed', 'dispatched', 'delivered', 'cancelled') NOT NULL DEFAULT 'pending',
+    `courier_name` VARCHAR(120) DEFAULT NULL,
+    `tracking_number` VARCHAR(120) DEFAULT NULL,
+    `admin_notes` VARCHAR(500) DEFAULT NULL,
+    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT `fk_mo_student` FOREIGN KEY (`student_id`) REFERENCES `students`(`id`) ON DELETE SET NULL,
+    CONSTRAINT `fk_mo_user` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 28. Merchandise Order Line Items
+CREATE TABLE IF NOT EXISTS `merchandise_order_items` (
+    `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `order_id` INT UNSIGNED NOT NULL,
+    `product_id` INT UNSIGNED DEFAULT NULL,
+    `product_name_bn` VARCHAR(255) NOT NULL,
+    `product_name_en` VARCHAR(255) DEFAULT NULL,
+    `size_label` VARCHAR(60) DEFAULT 'Standard',
+    `quantity` INT UNSIGNED NOT NULL DEFAULT 1,
+    `unit_price` DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    `line_total` DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    CONSTRAINT `fk_moi_order` FOREIGN KEY (`order_id`) REFERENCES `merchandise_orders`(`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_moi_product` FOREIGN KEY (`product_id`) REFERENCES `merchandise_products`(`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 29. Tongue Twister Monthly Points Ledger
+CREATE TABLE IF NOT EXISTS `tongue_twister_points_ledger` (
+    `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `student_id` INT UNSIGNED NOT NULL,
+    `submission_id` INT UNSIGNED DEFAULT NULL UNIQUE,
+    `points_month` TINYINT UNSIGNED NOT NULL,
+    `points_year` SMALLINT UNSIGNED NOT NULL,
+    `points` DECIMAL(6,2) NOT NULL DEFAULT 0.00,
+    `reason` VARCHAR(255) DEFAULT NULL,
+    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX `idx_tt_points_period` (`student_id`, `points_year`, `points_month`),
+    CONSTRAINT `fk_ttpl_student` FOREIGN KEY (`student_id`) REFERENCES `students`(`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_ttpl_sub` FOREIGN KEY (`submission_id`) REFERENCES `tongue_twister_submissions`(`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 SET FOREIGN_KEY_CHECKS = 1;

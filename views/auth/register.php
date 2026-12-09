@@ -183,26 +183,68 @@
         </div>
 
         <div class="kit-box">
-          <div class="grid-2">
-            <div class="form-group" style="margin-bottom:0;">
-              <label class="form-label"><?= e(__('tshirt_size')) ?></label>
-              <select class="form-control" name="tshirt_size">
-                <option value="S">S</option>
-                <option value="M" selected>M</option>
-                <option value="L">L</option>
-                <option value="XL">XL</option>
-                <option value="XXL">XXL</option>
-              </select>
+          <strong style="display:block; font-size:15px; margin-bottom:6px;">
+            🛍️ <?= $lang === 'en' ? 'Optional Academy Merchandise (Add to Admission)' : 'ঐচ্ছিক অ্যাকাডেমি মার্চেন্ডাইজ (ভর্তির সাথে যোগ করুন)' ?>
+          </strong>
+          <p style="font-size:13px; color:var(--ink-muted); margin-bottom:12px;">
+            <?= $lang === 'en'
+              ? 'Select if you want to order the official T-Shirt or Uttoriyo now (you can also order later from your Student Portal).'
+              : 'আপনি চাইলে ভর্তির সময় থেকেই অফিসিয়াল টি-শার্ট বা উত্তরীয় অর্ডার করতে পারেন (পরে স্টুডেন্ট পোর্টাল থেকেও কেনা যাবে)।' ?>
+          </p>
+          <?php if (!empty($merchProducts)): ?>
+            <div style="display:grid; gap:10px;">
+              <?php foreach ($merchProducts as $mp): ?>
+                <?php $mpSizes = json_decode((string)($mp['sizes_json'] ?? '["Standard"]'), true) ?: ['Standard']; ?>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; background:#FFF; border:1px solid var(--border); border-radius:8px; padding:10px 12px; flex-wrap:wrap;">
+                  <label style="display:flex; align-items:center; gap:8px; cursor:pointer; flex:1; min-width:200px;">
+                    <input type="checkbox" name="merch_product_ids[]" value="<?= (int)$mp['id'] ?>" class="reg-merch-check"
+                           data-price="<?= (float)$mp['price'] ?>" data-delivery="<?= (float)$mp['delivery_charge'] ?>"
+                           style="width:17px; height:17px; accent-color:var(--gold-deep);">
+                    <span style="font-size:13.5px; font-weight:600;">
+                      <?= e(Language::field($mp, 'name')) ?> — <strong>₹<?= format_num_lang((int)$mp['price']) ?></strong>
+                      <small style="color:var(--ink-muted); font-weight:400;">(+₹<?= format_num_lang((int)$mp['delivery_charge']) ?> <?= $lang === 'en' ? 'delivery' : 'ডেলিভারি' ?>)</small>
+                    </span>
+                  </label>
+                  <select name="merch_sizes[<?= (int)$mp['id'] ?>]" class="form-control" style="width:auto; padding:5px 10px; font-size:12.5px;">
+                    <?php foreach ($mpSizes as $ms): ?>
+                      <option value="<?= e($ms) ?>"><?= e($ms) ?></option>
+                    <?php endforeach; ?>
+                  </select>
+                </div>
+              <?php endforeach; ?>
             </div>
-            <div class="form-group" style="margin-bottom:0;">
-              <label class="form-label"><?= e(__('uttoriyo_size')) ?></label>
-              <select class="form-control" name="uttoriyo_size">
-                <option value="Standard">Standard</option>
-                <option value="Junior">Junior</option>
-              </select>
-            </div>
-          </div>
+            <div id="reg-merch-total" style="margin-top:10px; font-size:13.5px; font-weight:700; color:var(--gold-deep);"></div>
+          <?php endif; ?>
         </div>
+
+        <div style="background:#FFF8E7; border:1px solid #F3D9A4; border-radius:10px; padding:12px 14px; margin-bottom:18px; font-size:13px; line-height:1.6;">
+          <strong>📜 <?= $lang === 'en' ? 'Academy Class Guidelines:' : 'অ্যাকাডেমি ক্লাস নির্দেশিকা:' ?></strong>
+          <?= $lang === 'en'
+            ? 'Join within 10 minutes of class start (late joiners may be marked absent). Keep camera ON during recitation and maintain an indexed poetry notebook. Over 2 months of continuous absence cancels registration.'
+            : 'ক্লাস শুরু হওয়ার ১০ মিনিটের মধ্যে জয়েন করতে হবে। আবৃত্তির সময় ক্যামেরা অন রাখা ও সূচিপত্র সহ কবিতার খাতা রাখা বাধ্যতামূলক। টানা ২ মাসের বেশি অনুপস্থিত থাকলে রেজিস্ট্রেশন বাতিল বলে গণ্য হবে।' ?>
+        </div>
+
+        <script>
+        (function(){
+          const checks = document.querySelectorAll('.reg-merch-check');
+          const out = document.getElementById('reg-merch-total');
+          if (!out) return;
+          const isEn = <?= $lang === 'en' ? 'true' : 'false' ?>;
+          function calc(){
+            let sub = 0, del = 0;
+            checks.forEach(c => {
+              if (c.checked) {
+                sub += parseFloat(c.dataset.price || '0');
+                del = Math.max(del, parseFloat(c.dataset.delivery || '0'));
+              }
+            });
+            out.textContent = sub > 0
+              ? (isEn ? `Selected Merchandise Total: ₹${(sub+del).toFixed(0)} (incl. ₹${del.toFixed(0)} delivery)` : `নির্বাচিত মার্চেন্ডাইজ মোট: ₹${(sub+del).toFixed(0)} (ডেলিভারি ₹${del.toFixed(0)} সহ)`)
+              : '';
+          }
+          checks.forEach(c => c.addEventListener('change', calc));
+        })();
+        </script>
 
         <button type="submit" class="btn-gold"><?= e(__('submit_register')) ?></button>
       </form>

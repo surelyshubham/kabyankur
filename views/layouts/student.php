@@ -33,7 +33,7 @@
       <a href="<?= e(base_url('student/exams')) ?>" class="sidebar-link">📝 <?= $lang === 'en' ? 'Exam Forms' : 'পরীক্ষার ফর্ম' ?></a>
       <a href="<?= e(base_url('student/results')) ?>" class="sidebar-link">📊 <?= $lang === 'en' ? 'Results' : 'পরীক্ষার ফলাফল' ?></a>
       <a href="<?= e(base_url('student/certificates')) ?>" class="sidebar-link">🏆 <?= $lang === 'en' ? 'Certificates Vault' : 'সার্টিফিকেট' ?></a>
-      <a href="<?= e(base_url('student/welcome-kit')) ?>" class="sidebar-link">🎁 <?= $lang === 'en' ? 'Welcome Kit' : 'ওয়েলকাম কিট' ?></a>
+      <a href="<?= e(base_url('student/merchandise')) ?>" class="sidebar-link">🛍️ <?= $lang === 'en' ? 'Merchandise' : 'মার্চেন্ডাইজ' ?></a>
       <a href="<?= e(base_url('student/profile')) ?>" class="sidebar-link">👤 <?= $lang === 'en' ? 'Profile & Support' : 'প্রোফাইল ও সহায়তা' ?></a>
       <a href="<?= e(base_url('logout')) ?>" class="sidebar-link" style="margin-top:auto; color:#FCA5A5;">🚪 <?= e(__('logout')) ?></a>
     </nav>

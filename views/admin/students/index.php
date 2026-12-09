@@ -35,6 +35,13 @@
               <a href="<?= e(base_url('admin/students/toggle/' . $s['id'])) ?>" class="btn btn-outline" style="padding:4px 8px; font-size:12px;">
                 <?= $s['user_status']==='active' ? 'Deactivate' : 'Activate' ?>
               </a>
+              <?php if ($s['user_status'] === 'cancelled' || !empty($s['re_registration_required'])): ?>
+                <form method="POST" action="<?= e(base_url('admin/students/reregister')) ?>" style="display:inline;">
+                  <?= csrf_field() ?>
+                  <input type="hidden" name="student_id" value="<?= (int)$s['id'] ?>">
+                  <button type="submit" class="btn btn-gold" style="padding:4px 8px; font-size:12px;">Re-Register (50% + Fee)</button>
+                </form>
+              <?php endif; ?>
               <?php if (!empty($s['pending_profile_json'])): ?>
                 <a href="<?= e(base_url('admin/students/approve/' . $s['id'])) ?>" class="btn btn-success" style="padding:4px 8px; font-size:12px;">Approve Name</a>
               <?php endif; ?>

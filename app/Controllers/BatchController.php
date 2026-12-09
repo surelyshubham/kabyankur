@@ -20,6 +20,8 @@ class BatchController extends Controller
             'batches' => Batch::getAllBatches(),
             'unassigned' => $unassigned,
             'googleConnected' => CmsContent::getSetting('tutor_google_connected', '0') === '1',
+            'personalDuration' => CmsContent::getSetting('personal_slot_duration_minutes', '30'),
+            'registrationFee' => CmsContent::getSetting('registration_fee', '500'),
         ], 'admin');
     }
 
@@ -71,6 +73,21 @@ class BatchController extends Controller
             Batch::assignStudent($studentPk, $batchId);
             flash('success', Language::current() === 'en' ? 'Student assigned to batch.' : 'শিক্ষার্থীকে ব্যাচে যুক্ত করা হয়েছে।');
         }
+        $this->redirect(base_url('admin/batches'));
+    }
+
+    public function saveSettings(): void
+    {
+        Auth::requireRole('admin');
+        if (!verify_csrf()) {
+            flash('error', __('csrf_error'));
+            $this->redirect(base_url('admin/batches'));
+        }
+        $dur = max(15, min(120, (int)($_POST['personal_slot_duration_minutes'] ?? 30)));
+        $regFee = max(0, (float)($_POST['registration_fee'] ?? 500));
+        CmsContent::saveSetting('personal_slot_duration_minutes', (string)$dur);
+        CmsContent::saveSetting('registration_fee', (string)$regFee);
+        flash('success', Language::current() === 'en' ? 'Slot & registration settings saved.' : 'স্লট ও রেজিস্ট্রেশন সেটিংস সংরক্ষিত হয়েছে।');
         $this->redirect(base_url('admin/batches'));
     }
 }

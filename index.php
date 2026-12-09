@@ -143,4 +143,16 @@ $router->get('/admin/events', ['EventController', 'adminIndex']);
 $router->post('/admin/events/create', ['EventController', 'adminStore']);
 $router->post('/admin/events/mark-paid', ['EventController', 'adminMarkPaid']);
 
+// Phase 7: Paid Merchandise Store, Configurable 30-Min Slots, Break Policy & Tongue Twister Points
+$router->get('/student/merchandise', ['MerchandiseController', 'studentIndex']);
+$router->post('/student/merchandise/order', ['MerchandiseController', 'studentOrder']);
+$router->get('/student/merchandise/return', ['MerchandiseController', 'cashfreeReturn']);
+$router->post('/api/cashfree/merchandise-webhook', ['MerchandiseController', 'cashfreeWebhook']);
+$router->get('/admin/merchandise', ['MerchandiseController', 'adminIndex']);
+$router->post('/admin/merchandise/product/save', ['MerchandiseController', 'adminSaveProduct']);
+$router->get('/admin/merchandise/product/toggle/{id}', ['MerchandiseController', 'adminToggleProduct']);
+$router->post('/admin/merchandise/order/update', ['MerchandiseController', 'adminUpdateOrder']);
+$router->post('/admin/batches/settings', ['BatchController', 'saveSettings']);
+$router->post('/admin/students/reregister', ['AdminController', 'reRegisterStudent']);
+
 $router->dispatch($_SERVER['REQUEST_URI'] ?? '/', $_SERVER['REQUEST_METHOD'] ?? 'GET');

@@ -12,6 +12,12 @@
       <a href="<?= e($batchMeetLink) ?>" target="_blank" class="btn btn-gold">🎥 <?= $lang === 'en' ? 'Join Google Meet →' : 'গুগল মিটে যুক্ত হন →' ?></a>
     <?php endif; ?>
   </div>
+  <div style="background:#FFF8E7; border:1px solid #F3D9A4; border-radius:10px; padding:10px 14px; margin:10px 0 18px; font-size:13px;">
+    <strong>⚠️ <?= $lang === 'en' ? '10-Minute Join Window:' : '১০ মিনিটের জয়েনিং নিয়ম:' ?></strong>
+    <?= $lang === 'en'
+      ? 'Please join within 10 minutes of class start time (late entry may be rejected). Keep your camera ON during recitation.'
+      : 'ক্লাস শুরু হওয়ার ১০ মিনিটের মধ্যে জয়েন করুন (দেরি হলে ক্লাসে প্রবেশ বাতিল হতে পারে)। আবৃত্তির সময় ক্যামেরা অন রাখুন।' ?>
+  </div>
 <?php else: ?>
   <div class="fee-gate-locked">
     <h3 style="color:var(--danger); margin-bottom:6px;">🔒 <?= $lang === 'en' ? 'Pay Now to Unlock Class Link' : 'ক্লাস লিংক আনলক করতে ফি পরিশোধ করুন' ?></h3>

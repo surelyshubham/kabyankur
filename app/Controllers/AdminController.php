@@ -146,6 +146,44 @@ class AdminController extends Controller
         $this->redirect($_SERVER['HTTP_REFERER'] ?? base_url('admin/students'));
     }
 
+    public function reRegisterStudent(): void
+    {
+        Auth::requireRole('admin');
+        if (!verify_csrf()) {
+            flash('error', __('csrf_error'));
+            $this->redirect(base_url('admin/students'));
+        }
+        $studentPk = (int)($_POST['student_id'] ?? 0);
+        if ($studentPk > 0) {
+            $pdo = Database::getInstance()->getConnection();
+            $stmt = $pdo->prepare('SELECT s.*, c.monthly_fee FROM students s LEFT JOIN courses c ON s.course_id = c.id WHERE s.id = ? LIMIT 1');
+            $stmt->execute([$studentPk]);
+            $stu = $stmt->fetch();
+            if ($stu) {
+                $regFee = (float)CmsContent::getSetting('registration_fee', '500');
+                $halfReg = $regFee / 2.0;
+                $monthly = (float)($stu['monthly_fee'] ?? 800.0);
+                $totalRejoin = $halfReg + $monthly;
+                $invNo = 'REJOIN-' . date('Ym') . '-' . $studentPk . '-' . substr(bin2hex(random_bytes(2)), 0, 3);
+                $pdo->prepare("
+                    INSERT INTO fee_invoices (invoice_no, student_id, billing_month, billing_year, amount, invoice_type, due_date, status, payment_method, note, paid_at)
+                    VALUES (?, ?, ?, ?, ?, 're_registration', CURDATE(), 'paid', 'manual', ?, NOW())
+                ")->execute([
+                    $invNo,
+                    $studentPk,
+                    (int)date('n'),
+                    (int)date('Y'),
+                    $totalRejoin,
+                    'Re-registration: 50% Reg Fee (₹' . $halfReg . ') + Monthly Fee (₹' . $monthly . ')',
+                ]);
+                $pdo->prepare("UPDATE users SET status = 'active' WHERE id = ?")->execute([(int)$stu['user_id']]);
+                $pdo->prepare('UPDATE students SET re_registration_required = 0, break_months = 0 WHERE id = ?')->execute([$studentPk]);
+                flash('success', 'Student re-registered (₹' . number_format($totalRejoin, 0) . ' recorded) and reactivated.');
+            }
+        }
+        $this->redirect(base_url('admin/students'));
+    }
+
     public function approveProfileEdit(string $id): void
     {
         Auth::requireRole('admin');

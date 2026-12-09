@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once APP_PATH . '/Models/Student.php';
+require_once APP_PATH . '/Models/Merchandise.php';
 
 /**
  * Authentication & Bilingual Switch Controller
@@ -43,10 +44,12 @@ class AuthController extends Controller
 
         $pdo = Database::getInstance()->getConnection();
         $courses = $pdo->query('SELECT id, title_bn, title_en, monthly_fee FROM courses WHERE is_active = 1 ORDER BY id ASC')->fetchAll();
+        $merchProducts = Merchandise::allProducts(true);
 
         $this->view('auth/register', [
             'pageTitle' => __('register_title'),
             'courses' => $courses,
+            'merchProducts' => $merchProducts,
         ]);
     }
 
@@ -87,6 +90,32 @@ class AuthController extends Controller
                 'uttoriyo_size' => sanitize($_POST['uttoriyo_size'] ?? 'Standard'),
                 'photo_url' => $photoUrl,
             ]);
+
+            $selectedMerch = $_POST['merch_product_ids'] ?? [];
+            $merchSizes = $_POST['merch_sizes'] ?? [];
+            if (!empty($selectedMerch)) {
+                $selections = [];
+                foreach ((array)$selectedMerch as $pid) {
+                    $pidInt = (int)$pid;
+                    if ($pidInt > 0) {
+                        $selections[] = [
+                            'product_id' => $pidInt,
+                            'size_label' => sanitize($merchSizes[$pidInt] ?? 'Standard'),
+                            'quantity' => 1,
+                        ];
+                    }
+                }
+                if (!empty($selections)) {
+                    Merchandise::createOrder([
+                        'student_id' => (int)$created['student_pk'],
+                        'user_id' => (int)$created['user_id'],
+                        'order_source' => 'admission',
+                        'payment_method' => 'manual',
+                        'shipping_address' => sanitize($_POST['address'] ?? ''),
+                        'phone_whatsapp' => sanitize($_POST['phone_whatsapp'] ?? ''),
+                    ], $selections);
+                }
+            }
 
             Auth::loginUserById($created['user_id'], $created['email'], 'student');
             flash('success', __('register_success') . $created['student_id']);

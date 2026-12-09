@@ -33,7 +33,7 @@
       <div class="hero-metrics">
         <div class="metric-block"><strong>15+ Yrs</strong><span><?= $lang === 'en' ? 'Teaching Legacy' : 'প্রশিক্ষণ অভিজ্ঞতা' ?></span></div>
         <div class="metric-block"><strong>2 Exams/Yr</strong><span><?= $lang === 'en' ? 'Verified Certifications' : 'বার্ষিক মূল্যায়ন ও সনদ' ?></span></div>
-        <div class="metric-block"><strong>Free Kit</strong><span><?= $lang === 'en' ? 'T-Shirt & Uttoriyo' : 'টি-শার্ট ও উত্তরীয় উপহার' ?></span></div>
+        <div class="metric-block"><strong>Official Kit</strong><span><?= $lang === 'en' ? 'T-Shirt & Uttoriyo Store' : 'টি-শার্ট ও উত্তরীয় মার্চেন্ডাইজ' ?></span></div>
       </div>
     </div>
 
@@ -179,7 +179,7 @@
     </div>
     <div class="journey-grid">
       <div class="step-card"><div class="step-num">1</div><h4><?= $lang === 'en' ? 'Select Slot & Profile' : 'স্লট নির্বাচন ও প্রোফাইল' ?></h4><p style="font-size:14px; color:var(--ink-muted); margin-top:8px;"><?= $lang === 'en' ? 'Pick an open batch or 1-on-1 slot. Receive your unique Student ID (REC-2026).' : 'খোলা ব্যাচ বা ১-অন-১ স্লট বেছে নিন। আপনার ইউনিক স্টুডেন্ট আইডি (REC-2026) তৈরি হবে।' ?></p></div>
-      <div class="step-card"><div class="step-num">2</div><h4><?= $lang === 'en' ? 'Claim Welcome Kit' : 'ফ্রি ওয়েলকাম কিট' ?></h4><p style="font-size:14px; color:var(--ink-muted); margin-top:8px;"><?= $lang === 'en' ? 'Submit your T-Shirt & Uttoriyo sizes during signup for free home delivery.' : 'ভর্তির সময় আপনার টি-শার্ট ও উত্তরীয় সাইজ জমা দিন; কিট সরাসরি বাড়িতে পৌঁছে যাবে।' ?></p></div>
+      <div class="step-card"><div class="step-num">2</div><h4><?= $lang === 'en' ? 'Add Merchandise (Optional)' : 'টি-শার্ট ও উত্তরীয় অর্ডার' ?></h4><p style="font-size:14px; color:var(--ink-muted); margin-top:8px;"><?= $lang === 'en' ? 'Optionally add official T-Shirt (₹380/₹400) & Uttoriyo (₹90) during admission or later via portal.' : 'ভর্তির সময় অথবা পোর্টাল থেকে অফিসিয়াল টি-শার্ট (₹৩৮০/₹৪০০) ও উত্তরীয় (₹৯০) অর্ডার করুন।' ?></p></div>
       <div class="step-card"><div class="step-num">3</div><h4><?= $lang === 'en' ? 'Sync & Join Live' : 'গুগল ক্যালেন্ডার ও ক্লাস' ?></h4><p style="font-size:14px; color:var(--ink-muted); margin-top:8px;"><?= $lang === 'en' ? 'Pay fees before the 15th to keep your Google Meet link active with calendar reminders.' : 'প্রতি মাসের ১৫ তারিখের মধ্যে ফি পরিশোধ করে গুগল মিট লিংক ও ক্যালেন্ডার রিমাইন্ডার পান।' ?></p></div>
       <div class="step-card"><div class="step-num">4</div><h4><?= $lang === 'en' ? 'Exams & Certificate' : 'মূল্যায়ন ও সনদপত্র' ?></h4><p style="font-size:14px; color:var(--ink-muted); margin-top:8px;"><?= $lang === 'en' ? 'Sit for 2 formal exams per year and download print-ready verified PDF certificates.' : 'বছরে ২টি প্রাতিষ্ঠানিক পরীক্ষা (অর্ধবার্ষিক ও বার্ষিক) দিয়ে পান প্রিন্ট-রেডি PDF সনদ।' ?></p></div>
     </div>
@@ -209,8 +209,8 @@
       <div class="bento-card bento-span-5 bento-gold">
         <div>
           <span style="color: var(--gold-deep); font-size: 12px; font-weight: 700;" class="font-en">COMPLIMENTARY GIFT</span>
-          <h3 style="font-size: 24px; margin: 10px 0;"><?= $lang === 'en' ? 'Free Student T-Shirt & Traditional Uttoriyo' : 'বিনামূল্যে টি-শার্ট ও উত্তরীয় ওয়েলকাম কিট' ?></h3>
-          <p style="color: var(--ink-secondary); font-size: 14.5px;"><?= $lang === 'en' ? 'Every newly enrolled student receives our signature T-Shirt & Uttoriyo kit with portal shipment tracking.' : 'নতুন শিক্ষার্থীদের জন্য আমাদের পক্ষ থেকে ভালোবাসার উপহার—পোর্টাল থেকেই সাইজ দিন এবং ডেলিভারি ট্র্যাক করুন।' ?></p>
+          <h3 style="font-size: 24px; margin: 10px 0;"><?= $lang === 'en' ? 'Official Student T-Shirt & Ceremonial Uttoriyo' : 'অফিসিয়াল টি-শার্ট ও উত্তরীয় মার্চেন্ডাইজ' ?></h3>
+          <p style="color: var(--ink-secondary); font-size: 14.5px;"><?= $lang === 'en' ? 'Order our signature T-Shirt (₹380 Junior/Teen, ₹400 Sesh Saptak) & Uttoriyo (₹90) during admission or from your Student Portal with live delivery tracking.' : 'ভর্তির সময় অথবা স্টুডেন্ট পোর্টাল থেকে অফিসিয়াল টি-শার্ট (₹৩৮০ / ₹৪০০) ও উত্তরীয় (₹৯০) অর্ডার করুন এবং ডেলিভারি ট্র্যাক করুন।' ?></p>
         </div>
         <div style="font-size: 36px; margin-top: 16px;">🎁 👕 🧣</div>
       </div>

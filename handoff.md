@@ -1,6 +1,6 @@
 # Kabyankur (কাব্যাঙ্কুর) — Detailed Project Status & Session Handoff (`handoff.md`)
 
-**Last Updated:** 2026-12-08 21:05 IST
+**Last Updated:** 2026-12-09 11:45 IST
 **Repository:** `https://github.com/surelyshubham/kabyankur.git`
 **Branch:** `main`
 **Active Design Reference:** `design.md` (Locked to **Mockup V3 — Global Conservatory & Tiro Bangla**)
@@ -8,7 +8,7 @@
 
 ---
 
-## 1. Overall Progress Snapshot (`13 / 13` Steps Completed — All 4 Phases Complete!)
+## 1. Overall Progress Snapshot (`16 / 16` Steps Completed — Phases 1–7 Complete!)
 
 | Phase | Steps | Description | Status |
 | :--- | :---: | :--- | :--- |
@@ -18,6 +18,7 @@
 | **Phase 4** | **Steps 11–13** | Welcome Kit Tracker, Support Desk, Admin Dashboard, Student Directory, Bilingual CMS, Daily Cron & Shared Hosting Guide | **Done** |
 | **Phase 5** | **Step 14** | Tongue Twisters Practice (`bn`/`en`/`both`, group-scoped), In-Browser Student Voice Recording & Tutor Scoring | **Done** |
 | **Phase 6** | **Step 15** | Events Hub (`/events`, `/events/{slug}`), Multiple Partners, Student Discount, Seat/Deadline Limits, Google Maps & Cashfree Auto-Payment | **Done** |
+| **Phase 7** | **Step 16** | Official 4 Divisions & Mon–Sun Schedule, 10 Vacations, 19 Tongue Twisters + Monthly Points Ledger, Paid Merchandise Store + Admission Add-ons, Configurable 30-min Personal Slots, Rule 11 Break/Cancellation Policy & 10-Min Warning Notice | **Done** |
 
 ---
 

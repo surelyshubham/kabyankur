@@ -68,7 +68,9 @@ class SessionRequest
             if ($req['request_type'] === 'absence') {
                 ClassSession::markCancelled((int)$req['session_id'], 'Student absence approved: ' . $req['reason']);
             } elseif (!empty($req['requested_date']) && !empty($req['requested_time'])) {
-                $end = date('H:i:s', strtotime($req['requested_time'] . ' +45 minutes'));
+                require_once APP_PATH . '/Models/CmsContent.php';
+                $dur = max(15, (int)CmsContent::getSetting('personal_slot_duration_minutes', '30'));
+                $end = date('H:i:s', strtotime($req['requested_time'] . ' +' . $dur . ' minutes'));
                 ClassSession::reschedule((int)$req['session_id'], $req['requested_date'], $req['requested_time'], $end, '1-on-1 reschedule approved');
             }
         }

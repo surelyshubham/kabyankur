@@ -17,6 +17,22 @@
 </div>
 
 <div class="p-card">
+  <h3 style="margin-bottom:10px;">⚙️ <?= $lang === 'en' ? 'Personal 1-on-1 Duration & Re-Registration Settings' : 'পার্সোনাল ক্লাস সময়সীমা ও পুনঃনিবন্ধন সেটিংস' ?></h3>
+  <form method="POST" action="<?= e(base_url('admin/batches/settings')) ?>" style="display:flex; flex-wrap:wrap; gap:14px; align-items:flex-end;">
+    <?= csrf_field() ?>
+    <div>
+      <label class="form-label" style="display:block; font-size:13px; margin-bottom:4px;"><?= $lang === 'en' ? 'Personal Class Duration (Minutes)' : 'পার্সোনাল ক্লাস সময়কাল (মিনিট)' ?></label>
+      <input type="number" name="personal_slot_duration_minutes" value="<?= e($personalDuration ?? '30') ?>" min="15" max="120" class="form-control" style="width:150px;">
+    </div>
+    <div>
+      <label class="form-label" style="display:block; font-size:13px; margin-bottom:4px;"><?= $lang === 'en' ? 'Standard Registration Fee (₹)' : 'রেজিস্ট্রেশন ফি (₹)' ?></label>
+      <input type="number" name="registration_fee" value="<?= e($registrationFee ?? '500') ?>" min="0" step="10" class="form-control" style="width:150px;">
+    </div>
+    <button type="submit" class="btn btn-gold"><?= $lang === 'en' ? 'Save Settings' : 'সেটিংস সেভ করুন' ?></button>
+  </form>
+</div>
+
+<div class="p-card">
   <h3 style="margin-bottom:14px;"><?= $lang === 'en' ? 'Active Batches' : 'চলমান ব্যাচসমূহ' ?></h3>
   <div class="table-wrap">
     <table class="p-table">

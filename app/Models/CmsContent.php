@@ -28,4 +28,14 @@ class CmsContent
         $val = $stmt->fetchColumn();
         return $val !== false && $val !== null ? (string)$val : $default;
     }
+
+    public static function saveSetting(string $key, string $value): void
+    {
+        $pdo = Database::getInstance()->getConnection();
+        $stmt = $pdo->prepare(
+            'INSERT INTO settings (setting_key, setting_value) VALUES (:k, :v)
+             ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)'
+        );
+        $stmt->execute(['k' => $key, 'v' => $value]);
+    }
 }

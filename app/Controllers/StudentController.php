@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once APP_PATH . '/Models/Student.php';
 require_once APP_PATH . '/Models/Announcement.php';
 require_once APP_PATH . '/Models/ClassSession.php';
+require_once APP_PATH . '/Models/TongueTwister.php';
 require_once APP_PATH . '/Helpers/FeeGate.php';
 
 /**
@@ -21,6 +22,7 @@ class StudentController extends Controller
 
         $pdo = Database::getInstance()->getConnection();
         $openExams = $pdo->query('SELECT * FROM exams WHERE is_active = 1 AND registration_deadline >= CURDATE() ORDER BY start_date ASC')->fetchAll();
+        $ttPoints = TongueTwister::getStudentMonthlyPoints((int)$student['id']);
 
         $this->view('student/dashboard', [
             'pageTitle' => Language::current() === 'en' ? 'Student Dashboard' : 'শিক্ষার্থী ড্যাশবোর্ড',
@@ -29,6 +31,7 @@ class StudentController extends Controller
             'sessions' => $sessions,
             'announcements' => array_slice($announcements, 0, 3),
             'openExams' => $openExams,
+            'ttPoints' => $ttPoints,
         ], 'student');
     }
 

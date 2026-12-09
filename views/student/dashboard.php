@@ -33,6 +33,28 @@
   </div>
 </div>
 
+<div class="p-grid-2" style="margin-bottom:20px;">
+  <div class="p-card" style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+    <div>
+      <small style="color:var(--ink-muted);"><?= $lang === 'en' ? 'Tongue Twister Points (This Month)' : 'জিভের ব্যায়াম পয়েন্ট (এই মাস)' ?></small>
+      <div style="font-size:24px; font-weight:800; color:var(--gold-deep); margin-top:4px;" class="font-en">
+        <?= number_format((float)($ttPoints['monthly_points'] ?? 0), 1) ?> pts
+        <small style="font-size:12.5px; color:var(--ink-muted); font-weight:500;">(Total: <?= number_format((float)($ttPoints['total_points'] ?? 0), 1) ?>)</small>
+      </div>
+    </div>
+    <a href="<?= e(base_url('student/tongue-twisters')) ?>" class="btn btn-gold" style="padding:7px 12px; font-size:12.5px;">🗣️ <?= $lang === 'en' ? 'Practice' : 'অনুশীলন' ?></a>
+  </div>
+
+  <div class="p-card" style="background:#FFF8E7; border-color:#F3D9A4;">
+    <strong style="font-size:14px; display:block; margin-bottom:4px;">⚠️ <?= $lang === 'en' ? 'Class Rules Reminder' : 'ক্লাসের নিয়মাবলী সতর্কতা' ?></strong>
+    <p style="font-size:13px; color:var(--ink-secondary); line-height:1.5;">
+      <?= $lang === 'en'
+        ? 'Join within 10 minutes of class start (late entries may be rejected). Keep camera ON and maintain an indexed poetry notebook.'
+        : 'ক্লাস শুরু হওয়ার ১০ মিনিটের মধ্যে মিট লিংকে জয়েন করুন (দেরি হলে ক্লাস বাতিল হতে পারে)। ক্যামেরা অন রাখুন ও সূচিপত্র সহ কবিতার খাতা ব্যবহার করুন।' ?>
+    </p>
+  </div>
+</div>
+
 <?php if (!$feeInfo['meet_allowed']): ?>
 <div class="fee-gate-locked">
   <h3 style="color:var(--danger); margin-bottom:6px;">🔒 <?= $lang === 'en' ? 'Monthly Fee Overdue — Class Link Locked' : 'মাসিক ফি বকেয়া — ক্লাস লিংক লক করা হয়েছে' ?></h3>

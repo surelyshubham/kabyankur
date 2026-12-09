@@ -33,8 +33,9 @@ async function checkPage(page, area, path, viewports = [{ w: 1280, h: 800 }, { w
     const html = await page.content();
     const hasPhpErr = /Fatal error|Parse error|Uncaught|PDOException|Warning:.*on line/i.test(html);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
-    const ok = status >= 200 && status < 400 && !hasPhpErr && !overflow;
-    record(area, `${path} (${vp.w}px)`, ok, `HTTP=${status}, phpErr=${hasPhpErr}, overflow=${overflow}`);
+    const authRedirectFail = (area === 'Admin' || area === 'Student') && page.url().includes('/login');
+    const ok = status >= 200 && status < 400 && !hasPhpErr && !overflow && !authRedirectFail;
+    record(area, `${path} (${vp.w}px)`, ok, `HTTP=${status}, phpErr=${hasPhpErr}, overflow=${overflow}${authRedirectFail ? ', redirectedToLogin=true' : ''}`);
   }
 }
 
@@ -44,7 +45,7 @@ async function checkPage(page, area, path, viewports = [{ w: 1280, h: 800 }, { w
   // 1. Public Website & Bilingual Toggle
   const pubCtx = await browser.newContext();
   const pubPage = await pubCtx.newPage();
-  for (const p of ['/', '/about', '/courses', '/slots', '/contact', '/login', '/register']) {
+  for (const p of ['/', '/about', '/courses', '/slots', '/events', '/contact', '/login', '/register']) {
     await checkPage(pubPage, 'Public', p);
   }
   await pubPage.goto(`${BASE_URL}/lang/en`, { waitUntil: 'domcontentloaded' });
@@ -75,7 +76,9 @@ async function checkPage(page, area, path, viewports = [{ w: 1280, h: 800 }, { w
     '/admin/fees',
     '/admin/vacations',
     '/admin/exams',
+    '/admin/events',
     '/admin/certificates',
+    '/admin/merchandise',
     '/admin/welcome-kits',
     '/admin/support',
     '/admin/cms',
@@ -83,9 +86,29 @@ async function checkPage(page, area, path, viewports = [{ w: 1280, h: 800 }, { w
   for (const r of adminRoutes) {
     await checkPage(adminPage, 'Admin', r);
   }
+
+  // Admin Functional: Save Personal Duration Setting (30 mins)
+  await adminPage.goto(`${BASE_URL}/admin/batches`, { waitUntil: 'domcontentloaded' });
+  await adminPage.fill('input[name="personal_slot_duration_minutes"]', '30');
+  await adminPage.fill('input[name="registration_fee"]', '500');
+  await adminPage.click('form[action*="admin/batches/settings"] button[type="submit"]');
+  await adminPage.waitForLoadState('domcontentloaded');
+  const batchHtml = await adminPage.content();
+  record('Admin', 'Save Personal Slot Duration (30m) & Reg Fee', batchHtml.includes('value="30"') && !/Fatal error|Uncaught/i.test(batchHtml));
+
+  // Admin Functional: Create Merchandise Product
+  await adminPage.goto(`${BASE_URL}/admin/merchandise`, { waitUntil: 'domcontentloaded' });
+  await adminPage.fill('input[name="name_bn"]', 'টেস্ট কাব্যাঙ্কুর ডায়েরি');
+  await adminPage.fill('input[name="name_en"]', 'Test Kabyankur Diary');
+  await adminPage.fill('input[name="price"]', '150');
+  await adminPage.fill('input[name="delivery_charge"]', '30');
+  await adminPage.click('form[action*="merchandise/product/save"] button[type="submit"]');
+  await adminPage.waitForLoadState('domcontentloaded');
+  const merchAdminHtml = await adminPage.content();
+  record('Admin', 'Create Merchandise Product', merchAdminHtml.includes('Test Kabyankur Diary') || merchAdminHtml.includes('টেস্ট কাব্যাঙ্কুর ডায়েরি'));
   await adminCtx.close();
 
-  // 3. Student Registration & Portal End-to-End
+  // 3. Student Registration (with Merchandise Add-on) & Portal End-to-End
   const stuCtx = await browser.newContext();
   const stuPage = await stuCtx.newPage();
   const testEmail = `e2e_${Date.now()}@example.com`;
@@ -96,9 +119,13 @@ async function checkPage(page, area, path, viewports = [{ w: 1280, h: 800 }, { w
   await stuPage.fill('input[name="password"]', 'TestPass123!');
   await stuPage.fill('input[name="guardian_name"]', 'Test Guardian');
   await stuPage.fill('input[name="phone_whatsapp"]', '+919999999999');
+  const firstMerch = stuPage.locator('.reg-merch-check').first();
+  if (await firstMerch.count() > 0) {
+    await firstMerch.check();
+  }
   await stuPage.click('button[type="submit"]');
   await stuPage.waitForLoadState('domcontentloaded');
-  record('Student', 'Student Registration & Auto-Login', stuPage.url().includes('/student/dashboard'), `landed=${stuPage.url()}`);
+  record('Student', 'Student Registration (with Merch Add-on) & Auto-Login', stuPage.url().includes('/student/dashboard'), `landed=${stuPage.url()}`);
 
   const studentRoutes = [
     '/student/dashboard',
@@ -111,12 +138,35 @@ async function checkPage(page, area, path, viewports = [{ w: 1280, h: 800 }, { w
     '/student/exams',
     '/student/results',
     '/student/certificates',
+    '/student/merchandise',
     '/student/welcome-kit',
     '/student/profile',
   ];
   for (const r of studentRoutes) {
     await checkPage(stuPage, 'Student', r);
   }
+
+  // Student Functional Assertions
+  await stuPage.goto(`${BASE_URL}/student/dashboard`, { waitUntil: 'domcontentloaded' });
+  const dashHtml = await stuPage.content();
+  record('Student', 'Dashboard Shows Monthly TT Points & Rules Warning', dashHtml.includes('pts') && dashHtml.includes('১০ মিনিটের') || dashHtml.includes('10 minutes'));
+
+  await stuPage.goto(`${BASE_URL}/student/announcements`, { waitUntil: 'domcontentloaded' });
+  const annHtml = await stuPage.content();
+  record('Student', 'Announcements Shows 10-Min Warning (No Lock)', annHtml.includes('১০ মিনিটের') || annHtml.includes('10 minutes'));
+
+  await stuPage.goto(`${BASE_URL}/student/merchandise`, { waitUntil: 'domcontentloaded' });
+  const stuMerchHtml = await stuPage.content();
+  record('Student', 'Admission Merchandise Order Appears in Portal', stuMerchHtml.includes('ORD-'));
+
+  await stuPage.goto(`${BASE_URL}/student/vacations`, { waitUntil: 'domcontentloaded' });
+  const vacHtml = await stuPage.content();
+  record('Student', 'Official 10 Vacations Loaded', vacHtml.includes('সরস্বতী পূজা') && vacHtml.includes('বড়দিন'));
+
+  await stuPage.goto(`${BASE_URL}/student/tongue-twisters`, { waitUntil: 'domcontentloaded' });
+  const ttHtml = await stuPage.content();
+  record('Student', 'Official 19 Tongue Twisters Loaded (BN + EN)', ttHtml.includes('পাখী পাকা পেঁপে খায়') && ttHtml.includes('Harry hunts hairy hares'));
+
   await stuCtx.close();
 
   await browser.close();

@@ -112,3 +112,25 @@
     - Public `/events` (auto-grouped: **Current**, **Upcoming**, **Past**) & shareable `/events/{slug}` with auto-filled student or single-event guest registration.
     - Admin `/admin/events` (create/edit events, add multiple partners, view registrations, manual override/mark paid, and CSV/list view).
   - Build `views/public/events/index.php`, `views/public/events/show.php`, and `views/admin/events/index.php` adhering strictly to `design.md`.
+
+---
+
+## Phase 7: Academy Rules, Merchandise Store, Schedule & Points Alignment (Added per Notes)
+### Step 16: Real Academy Divisions, Paid Merchandise Store, 30-Min Configurable Slots, Break Policy, Vacations & Tongue Twister Points
+- **Goal:** Align the platform with the official academy rulebook, weekly schedule, vacation calendar, tongue twister points system, and paid merchandise workflow.
+- **Database Schema & Seed Updates (`database/schema.sql`, `database/seed.sql`):**
+  - Replace generic courses/batches/slots with the 4 official divisions (**Ahladi**, **Kisholoy**, **Sobujer Obhijaan**, **Sesh Saptak**) and the exact Mon–Sun group + 30-min personal weekly timetable.
+  - Seed all **10 official vacations** and all **19 Tongue Twisters** (15 Bangla + 4 English).
+  - Add `merchandise_products`, `merchandise_orders`, `merchandise_order_items`, and `tongue_twister_points_ledger` tables.
+  - Add `cancelled` status to `users.status`, `break_months` & `re_registration_required` to `students`, `invoice_type` to `fee_invoices`, and configurable settings (`personal_slot_duration_minutes = 30`, `registration_fee = 500`).
+- **Paid Merchandise Store + Admission Checkout Add-on:**
+  - Seed official merchandise (**T-Shirt Junior/Teen ₹380**, **T-Shirt Sesh Saptak ₹400**, **Uttoriyo ₹90**).
+  - Allow students to optionally add Merchandise (with size selection & delivery charge) during **Admission/Registration** (`/register`).
+  - Build **Student Merchandise Portal** (`/student/merchandise`) with product cards, cart/order placement, Cashfree or manual payment, and delivery tracking.
+  - Build **Admin Merchandise Manager** (`/admin/merchandise`) to add/edit products, upload product images, configure prices & delivery charges, and manage order fulfillment.
+- **Configurable Personal Slot Duration & Break/Absence Policy:**
+  - Remove hardcoded 45-minute personal class duration; read configurable `personal_slot_duration_minutes` (default `30`) editable by Admin in `/admin/batches`.
+  - Implement Rule 11 in `scripts/cron_daily.php` and Admin/Billing: 1-month break requires previous + next month fee; >2 months unpaid/absent marks registration `cancelled` and requires half registration fee + current month fee to re-join.
+- **Rules Notice & Tongue Twister Monthly Points:**
+  - Display the 10-minute join window **warning** (without locking the Meet link), Camera ON, and indexed notebook rules in the Student Portal & Registration flow.
+  - Credit monthly points to `tongue_twister_points_ledger` when Admin marks/scores submissions and display monthly + total points on Student Dashboard & Admin Tongue Twisters.

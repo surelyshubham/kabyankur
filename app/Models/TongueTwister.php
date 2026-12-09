@@ -101,6 +101,41 @@ class TongueTwister
              WHERE id = :id"
         );
         $stmt->execute(['sc' => $score, 'msc' => $maxScore, 'fb' => $feedback, 'id' => $subId]);
+
+        // Credit monthly points to student account ledger
+        $subRow = $pdo->prepare('SELECT student_id FROM tongue_twister_submissions WHERE id = ? LIMIT 1');
+        $subRow->execute([$subId]);
+        $studentId = (int)$subRow->fetchColumn();
+        if ($studentId > 0) {
+            $m = (int)date('n');
+            $y = (int)date('Y');
+            $ledger = $pdo->prepare(
+                'INSERT INTO tongue_twister_points_ledger (student_id, submission_id, points_month, points_year, points, reason)
+                 VALUES (?, ?, ?, ?, ?, ?)
+                 ON DUPLICATE KEY UPDATE points = VALUES(points), points_month = VALUES(points_month), points_year = VALUES(points_year), reason = VALUES(reason)'
+            );
+            $ledger->execute([$studentId, $subId, $m, $y, $score, 'Tongue twister practice score']);
+        }
+    }
+
+    public static function getStudentMonthlyPoints(int $studentPk, ?int $month = null, ?int $year = null): array
+    {
+        $pdo = Database::getInstance()->getConnection();
+        $m = $month ?? (int)date('n');
+        $y = $year ?? (int)date('Y');
+
+        $stmtM = $pdo->prepare('SELECT COALESCE(SUM(points), 0) FROM tongue_twister_points_ledger WHERE student_id = ? AND points_month = ? AND points_year = ?');
+        $stmtM->execute([$studentPk, $m, $y]);
+        $monthly = (float)$stmtM->fetchColumn();
+
+        $stmtT = $pdo->prepare('SELECT COALESCE(SUM(points), 0) FROM tongue_twister_points_ledger WHERE student_id = ?');
+        $stmtT->execute([$studentPk]);
+        $total = (float)$stmtT->fetchColumn();
+
+        return [
+            'monthly_points' => $monthly,
+            'total_points' => $total,
+        ];
     }
 
     public static function uploadAudio(array $file, string $subFolder = 'tutor'): ?string

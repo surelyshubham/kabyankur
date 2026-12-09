@@ -77,4 +77,28 @@ foreach ($bdayWindows as $daysAhead => $label) {
     }
 }
 
+// 5. Rule 11: Break / Absence & >2 Months Registration Cancellation Enforcement
+$unpaidCountsStmt = $pdo->query(
+    "SELECT s.id AS student_pk, s.user_id, s.student_id, s.name_bn, s.name_en, s.email,
+            SUM(CASE WHEN fi.status IN ('unpaid', 'overdue') THEN 1 ELSE 0 END) AS unpaid_months
+     FROM students s
+     INNER JOIN users u ON s.user_id = u.id
+     LEFT JOIN fee_invoices fi ON fi.student_id = s.id AND fi.invoice_type = 'monthly'
+     WHERE u.status = 'active'
+     GROUP BY s.id, s.user_id, s.student_id, s.name_bn, s.name_en, s.email"
+);
+foreach ($unpaidCountsStmt->fetchAll() as $row) {
+    $unpaidMonths = (int)$row['unpaid_months'];
+    $pdo->prepare('UPDATE students SET break_months = ? WHERE id = ?')->execute([$unpaidMonths, (int)$row['student_pk']]);
+    if ($unpaidMonths >= 3) {
+        $pdo->prepare("UPDATE users SET status = 'cancelled' WHERE id = ?")->execute([(int)$row['user_id']]);
+        $pdo->prepare('UPDATE students SET re_registration_required = 1 WHERE id = ?')->execute([(int)$row['student_pk']]);
+        MailService::send(
+            $row['email'],
+            'Kabyankur Registration Cancelled (2+ Months Absence)',
+            '<p>Dear ' . htmlspecialchars($row['name_bn']) . ',</p><p>Per Academy Rule 11, absence/unpaid fees for over 2 months cancels your active registration. To rejoin, please contact Admin for re-registration (half registration fee + current monthly fee).</p>'
+        );
+    }
+}
+
 echo "Kabyankur daily cron completed at " . date('c') . PHP_EOL;
