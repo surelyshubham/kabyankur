@@ -17,6 +17,7 @@
 | **Phase 3** | **Steps 7–10** | Digital Library, Vacation Calendar, Fee Ledger & Bangla PDFs (`mPDF`), Biannual Exams & Hybrid Certificates + QR Verify | **Done** |
 | **Phase 4** | **Steps 11–13** | Welcome Kit Tracker, Support Desk, Admin Dashboard, Student Directory, Bilingual CMS, Daily Cron & Shared Hosting Guide | **Done** |
 | **Phase 5** | **Step 14** | Tongue Twisters Practice (`bn`/`en`/`both`, group-scoped), In-Browser Student Voice Recording & Tutor Scoring | **Done** |
+| **Phase 6** | **Step 15** | Events Hub (`/events`, `/events/{slug}`), Multiple Partners, Student Discount, Seat/Deadline Limits, Google Maps & Cashfree Auto-Payment | **Done** |
 
 ---
 

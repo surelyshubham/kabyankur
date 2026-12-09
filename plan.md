@@ -100,3 +100,15 @@
   - Add `tongue_twisters` and `tongue_twister_submissions` tables (`database/migration_tongue_twisters.sql` + `schema.sql`).
   - Build `app/Models/TongueTwister.php` & `app/Controllers/TongueTwisterController.php` (language selection `bn`/`en`/`both`, group batch assignment, tutor audio upload, student MediaRecorder upload, tutor audio review & scoring).
   - Build `views/admin/tongue_twisters.php` & `views/student/tongue_twisters.php` strictly following `design.md`.
+
+---
+
+## Phase 6: Events, Multiple Partners & Cashfree Auto-Payments
+- [x] **Step 15: Events Hub, Shareable Event Pages, Dual Registration & Cashfree Integration**
+  - Add `events`, `event_partners`, and `event_registrations` tables (`database/migration_events.sql` + `schema.sql`).
+  - Support Online (hidden Meet link until confirmed) & Offline events (`venue_address` + `google_maps_url`), Free & Paid events with configurable **Student Discount** (`student_fee` vs `guest_fee`), `max_seats` limit, `registration_deadline`, and **multiple partners** per event.
+  - Build `app/Services/CashfreeService.php` (Cashfree Orders API + Webhook signature verification for automatic payment confirmation & email dispatch).
+  - Build `app/Models/Event.php` & `app/Controllers/EventController.php`:
+    - Public `/events` (auto-grouped: **Current**, **Upcoming**, **Past**) & shareable `/events/{slug}` with auto-filled student or single-event guest registration.
+    - Admin `/admin/events` (create/edit events, add multiple partners, view registrations, manual override/mark paid, and CSV/list view).
+  - Build `views/public/events/index.php`, `views/public/events/show.php`, and `views/admin/events/index.php` adhering strictly to `design.md`.

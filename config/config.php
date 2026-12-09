@@ -38,9 +38,10 @@ return [
     ],
 
     'payment' => [
-        'gateway' => 'razorpay', // 'razorpay' or 'manual_upi'
-        'key_id' => '',
-        'key_secret' => '',
+        'gateway' => 'cashfree', // 'cashfree'
+        'app_id' => '',        // Cashfree App ID / Client ID
+        'secret_key' => '',    // Cashfree Secret Key
+        'env' => 'sandbox',    // 'sandbox' or 'production'
         'webhook_secret' => '',
         'currency' => 'INR',
     ],

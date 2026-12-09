@@ -133,4 +133,14 @@ $router->get('/admin/tongue-twisters', ['TongueTwisterController', 'adminIndex']
 $router->post('/admin/tongue-twisters/create', ['TongueTwisterController', 'adminStore']);
 $router->post('/admin/tongue-twisters/score', ['TongueTwisterController', 'adminScore']);
 
+// Phase 6: Events, Multiple Partners & Cashfree Auto-Payments
+$router->get('/events', ['EventController', 'index']);
+$router->get('/events/payment/return', ['EventController', 'cashfreeReturn']);
+$router->get('/events/{slug}', ['EventController', 'show']);
+$router->post('/events/{slug}/register', ['EventController', 'register']);
+$router->post('/api/cashfree/webhook', ['EventController', 'cashfreeWebhook']);
+$router->get('/admin/events', ['EventController', 'adminIndex']);
+$router->post('/admin/events/create', ['EventController', 'adminStore']);
+$router->post('/admin/events/mark-paid', ['EventController', 'adminMarkPaid']);
+
 $router->dispatch($_SERVER['REQUEST_URI'] ?? '/', $_SERVER['REQUEST_METHOD'] ?? 'GET');

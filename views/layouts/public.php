@@ -39,6 +39,7 @@
         <li><a href="<?= e(base_url('about')) ?>"><?= e(__('about')) ?></a></li>
         <li><a href="<?= e(base_url('courses')) ?>"><?= e(__('courses')) ?></a></li>
         <li><a href="<?= e(base_url('slots')) ?>"><?= e(__('open_slots')) ?></a></li>
+        <li><a href="<?= e(base_url('events')) ?>"><?= $lang === 'en' ? 'Events' : 'অনুষ্ঠান' ?></a></li>
         <li><a href="<?= e(base_url('contact')) ?>"><?= e(__('contact')) ?></a></li>
       </ul>
 
@@ -57,6 +58,7 @@
       <li><a href="<?= e(base_url('about')) ?>" onclick="closeMobileMenu()"><?= e(__('about')) ?></a></li>
       <li><a href="<?= e(base_url('courses')) ?>" onclick="closeMobileMenu()"><?= e(__('courses')) ?></a></li>
       <li><a href="<?= e(base_url('slots')) ?>" onclick="closeMobileMenu()"><?= e(__('open_slots')) ?></a></li>
+      <li><a href="<?= e(base_url('events')) ?>" onclick="closeMobileMenu()"><?= $lang === 'en' ? 'Events' : 'অনুষ্ঠান' ?></a></li>
       <li><a href="<?= e(base_url('contact')) ?>" onclick="closeMobileMenu()"><?= e(__('contact')) ?></a></li>
     </ul>
     <div class="mobile-drawer-actions">
