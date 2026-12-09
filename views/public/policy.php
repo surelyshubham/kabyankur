@@ -1,14 +1,13 @@
 <?php $lang = Language::current(); ?>
-<section class="section" style="padding: 48px 0 72px;">
-  <div class="container" style="max-width: 880px;">
+<section class="section">
+  <div class="container" style="max-width: 900px;">
+    <div class="section-head" style="margin-bottom: 32px;">
+      <span class="eyebrow-tag"><?= $lang === 'en' ? 'Legal & Payment Compliance' : 'আইনি ও পেমেন্ট নীতিমালা' ?></span>
+      <h1 class="section-title"><?= e($heading) ?></h1>
+      <p class="section-desc font-en">Last Updated: <?= date('F Y') ?> | Kabyankur Recitation Academy (https://kabyankur.in)</p>
+    </div>
+
     <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 36px 32px; box-shadow: 0 12px 32px rgba(20,21,23,0.05);">
-      <span class="badge" style="background: var(--gold-soft); color: var(--gold-deep); padding: 4px 12px; border-radius: 20px; font-size: 12.5px; font-weight: 700;">
-        <?= $lang === 'en' ? 'Legal & Payment Compliance' : 'আইনি ও পেমেন্ট নীতিমালা' ?>
-      </span>
-      <h1 style="margin: 12px 0 8px; font-size: 32px;"><?= e($heading) ?></h1>
-      <p style="color: var(--ink-muted); font-size: 13.5px; margin-bottom: 24px;" class="font-en">
-        Last Updated: <?= date('F Y') ?> | Kabyankur Recitation Academy (https://kabyankur.in)
-      </p>
 
       <div style="line-height: 1.85; font-size: 15.5px; color: var(--ink-secondary);">
         <?php if ($policyType === 'privacy'): ?>
