@@ -90,6 +90,6 @@ class HomeController extends Controller
             'heading' => $heading,
             'whatsapp' => CmsContent::getSetting('whatsapp_number', '+91 98765 43210'),
             'contactEmail' => CmsContent::getSetting('contact_email', 'info@kabyankur.com'),
-        ]);
+        ], 'public');
     }
 }
