@@ -50,6 +50,10 @@ $router->get('/courses', ['HomeController', 'courses']);
 $router->get('/slots', ['HomeController', 'slots']);
 $router->get('/contact', ['HomeController', 'contact']);
 $router->post('/contact', ['HomeController', 'submitInquiry']);
+$router->get('/privacy-policy', ['HomeController', 'privacyPolicy']);
+$router->get('/terms-and-conditions', ['HomeController', 'terms']);
+$router->get('/refund-policy', ['HomeController', 'refundPolicy']);
+$router->get('/shipping-policy', ['HomeController', 'shippingPolicy']);
 
 // Google Calendar OAuth & .ics Feed
 $router->get('/admin/google/connect', ['GoogleCalendarController', 'connectTutor']);

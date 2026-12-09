@@ -102,6 +102,12 @@
       </div>
       <div style="border-top: 1px solid rgba(255,255,255,0.08); padding-top: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
         <div>© <?= format_num_lang(date('Y')) ?> <?= e(__('app_name')) ?></div>
+        <div style="display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px;">
+          <a href="<?= e(base_url('privacy-policy')) ?>" style="color: rgba(255,255,255,0.75); text-decoration: none;"><?= $lang === 'en' ? 'Privacy Policy' : 'গোপনীয়তা নীতি' ?></a>
+          <a href="<?= e(base_url('terms-and-conditions')) ?>" style="color: rgba(255,255,255,0.75); text-decoration: none;"><?= $lang === 'en' ? 'Terms & Conditions' : 'শর্তাবলী' ?></a>
+          <a href="<?= e(base_url('refund-policy')) ?>" style="color: rgba(255,255,255,0.75); text-decoration: none;"><?= $lang === 'en' ? 'Refund Policy' : 'রিফান্ড নীতি' ?></a>
+          <a href="<?= e(base_url('shipping-policy')) ?>" style="color: rgba(255,255,255,0.75); text-decoration: none;"><?= $lang === 'en' ? 'Shipping Policy' : 'ডেলিভারি নীতি' ?></a>
+        </div>
       </div>
     </div>
   </footer>

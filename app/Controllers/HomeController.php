@@ -76,4 +76,20 @@ class HomeController extends Controller
             : 'ধন্যবাদ! আপনার বার্তাটি গৃহীত হয়েছে। আমাদের শিক্ষিকা শীঘ্রই যোগাযোগ করবেন।');
         $this->redirect(base_url('contact'));
     }
+
+    public function privacyPolicy(): void { $this->renderPolicy('privacy', Language::current() === 'en' ? 'Privacy Policy' : 'গোপনীয়তা নীতি (Privacy Policy)'); }
+    public function terms(): void { $this->renderPolicy('terms', Language::current() === 'en' ? 'Terms & Conditions' : 'শর্তাবলী (Terms & Conditions)'); }
+    public function refundPolicy(): void { $this->renderPolicy('refund', Language::current() === 'en' ? 'Refund & Cancellation Policy' : 'রিফান্ড ও বাতিলকরণ নীতিমালা'); }
+    public function shippingPolicy(): void { $this->renderPolicy('shipping', Language::current() === 'en' ? 'Shipping & Delivery Policy' : 'শিপিং ও ডেলিভারি নীতিমালা'); }
+
+    private function renderPolicy(string $type, string $heading): void
+    {
+        $this->view('public/policy', [
+            'pageTitle' => $heading,
+            'policyType' => $type,
+            'heading' => $heading,
+            'whatsapp' => CmsContent::getSetting('whatsapp_number', '+91 98765 43210'),
+            'contactEmail' => CmsContent::getSetting('contact_email', 'info@kabyankur.com'),
+        ]);
+    }
 }

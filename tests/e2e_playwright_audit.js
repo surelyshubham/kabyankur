@@ -45,7 +45,7 @@ async function checkPage(page, area, path, viewports = [{ w: 1280, h: 800 }, { w
   // 1. Public Website & Bilingual Toggle
   const pubCtx = await browser.newContext();
   const pubPage = await pubCtx.newPage();
-  for (const p of ['/', '/about', '/courses', '/slots', '/events', '/contact', '/login', '/register']) {
+  for (const p of ['/', '/about', '/courses', '/slots', '/events', '/contact', '/privacy-policy', '/terms-and-conditions', '/refund-policy', '/shipping-policy', '/login', '/register']) {
     await checkPage(pubPage, 'Public', p);
   }
   await pubPage.goto(`${BASE_URL}/lang/en`, { waitUntil: 'domcontentloaded' });
