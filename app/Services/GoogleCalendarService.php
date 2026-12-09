@@ -14,8 +14,13 @@ class GoogleCalendarService
 
     public function __construct()
     {
+        require_once APP_PATH . '/Models/CmsContent.php';
         $all = require CONFIG_PATH . '/config.php';
         $this->config = $all['google'] ?? [];
+        $cid = CmsContent::getSetting('google_client_id', '');
+        $csec = CmsContent::getSetting('google_client_secret', '');
+        if ($cid !== '') $this->config['client_id'] = $cid;
+        if ($csec !== '') $this->config['client_secret'] = $csec;
     }
 
     public function getAuthUrl(string $state = 'tutor'): string

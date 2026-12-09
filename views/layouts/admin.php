@@ -32,6 +32,7 @@
       <a href="<?= e(base_url('admin/merchandise')) ?>" class="sidebar-link">🛍️ <?= $lang === 'en' ? 'Merchandise' : 'মার্চেন্ডাইজ' ?></a>
       <a href="<?= e(base_url('admin/support')) ?>" class="sidebar-link">💬 <?= $lang === 'en' ? 'Support Inbox' : 'সাপোর্ট ইনবক্স' ?></a>
       <a href="<?= e(base_url('admin/cms')) ?>" class="sidebar-link">✏️ <?= $lang === 'en' ? 'Website CMS' : 'ওয়েবসাইট CMS' ?></a>
+      <a href="<?= e(base_url('admin/settings')) ?>" class="sidebar-link">⚙️ <?= $lang === 'en' ? 'Settings' : 'সেটিংস' ?></a>
       <a href="<?= e(base_url('logout')) ?>" class="sidebar-link" style="margin-top:auto; color:#FCA5A5;">🚪 <?= e(__('logout')) ?></a>
     </nav>
   </aside>

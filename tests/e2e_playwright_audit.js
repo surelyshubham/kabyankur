@@ -82,6 +82,7 @@ async function checkPage(page, area, path, viewports = [{ w: 1280, h: 800 }, { w
     '/admin/welcome-kits',
     '/admin/support',
     '/admin/cms',
+    '/admin/settings',
   ];
   for (const r of adminRoutes) {
     await checkPage(adminPage, 'Admin', r);

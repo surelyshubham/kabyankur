@@ -272,4 +272,45 @@ class AdminController extends Controller
         flash('success', 'CMS content updated.');
         $this->redirect(base_url('admin/cms'));
     }
+
+    public function settings(): void
+    {
+        Auth::requireRole('admin');
+        $keys = [
+            'contact_email', 'whatsapp_number', 'personal_slot_duration_minutes', 'registration_fee', 'fee_gate_day',
+            'cashfree_env', 'cashfree_app_id', 'cashfree_secret_key', 'cashfree_webhook_secret',
+            'google_client_id', 'google_client_secret',
+            'smtp_host', 'smtp_port', 'smtp_user', 'smtp_pass', 'smtp_from_email', 'smtp_from_name',
+        ];
+        $s = [];
+        foreach ($keys as $k) {
+            $s[$k] = CmsContent::getSetting($k, '');
+        }
+        $this->view('admin/settings', [
+            'pageTitle' => Language::current() === 'en' ? 'System Settings' : 'সিস্টেম সেটিংস',
+            's' => $s,
+        ], 'admin');
+    }
+
+    public function saveSettings(): void
+    {
+        Auth::requireRole('admin');
+        if (!verify_csrf()) {
+            flash('error', __('csrf_error'));
+            $this->redirect(base_url('admin/settings'));
+        }
+        $keys = [
+            'contact_email', 'whatsapp_number', 'personal_slot_duration_minutes', 'registration_fee', 'fee_gate_day',
+            'cashfree_env', 'cashfree_app_id', 'cashfree_secret_key', 'cashfree_webhook_secret',
+            'google_client_id', 'google_client_secret',
+            'smtp_host', 'smtp_port', 'smtp_user', 'smtp_pass', 'smtp_from_email', 'smtp_from_name',
+        ];
+        foreach ($keys as $k) {
+            if (isset($_POST[$k])) {
+                CmsContent::saveSetting($k, trim((string)$_POST[$k]));
+            }
+        }
+        flash('success', Language::current() === 'en' ? 'System settings saved successfully.' : 'সিস্টেম সেটিংস সফলভাবে সংরক্ষিত হয়েছে।');
+        $this->redirect(base_url('admin/settings'));
+    }
 }

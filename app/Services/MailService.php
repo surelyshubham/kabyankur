@@ -12,10 +12,15 @@ class MailService
             return false;
         }
 
+        require_once APP_PATH . '/Models/CmsContent.php';
         $config = require CONFIG_PATH . '/config.php';
         $mailCfg = $config['mail'] ?? [];
-        $fromEmail = $mailCfg['from_email'] ?? 'noreply@kabyankur.com';
-        $fromName = $mailCfg['from_name'] ?? 'Kabyankur Recitation Academy';
+        $mailCfg['host'] = CmsContent::getSetting('smtp_host', '') ?: ($mailCfg['host'] ?? 'smtp.gmail.com');
+        $mailCfg['port'] = CmsContent::getSetting('smtp_port', '') ?: ($mailCfg['port'] ?? 587);
+        $mailCfg['username'] = CmsContent::getSetting('smtp_user', '') ?: ($mailCfg['username'] ?? '');
+        $mailCfg['password'] = CmsContent::getSetting('smtp_pass', '') ?: ($mailCfg['password'] ?? '');
+        $fromEmail = CmsContent::getSetting('smtp_from_email', '') ?: ($mailCfg['from_email'] ?? 'noreply@kabyankur.com');
+        $fromName = CmsContent::getSetting('smtp_from_name', '') ?: ($mailCfg['from_name'] ?? 'Kabyankur Recitation Academy');
 
         $phpmailerPath = ROOT_PATH . '/vendor/phpmailer/phpmailer/src/PHPMailer.php';
         if (file_exists($phpmailerPath) && !empty($mailCfg['username'])) {

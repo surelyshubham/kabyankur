@@ -63,9 +63,15 @@ class StudentController extends Controller
     {
         Auth::requireRole('student');
         $student = Student::findByUserId(Auth::id());
+        $pdo = Database::getInstance()->getConnection();
+        $stmt = $pdo->prepare('SELECT * FROM support_tickets WHERE student_id = ? ORDER BY created_at DESC');
+        $stmt->execute([(int)$student['id']]);
+        $tickets = $stmt->fetchAll();
+
         $this->view('student/profile', [
-            'pageTitle' => Language::current() === 'en' ? 'My Master Profile' : 'আমার প্রোফাইল',
+            'pageTitle' => Language::current() === 'en' ? 'My Master Profile & Support' : 'আমার প্রোফাইল ও সহায়তা',
             'student' => $student,
+            'tickets' => $tickets,
         ], 'student');
     }
 

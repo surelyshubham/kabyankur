@@ -154,5 +154,7 @@ $router->get('/admin/merchandise/product/toggle/{id}', ['MerchandiseController',
 $router->post('/admin/merchandise/order/update', ['MerchandiseController', 'adminUpdateOrder']);
 $router->post('/admin/batches/settings', ['BatchController', 'saveSettings']);
 $router->post('/admin/students/reregister', ['AdminController', 'reRegisterStudent']);
+$router->get('/admin/settings', ['AdminController', 'settings']);
+$router->post('/admin/settings', ['AdminController', 'saveSettings']);
 
 $router->dispatch($_SERVER['REQUEST_URI'] ?? '/', $_SERVER['REQUEST_METHOD'] ?? 'GET');

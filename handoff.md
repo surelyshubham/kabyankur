@@ -18,7 +18,7 @@
 | **Phase 4** | **Steps 11–13** | Welcome Kit Tracker, Support Desk, Admin Dashboard, Student Directory, Bilingual CMS, Daily Cron & Shared Hosting Guide | **Done** |
 | **Phase 5** | **Step 14** | Tongue Twisters Practice (`bn`/`en`/`both`, group-scoped), In-Browser Student Voice Recording & Tutor Scoring | **Done** |
 | **Phase 6** | **Step 15** | Events Hub (`/events`, `/events/{slug}`), Multiple Partners, Student Discount, Seat/Deadline Limits, Google Maps & Cashfree Auto-Payment | **Done** |
-| **Phase 7** | **Step 16** | Official 4 Divisions & Mon–Sun Schedule, 10 Vacations, 19 Tongue Twisters + Monthly Points Ledger, Paid Merchandise Store + Admission Add-ons, Configurable 30-min Personal Slots, Rule 11 Break/Cancellation Policy & 10-Min Warning Notice | **Done** |
+| **Phase 7** | **Step 16** | Official 4 Divisions & Mon–Sun Schedule, 10 Vacations, 19 Tongue Twisters + Monthly Points Ledger, Paid Merchandise Store + Admission Add-ons, Configurable 30-min Personal Slots, Rule 11 Break/Cancellation Policy, 10-Min Warning Notice, Student Support Form & `/admin/settings` | **Done** |
 
 ---
 

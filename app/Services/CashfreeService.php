@@ -14,12 +14,14 @@ class CashfreeService
 
     public function __construct()
     {
+        require_once APP_PATH . '/Models/CmsContent.php';
         $config = require CONFIG_PATH . '/config.php';
         $pg = $config['payment'] ?? [];
-        $this->appId = (string)($pg['app_id'] ?? '');
-        $this->secretKey = (string)($pg['secret_key'] ?? '');
-        $this->webhookSecret = (string)($pg['webhook_secret'] ?? '');
-        $env = ($pg['env'] ?? 'sandbox') === 'production' ? 'production' : 'sandbox';
+        $this->appId = CmsContent::getSetting('cashfree_app_id', '') ?: (string)($pg['app_id'] ?? '');
+        $this->secretKey = CmsContent::getSetting('cashfree_secret_key', '') ?: (string)($pg['secret_key'] ?? '');
+        $this->webhookSecret = CmsContent::getSetting('cashfree_webhook_secret', '') ?: (string)($pg['webhook_secret'] ?? '');
+        $envSetting = CmsContent::getSetting('cashfree_env', '') ?: ($pg['env'] ?? 'sandbox');
+        $env = $envSetting === 'production' ? 'production' : 'sandbox';
         $this->baseUrl = $env === 'production'
             ? 'https://api.cashfree.com/pg'
             : 'https://sandbox.cashfree.com/pg';
