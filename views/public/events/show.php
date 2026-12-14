@@ -64,6 +64,19 @@ $isFull = !empty($event['max_seats']) && (int)$event['registered_count'] >= (int
             </div>
           </div>
         <?php endif; ?>
+
+        <?php if (!empty($gallery)): ?>
+          <div style="background:#FFF; border:1px solid var(--border); border-radius:var(--radius-md); padding:20px; margin-top:20px;">
+            <h3 style="margin-bottom:12px;">🖼️ <?= $lang === 'en' ? 'Event Photo Gallery' : 'অনুষ্ঠানের ছবির গ্যালারি' ?></h3>
+            <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); gap:12px;">
+              <?php foreach ($gallery as $g): ?>
+                <a href="<?= e($g['image_url']) ?>" target="_blank" style="display:block; border-radius:8px; overflow:hidden; border:1px solid var(--border);">
+                  <img src="<?= e($g['image_url']) ?>" alt="<?= e(Language::field($g, 'title')) ?>" style="width:100%; height:130px; object-fit:cover; display:block;">
+                </a>
+              <?php endforeach; ?>
+            </div>
+          </div>
+        <?php endif; ?>
       </div>
 
       <!-- Right: Registration / Ticket Card -->

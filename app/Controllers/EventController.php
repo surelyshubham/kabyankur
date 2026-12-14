@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once APP_PATH . '/Models/Event.php';
 require_once APP_PATH . '/Models/Student.php';
+require_once APP_PATH . '/Models/Gallery.php';
 require_once APP_PATH . '/Services/CashfreeService.php';
 
 /**
@@ -42,6 +43,7 @@ class EventController extends Controller
             'event' => $event,
             'student' => $student,
             'confirmedReg' => $confirmedReg,
+            'gallery' => Gallery::getForEvent((int)$event['id']),
         ], 'public');
     }
 
@@ -199,9 +201,9 @@ class EventController extends Controller
             'guest_fee' => (float)($_POST['guest_fee'] ?? 0),
             'student_fee' => (float)($_POST['student_fee'] ?? 0),
             'max_seats' => $_POST['max_seats'] ?: null,
-            'start_datetime' => str_replace('T', ' ', sanitize($_POST['start_datetime'])) . ':00',
+            'start_datetime' => ($startDt = str_replace('T', ' ', sanitize($_POST['start_datetime'])) . ':00'),
             'end_datetime' => str_replace('T', ' ', sanitize($_POST['end_datetime'])) . ':00',
-            'registration_deadline' => str_replace('T', ' ', sanitize($_POST['registration_deadline'])) . ':00',
+            'registration_deadline' => !empty($_POST['registration_deadline']) ? str_replace('T', ' ', sanitize($_POST['registration_deadline'])) . ':00' : $startDt,
         ], $partners);
 
         flash('success', Language::current() === 'en' ? 'Event created & published!' : 'নতুন অনুষ্ঠান প্রকাশিত হয়েছে!');

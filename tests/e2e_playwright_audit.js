@@ -45,7 +45,7 @@ async function checkPage(page, area, path, viewports = [{ w: 1280, h: 800 }, { w
   // 1. Public Website & Bilingual Toggle
   const pubCtx = await browser.newContext();
   const pubPage = await pubCtx.newPage();
-  for (const p of ['/', '/about', '/courses', '/slots', '/events', '/contact', '/privacy-policy', '/terms-and-conditions', '/refund-policy', '/shipping-policy', '/login', '/register']) {
+  for (const p of ['/', '/about', '/courses', '/slots', '/events', '/gallery', '/contact', '/privacy-policy', '/terms-and-conditions', '/refund-policy', '/shipping-policy', '/login', '/register']) {
     await checkPage(pubPage, 'Public', p);
   }
   await pubPage.goto(`${BASE_URL}/lang/en`, { waitUntil: 'domcontentloaded' });
@@ -77,12 +77,15 @@ async function checkPage(page, area, path, viewports = [{ w: 1280, h: 800 }, { w
     '/admin/vacations',
     '/admin/exams',
     '/admin/events',
+    '/admin/gallery',
     '/admin/certificates',
     '/admin/merchandise',
     '/admin/welcome-kits',
     '/admin/support',
     '/admin/cms',
     '/admin/settings',
+    '/admin/batches/1',
+    '/admin/students/1',
   ];
   for (const r of adminRoutes) {
     await checkPage(adminPage, 'Admin', r);
@@ -97,16 +100,43 @@ async function checkPage(page, area, path, viewports = [{ w: 1280, h: 800 }, { w
   const batchHtml = await adminPage.content();
   record('Admin', 'Save Personal Slot Duration (30m) & Reg Fee', batchHtml.includes('value="30"') && !/Fatal error|Uncaught/i.test(batchHtml));
 
-  // Admin Functional: Create Merchandise Product
+  // Admin Functional: Create Merchandise Product (No delivery_charge field)
   await adminPage.goto(`${BASE_URL}/admin/merchandise`, { waitUntil: 'domcontentloaded' });
+  const hasDelField = await adminPage.locator('input[name="delivery_charge"]').count();
+  const adminCardBg = await adminPage.locator('.p-card').first().evaluate(el => getComputedStyle(el).backgroundColor);
   await adminPage.fill('input[name="name_bn"]', 'টেস্ট কাব্যাঙ্কুর ডায়েরি');
   await adminPage.fill('input[name="name_en"]', 'Test Kabyankur Diary');
   await adminPage.fill('input[name="price"]', '150');
-  await adminPage.fill('input[name="delivery_charge"]', '30');
   await adminPage.click('form[action*="merchandise/product/save"] button[type="submit"]');
   await adminPage.waitForLoadState('domcontentloaded');
   const merchAdminHtml = await adminPage.content();
-  record('Admin', 'Create Merchandise Product', merchAdminHtml.includes('Test Kabyankur Diary') || merchAdminHtml.includes('টেস্ট কাব্যাঙ্কুর ডায়েরি'));
+  record('Admin', 'Create Merchandise Product (CSS + No Delivery Charge)', hasDelField === 0 && adminCardBg === 'rgb(255, 255, 255)' && (merchAdminHtml.includes('Test Kabyankur Diary') || merchAdminHtml.includes('টেস্ট কাব্যাঙ্কুর ডায়েরি')));
+
+  // Admin Functional: Create Past Event (backdated, blank deadline) + Add Gallery Photo
+  await adminPage.goto(`${BASE_URL}/admin/events`, { waitUntil: 'domcontentloaded' });
+  await adminPage.fill('input[name="title_bn"]', 'শারদোৎসব ২০২৫ (অতীত)');
+  await adminPage.fill('input[name="title_en"]', 'Sharodotsav 2025 (Past)');
+  await adminPage.fill('textarea[name="description_bn"]', 'গত বছরের বিশেষ আবৃত্তি অনুষ্ঠান।');
+  await adminPage.fill('input[name="start_datetime"]', '2025-10-10T18:00');
+  await adminPage.fill('input[name="end_datetime"]', '2025-10-10T20:00');
+  await adminPage.click('form[action*="admin/events/create"] button[type="submit"]');
+  await adminPage.waitForLoadState('domcontentloaded');
+  record('Admin', 'Create Backdated Past Event (Blank Deadline)', (await adminPage.content()).includes('Sharodotsav 2025') || (await adminPage.content()).includes('শারদোৎসব ২০২৫'));
+
+  await adminPage.goto(`${BASE_URL}/admin/gallery`, { waitUntil: 'domcontentloaded' });
+  await adminPage.fill('input[name="title_bn"]', 'মঞ্চে আবৃত্তি ২০২৫');
+  await adminPage.fill('input[name="title_en"]', 'Stage Recital 2025');
+  await adminPage.fill('input[name="image_url"]', 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=800&q=80');
+  await adminPage.click('form[action*="admin/gallery/create"] button[type="submit"]');
+  await adminPage.waitForLoadState('domcontentloaded');
+  record('Admin', 'Add Gallery Photo', (await adminPage.content()).includes('Stage Recital 2025') || (await adminPage.content()).includes('মঞ্চে আবৃত্তি ২০২৫'));
+
+  // Admin Functional: Student Profile Individual Attendance
+  await adminPage.goto(`${BASE_URL}/admin/students/1`, { waitUntil: 'domcontentloaded' });
+  await adminPage.selectOption('form[action*="/attendance"] select[name="status"]', 'present');
+  await adminPage.click('form[action*="/attendance"] button[type="submit"]');
+  await adminPage.waitForLoadState('domcontentloaded');
+  record('Admin', 'Student Profile Live Attendance & Board Cert Form', (await adminPage.content()).includes('PRESENT') && (await adminPage.locator('form[action*="/certificate"]').count()) > 0);
   await adminCtx.close();
 
   // 3. Student Registration (with Merchandise Add-on) & Portal End-to-End

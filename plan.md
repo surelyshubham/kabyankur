@@ -134,3 +134,12 @@
 - **Rules Notice & Tongue Twister Monthly Points:**
   - Display the 10-minute join window **warning** (without locking the Meet link), Camera ON, and indexed notebook rules in the Student Portal & Registration flow.
   - Credit monthly points to `tongue_twister_points_ledger` when Admin marks/scores submissions and display monthly + total points on Student Dashboard & Admin Tongue Twisters.
+
+---
+
+## Phase 8: Merchandise CSS/Pricing Fix, Batch Roster, Live Attendance, Board Certs & Event-Wise Gallery
+- [x] **Steps 17–21:**
+  - Fix Merchandise layout (`'student'` / `'admin'`), `.p-card`/`.p-table` styling, and remove `delivery_charge` across UI & backend.
+  - Add `gallery_items` & `attendance_records` tables (`database/schema.sql`, `database/migration_phase8.sql`).
+  - Build Admin Batch Roster & Live Batch Attendance (`/admin/batches/{id}`) and Admin Student Profile (`/admin/students/{id}`) with Board Certificate upload & Individual Attendance.
+  - Allow backdated/past Events (optional `registration_deadline`) and build Event-Wise Gallery (`/gallery`, `/admin/gallery`, and `/events/{slug}`).

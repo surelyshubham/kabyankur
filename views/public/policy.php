@@ -81,7 +81,7 @@
             <h3 style="margin: 20px 0 8px; color: var(--ink);">1. Processing & Dispatch</h3>
             <p>Confirmed merchandise orders are processed and dispatched within <strong>3–5 business days</strong> via registered courier partners.</p>
             <h3 style="margin: 20px 0 8px; color: var(--ink);">2. Delivery Timeline & Charges</h3>
-            <p>Standard delivery within India takes <strong>5–10 business days</strong> depending on pin code. Applicable delivery charges are displayed transparently at checkout before payment.</p>
+            <p>Standard delivery within India takes <strong>5–10 business days</strong> depending on pin code. There is no separate extra delivery charge; dispatch is included with your order.</p>
             <h3 style="margin: 20px 0 8px; color: var(--ink);">3. Order Tracking</h3>
             <p>Once dispatched, courier name and tracking numbers are updated directly in your Student Portal under <strong>Merchandise</strong>. For assistance, contact <strong><?= e($whatsapp) ?></strong>.</p>
           <?php else: ?>
@@ -89,7 +89,7 @@
             <h3 style="margin: 20px 0 8px; color: var(--ink);">১. প্রসেসিং ও ডিসপ্যাচ</h3>
             <p>অর্ডার কনফার্ম হওয়ার ৩–৫ কর্মদিবসের মধ্যে কুরিয়ারের মাধ্যমে পণ্য পাঠানো হয়।</p>
             <h3 style="margin: 20px 0 8px; color: var(--ink);">২. ডেলিভারি সময় ও চার্জ</h3>
-            <p>ভারতের মধ্যে সাধারণত ৫–১০ কর্মদিবসে ডেলিভারি সম্পন্ন হয়। নির্ধারিত ডেলিভারি চার্জ অর্ডার করার সময়ই স্পষ্টভাবে দেখানো হয়।</p>
+            <p>ভারতের মধ্যে সাধারণত ৫–১০ কর্মদিবসে ডেলিভারি সম্পন্ন হয়। এর জন্য কোনো আলাদা ডেলিভারি চার্জ প্রযোজ্য নয়।</p>
             <h3 style="margin: 20px 0 8px; color: var(--ink);">৩. অর্ডার ট্র্যাকিং</h3>
             <p>পণ্য পাঠানো হলে স্টুডেন্ট পোর্টালের <strong>মার্চেন্ডাইজ</strong> বিভাগে কুরিয়ার ও ট্র্যাকিং নম্বর আপডেট করা হয়। সহায়তার জন্য: <strong><?= e($whatsapp) ?></strong>।</p>
           <?php endif; ?>

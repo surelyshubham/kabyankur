@@ -161,4 +161,15 @@ $router->post('/admin/students/reregister', ['AdminController', 'reRegisterStude
 $router->get('/admin/settings', ['AdminController', 'settings']);
 $router->post('/admin/settings', ['AdminController', 'saveSettings']);
 
+// Phase 8: Batch Roster & Live Attendance, Student Profile & Board Cert Upload, Event-Wise Gallery
+$router->get('/gallery', ['GalleryController', 'publicIndex']);
+$router->get('/admin/gallery', ['GalleryController', 'adminIndex']);
+$router->post('/admin/gallery/create', ['GalleryController', 'adminStore']);
+$router->get('/admin/gallery/delete/{id}', ['GalleryController', 'adminDelete']);
+$router->get('/admin/batches/{id}', ['BatchController', 'show']);
+$router->post('/admin/batches/{id}/attendance', ['BatchController', 'saveAttendance']);
+$router->get('/admin/students/{id}', ['AdminController', 'studentProfile']);
+$router->post('/admin/students/{id}/certificate', ['AdminController', 'uploadStudentCertificate']);
+$router->post('/admin/students/{id}/attendance', ['AdminController', 'markStudentAttendance']);
+
 $router->dispatch($_SERVER['REQUEST_URI'] ?? '/', $_SERVER['REQUEST_METHOD'] ?? 'GET');

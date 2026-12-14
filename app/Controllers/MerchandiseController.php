@@ -22,7 +22,7 @@ class MerchandiseController extends Controller
             'student' => $student,
             'products' => $products,
             'orders' => $orders,
-        ], 'layouts/student');
+        ], 'student');
     }
 
     public function studentOrder(): void
@@ -96,7 +96,7 @@ class MerchandiseController extends Controller
                     'order' => $order,
                     'paymentSessionId' => $cfResp['payment_session_id'],
                     'isProduction' => $cf->isProduction(),
-                ], 'layouts/student');
+                ], 'student');
                 return;
             }
         }
@@ -158,7 +158,7 @@ class MerchandiseController extends Controller
             'pageTitle' => Language::current() === 'en' ? 'Merchandise Manager' : 'মার্চেন্ডাইজ ম্যানেজার',
             'products' => $products,
             'orders' => $orders,
-        ], 'layouts/admin');
+        ], 'admin');
     }
 
     public function adminSaveProduct(): void

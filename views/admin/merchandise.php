@@ -1,11 +1,11 @@
 <?php $lang = Language::current(); ?>
 
-<div class="card" style="margin-bottom:24px;">
+<div class="p-card">
   <h2 style="margin-bottom:14px;">🛍️ <?= $lang === 'en' ? 'Add / Edit Merchandise Product' : 'নতুন মার্চেন্ডাইজ পণ্য যোগ / আপডেট করুন' ?></h2>
   <form method="POST" action="<?= e(base_url('admin/merchandise/product/save')) ?>" enctype="multipart/form-data">
     <?= csrf_field() ?>
     <input type="hidden" name="id" id="prod_id" value="0">
-    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px;">
+    <div class="p-grid-3">
       <div class="form-group">
         <label class="form-label"><?= $lang === 'en' ? 'Product Name (Bangla) *' : 'পণ্যের নাম (বাংলা) *' ?></label>
         <input type="text" name="name_bn" id="prod_name_bn" class="form-control" required>
@@ -28,10 +28,6 @@
         <input type="number" step="0.01" name="price" id="prod_price" class="form-control" value="380" required>
       </div>
       <div class="form-group">
-        <label class="form-label"><?= $lang === 'en' ? 'Delivery Charge (₹)' : 'ডেলিভারি চার্জ (₹)' ?></label>
-        <input type="number" step="0.01" name="delivery_charge" id="prod_delivery" class="form-control" value="60">
-      </div>
-      <div class="form-group">
         <label class="form-label"><?= $lang === 'en' ? 'Sizes (comma-separated)' : 'সাইজ (কমা দিয়ে)' ?></label>
         <input type="text" name="sizes_csv" id="prod_sizes" class="form-control" value="XS,S,M,L,XL">
       </div>
@@ -39,12 +35,12 @@
         <label class="form-label"><?= $lang === 'en' ? 'Product Image Upload' : 'পণ্যের ছবি আপলোড' ?></label>
         <input type="file" name="image_file" class="form-control" accept="image/jpeg,image/png,image/webp">
       </div>
-      <div class="form-group">
-        <label class="form-label"><?= $lang === 'en' ? 'Or Image URL' : 'অথবা ছবির লিংক' ?></label>
-        <input type="url" name="image_url" id="prod_image_url" class="form-control" placeholder="https://...">
-      </div>
     </div>
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+    <div class="form-group">
+      <label class="form-label"><?= $lang === 'en' ? 'Or Image URL' : 'অথবা ছবির লিংক' ?></label>
+      <input type="url" name="image_url" id="prod_image_url" class="form-control" placeholder="https://...">
+    </div>
+    <div class="p-grid-2">
       <div class="form-group">
         <label class="form-label"><?= $lang === 'en' ? 'Description (Bangla)' : 'বিবরণ (বাংলা)' ?></label>
         <textarea name="description_bn" id="prod_desc_bn" class="form-control" rows="2"></textarea>
@@ -59,15 +55,15 @@
   </form>
 </div>
 
-<div class="card" style="margin-bottom:24px;">
+<div class="p-card">
   <h3 style="margin-bottom:12px;"><?= $lang === 'en' ? 'Merchandise Catalog' : 'মার্চেন্ডাইজ তালিকা' ?></h3>
-  <div style="overflow-x:auto;">
-    <table class="portal-table">
+  <div class="table-wrap">
+    <table class="p-table">
       <thead>
         <tr>
           <th><?= $lang === 'en' ? 'Image' : 'ছবি' ?></th>
           <th><?= $lang === 'en' ? 'Product' : 'পণ্য' ?></th>
-          <th><?= $lang === 'en' ? 'Price / Delivery' : 'মূল্য / ডেলিভারি' ?></th>
+          <th><?= $lang === 'en' ? 'Price' : 'মূল্য' ?></th>
           <th><?= $lang === 'en' ? 'Sizes' : 'সাইজ' ?></th>
           <th><?= $lang === 'en' ? 'Status' : 'অবস্থা' ?></th>
           <th><?= $lang === 'en' ? 'Action' : 'পদক্ষেপ' ?></th>
@@ -84,7 +80,7 @@
               <?php endif; ?>
             </td>
             <td><strong><?= e(Language::field($p, 'name')) ?></strong><br><small style="color:var(--ink-muted);"><?= e($p['category']) ?></small></td>
-            <td class="font-en">₹<?= number_format((float)$p['price'], 0) ?> <small>(+₹<?= number_format((float)$p['delivery_charge'], 0) ?> del)</small></td>
+            <td class="font-en">₹<?= number_format((float)$p['price'], 0) ?></td>
             <td class="font-en"><small><?= e(implode(', ', json_decode((string)($p['sizes_json'] ?? '[]'), true) ?: [])) ?></small></td>
             <td><span class="badge badge-<?= (int)$p['is_active'] ? 'success' : 'danger' ?>"><?= (int)$p['is_active'] ? 'Active' : 'Hidden' ?></span></td>
             <td style="white-space:nowrap;">
@@ -101,13 +97,13 @@
   </div>
 </div>
 
-<div class="card">
+<div class="p-card">
   <h3 style="margin-bottom:12px;">📦 <?= $lang === 'en' ? 'Merchandise Orders & Fulfillment' : 'মার্চেন্ডাইজ অর্ডার ও ডেলিভারি' ?></h3>
   <?php if (empty($orders)): ?>
     <p style="color:var(--ink-muted);"><?= $lang === 'en' ? 'No orders yet.' : 'এখনো কোনো অর্ডার নেই।' ?></p>
   <?php else: ?>
-    <div style="overflow-x:auto;">
-      <table class="portal-table">
+    <div class="table-wrap">
+      <table class="p-table">
         <thead>
           <tr>
             <th>Order</th>
@@ -169,7 +165,6 @@ function editProd(p) {
   document.getElementById('prod_name_en').value = p.name_en || '';
   document.getElementById('prod_category').value = p.category || 'tshirt';
   document.getElementById('prod_price').value = p.price || 0;
-  document.getElementById('prod_delivery').value = p.delivery_charge || 0;
   try {
     const arr = JSON.parse(p.sizes_json || '["Standard"]');
     document.getElementById('prod_sizes').value = Array.isArray(arr) ? arr.join(',') : 'Standard';

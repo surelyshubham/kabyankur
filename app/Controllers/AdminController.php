@@ -4,6 +4,8 @@ declare(strict_types=1);
 require_once APP_PATH . '/Models/Announcement.php';
 require_once APP_PATH . '/Models/Batch.php';
 require_once APP_PATH . '/Models/CmsContent.php';
+require_once APP_PATH . '/Models/Attendance.php';
+require_once APP_PATH . '/Models/Certificate.php';
 
 /**
  * Admin Control Panel Controller
@@ -312,5 +314,87 @@ class AdminController extends Controller
         }
         flash('success', Language::current() === 'en' ? 'System settings saved successfully.' : 'সিস্টেম সেটিংস সফলভাবে সংরক্ষিত হয়েছে।');
         $this->redirect(base_url('admin/settings'));
+    }
+
+    public function studentProfile(string $id): void
+    {
+        Auth::requireRole('admin');
+        $stuPk = (int)$id;
+        $pdo = Database::getInstance()->getConnection();
+        $stmt = $pdo->prepare(
+            "SELECT s.*, u.status AS user_status, b.name_bn AS batch_name_bn, b.name_en AS batch_name_en,
+                    c.title_bn AS course_title_bn, c.title_en AS course_title_en
+             FROM students s
+             INNER JOIN users u ON s.user_id = u.id
+             LEFT JOIN batches b ON s.batch_id = b.id
+             LEFT JOIN courses c ON s.course_id = c.id
+             WHERE s.id = ? LIMIT 1"
+        );
+        $stmt->execute([$stuPk]);
+        $student = $stmt->fetch();
+        if (!$student) {
+            flash('error', 'Student not found.');
+            $this->redirect(base_url('admin/students'));
+        }
+
+        $certStmt = $pdo->prepare('SELECT * FROM certificates WHERE student_id = ? ORDER BY issue_date DESC, id DESC');
+        $certStmt->execute([$stuPk]);
+        $certificates = $certStmt->fetchAll();
+
+        $attData = Attendance::getForStudent($stuPk, 30);
+
+        $this->view('admin/students/show', [
+            'pageTitle' => $student['student_id'] . ' — ' . Language::field($student, 'name'),
+            'student' => $student,
+            'certificates' => $certificates,
+            'attRecords' => $attData['records'],
+            'attSummary' => $attData['summary'],
+        ], 'admin');
+    }
+
+    public function uploadStudentCertificate(string $id): void
+    {
+        Auth::requireRole('admin');
+        $stuPk = (int)$id;
+        if (!verify_csrf()) {
+            flash('error', __('csrf_error'));
+            $this->redirect(base_url('admin/students/' . $stuPk));
+        }
+        try {
+            $certNo = Certificate::uploadManualCertificate(
+                $stuPk,
+                sanitize($_POST['title_bn'] ?? 'বোর্ড পরীক্ষা সার্টিফিকেট'),
+                sanitize($_POST['title_en'] ?? 'Board Exam Certificate'),
+                $_FILES['certificate_file'] ?? []
+            );
+            flash('success', Language::current() === 'en'
+                ? 'Board Certificate uploaded (' . $certNo . ').'
+                : 'বোর্ড সার্টিফিকেট আপলোড হয়েছে (' . $certNo . ')।');
+        } catch (Throwable $e) {
+            flash('error', $e->getMessage());
+        }
+        $this->redirect(base_url('admin/students/' . $stuPk));
+    }
+
+    public function markStudentAttendance(string $id): void
+    {
+        Auth::requireRole('admin');
+        $stuPk = (int)$id;
+        if (!verify_csrf()) {
+            flash('error', __('csrf_error'));
+            $this->redirect(base_url('admin/students/' . $stuPk));
+        }
+        $pdo = Database::getInstance()->getConnection();
+        $batchId = $pdo->prepare('SELECT batch_id FROM students WHERE id = ? LIMIT 1');
+        $batchId->execute([$stuPk]);
+        $bid = $batchId->fetchColumn();
+
+        $date = sanitize($_POST['attendance_date'] ?? date('Y-m-d')) ?: date('Y-m-d');
+        $status = sanitize($_POST['status'] ?? 'present');
+        $remarks = sanitize($_POST['remarks'] ?? '');
+
+        Attendance::markSingle($stuPk, $bid ? (int)$bid : null, $date, $status, $remarks, (int)Auth::id());
+        flash('success', Language::current() === 'en' ? 'Attendance marked for ' . $date . '.' : $date . ' তারিখের উপস্থিতি সংরক্ষিত হয়েছে।');
+        $this->redirect(base_url('admin/students/' . $stuPk));
     }
 }

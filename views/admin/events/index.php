@@ -30,7 +30,7 @@
     <div class="p-grid-3">
       <div class="form-group"><label class="form-label">Start Date & Time *</label><input class="form-control" type="datetime-local" name="start_datetime" required></div>
       <div class="form-group"><label class="form-label">End Date & Time *</label><input class="form-control" type="datetime-local" name="end_datetime" required></div>
-      <div class="form-group"><label class="form-label">Registration Deadline *</label><input class="form-control" type="datetime-local" name="registration_deadline" required></div>
+      <div class="form-group"><label class="form-label">Registration Deadline <small style="color:var(--ink-muted);">(blank = Past/Archive)</small></label><input class="form-control" type="datetime-local" name="registration_deadline"></div>
     </div>
     <div class="p-grid-3" style="background:var(--gold-soft); padding:12px; border-radius:8px; margin-bottom:14px;">
       <div class="form-group" style="display:flex; align-items:center;"><label><input type="checkbox" name="is_paid"> <strong>Paid Event (Cashfree)</strong></label></div>

@@ -87,7 +87,7 @@ class Merchandise
                 sanitize($data['description_en'] ?? ''),
                 in_array($data['category'] ?? 'tshirt', ['tshirt', 'uttoriyo', 'bundle', 'other'], true) ? $data['category'] : 'tshirt',
                 max(0, (float)($data['price'] ?? 0)),
-                max(0, (float)($data['delivery_charge'] ?? 0)),
+                0.00,
                 $imageUrl ?: null,
                 $sizesJson,
                 (int)($data['sort_order'] ?? 0),
@@ -110,7 +110,7 @@ class Merchandise
             sanitize($data['description_en'] ?? ''),
             in_array($data['category'] ?? 'tshirt', ['tshirt', 'uttoriyo', 'bundle', 'other'], true) ? $data['category'] : 'tshirt',
             max(0, (float)($data['price'] ?? 0)),
-            max(0, (float)($data['delivery_charge'] ?? 0)),
+            0.00,
             $imageUrl ?: null,
             $sizesJson,
             (int)($data['sort_order'] ?? 0),
@@ -146,8 +146,7 @@ class Merchandise
             $unitPrice = (float)$prod['price'];
             $lineTotal = $unitPrice * $qty;
             $subtotal += $lineTotal;
-            // Charge the highest single product delivery fee once per order (fair shipping)
-            $deliveryCharge = max($deliveryCharge, (float)$prod['delivery_charge']);
+            $deliveryCharge = 0.0;
             $items[] = [
                 'product_id' => $pid,
                 'product_name_bn' => $prod['name_bn'],

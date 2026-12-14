@@ -1,6 +1,6 @@
 # Kabyankur (কাব্যাঙ্কুর) — Detailed Project Status & Session Handoff (`handoff.md`)
 
-**Last Updated:** 2026-12-09 11:45 IST
+**Last Updated:** 2026-12-14 10:40 IST
 **Repository:** `https://github.com/surelyshubham/kabyankur.git`
 **Branch:** `main`
 **Active Design Reference:** `design.md` (Locked to **Mockup V3 — Global Conservatory & Tiro Bangla**)
@@ -8,7 +8,7 @@
 
 ---
 
-## 1. Overall Progress Snapshot (`16 / 16` Steps Completed — Phases 1–7 Complete!)
+## 1. Overall Progress Snapshot (`21 / 21` Steps Completed — Phases 1–8 Complete!)
 
 | Phase | Steps | Description | Status |
 | :--- | :---: | :--- | :--- |
@@ -19,6 +19,7 @@
 | **Phase 5** | **Step 14** | Tongue Twisters Practice (`bn`/`en`/`both`, group-scoped), In-Browser Student Voice Recording & Tutor Scoring | **Done** |
 | **Phase 6** | **Step 15** | Events Hub (`/events`, `/events/{slug}`), Multiple Partners, Student Discount, Seat/Deadline Limits, Google Maps & Cashfree Auto-Payment | **Done** |
 | **Phase 7** | **Step 16** | Official 4 Divisions & Mon–Sun Schedule, 10 Vacations, 19 Tongue Twisters + Monthly Points Ledger, Paid Merchandise Store + Admission Add-ons, Configurable 30-min Personal Slots, Rule 11 Break/Cancellation Policy, 10-Min Warning Notice, Student Support Form & `/admin/settings` | **Done** |
+| **Phase 8** | **Steps 17–21** | Merchandise CSS/Layout Fix & Zero Delivery Charge, Batch Roster & Live Attendance (`/admin/batches/{id}`), Student Profile Board Certificate Upload & Attendance (`/admin/students/{id}`), Backdated Past Events & Event-Wise Gallery (`/gallery`, `/admin/gallery`) — **107/107 Playwright E2E Passed** | **Done** |
 
 ---
 

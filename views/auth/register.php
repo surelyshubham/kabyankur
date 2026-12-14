@@ -198,11 +198,10 @@
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; background:#FFF; border:1px solid var(--border); border-radius:8px; padding:10px 12px; flex-wrap:wrap;">
                   <label style="display:flex; align-items:center; gap:8px; cursor:pointer; flex:1; min-width:200px;">
                     <input type="checkbox" name="merch_product_ids[]" value="<?= (int)$mp['id'] ?>" class="reg-merch-check"
-                           data-price="<?= (float)$mp['price'] ?>" data-delivery="<?= (float)$mp['delivery_charge'] ?>"
+                           data-price="<?= (float)$mp['price'] ?>"
                            style="width:17px; height:17px; accent-color:var(--gold-deep);">
                     <span style="font-size:13.5px; font-weight:600;">
                       <?= e(Language::field($mp, 'name')) ?> — <strong>₹<?= format_num_lang((int)$mp['price']) ?></strong>
-                      <small style="color:var(--ink-muted); font-weight:400;">(+₹<?= format_num_lang((int)$mp['delivery_charge']) ?> <?= $lang === 'en' ? 'delivery' : 'ডেলিভারি' ?>)</small>
                     </span>
                   </label>
                   <select name="merch_sizes[<?= (int)$mp['id'] ?>]" class="form-control" style="width:auto; padding:5px 10px; font-size:12.5px;">
@@ -231,15 +230,14 @@
           if (!out) return;
           const isEn = <?= $lang === 'en' ? 'true' : 'false' ?>;
           function calc(){
-            let sub = 0, del = 0;
+            let sub = 0;
             checks.forEach(c => {
               if (c.checked) {
                 sub += parseFloat(c.dataset.price || '0');
-                del = Math.max(del, parseFloat(c.dataset.delivery || '0'));
               }
             });
             out.textContent = sub > 0
-              ? (isEn ? `Selected Merchandise Total: ₹${(sub+del).toFixed(0)} (incl. ₹${del.toFixed(0)} delivery)` : `নির্বাচিত মার্চেন্ডাইজ মোট: ₹${(sub+del).toFixed(0)} (ডেলিভারি ₹${del.toFixed(0)} সহ)`)
+              ? (isEn ? `Selected Merchandise Total: ₹${sub.toFixed(0)}` : `নির্বাচিত মার্চেন্ডাইজ মোট: ₹${sub.toFixed(0)}`)
               : '';
           }
           checks.forEach(c => c.addEventListener('change', calc));

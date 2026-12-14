@@ -25,13 +25,14 @@
         <?php endif; ?>
         <?php foreach ($students as $s): ?>
           <tr>
-            <td class="font-en"><strong><?= e($s['student_id']) ?></strong></td>
-            <td><?= e($s['name_bn']) ?><br><small><?= e($s['name_en']) ?></small></td>
+            <td class="font-en"><strong><a href="<?= e(base_url('admin/students/' . $s['id'])) ?>" style="color:var(--gold-deep); text-decoration:none;"><?= e($s['student_id']) ?></a></strong></td>
+            <td><a href="<?= e(base_url('admin/students/' . $s['id'])) ?>" style="color:var(--ink); text-decoration:none;"><strong><?= e($s['name_bn']) ?></strong></a><br><small><?= e($s['name_en']) ?></small></td>
             <td><span class="badge badge-<?= $s['user_status']==='active'?'success':'danger' ?>"><?= strtoupper(e($s['user_status'])) ?></span></td>
             <td><span class="badge badge-<?= ($s['fee_status']??'')==='paid'?'success':'warning' ?>"><?= strtoupper(e($s['fee_status'] ?? 'unpaid')) ?></span></td>
             <td class="font-en"><?= e($s['dob'] ?: '—') ?></td>
             <td><?= e($s['batch_name_bn'] ?: 'Unassigned') ?></td>
             <td style="display:flex; gap:6px; flex-wrap:wrap;">
+              <a href="<?= e(base_url('admin/students/' . $s['id'])) ?>" class="btn btn-gold" style="padding:4px 8px; font-size:12px;">Profile</a>
               <a href="<?= e(base_url('admin/students/toggle/' . $s['id'])) ?>" class="btn btn-outline" style="padding:4px 8px; font-size:12px;">
                 <?= $s['user_status']==='active' ? 'Deactivate' : 'Activate' ?>
               </a>

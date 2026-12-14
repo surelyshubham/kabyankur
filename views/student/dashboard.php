@@ -41,6 +41,9 @@
         <?= number_format((float)($ttPoints['monthly_points'] ?? 0), 1) ?> pts
         <small style="font-size:12.5px; color:var(--ink-muted); font-weight:500;">(Total: <?= number_format((float)($ttPoints['total_points'] ?? 0), 1) ?>)</small>
       </div>
+      <div style="font-size:12.5px; color:var(--ink-muted); margin-top:4px;" class="font-en">
+        <?= $lang === 'en' ? 'Attendance:' : 'উপস্থিতি:' ?> <strong><?= (int)($attSummary['present_count'] ?? 0) ?> / <?= (int)($attSummary['total'] ?? 0) ?></strong>
+      </div>
     </div>
     <a href="<?= e(base_url('student/tongue-twisters')) ?>" class="btn btn-gold" style="padding:7px 12px; font-size:12.5px;">🗣️ <?= $lang === 'en' ? 'Practice' : 'অনুশীলন' ?></a>
   </div>

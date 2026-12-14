@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once APP_PATH . '/Models/Batch.php';
 require_once APP_PATH . '/Models/CmsContent.php';
+require_once APP_PATH . '/Models/Attendance.php';
 
 /**
  * Admin Batch & Availability Management Controller
@@ -89,5 +90,52 @@ class BatchController extends Controller
         CmsContent::saveSetting('registration_fee', (string)$regFee);
         flash('success', Language::current() === 'en' ? 'Slot & registration settings saved.' : 'স্লট ও রেজিস্ট্রেশন সেটিংস সংরক্ষিত হয়েছে।');
         $this->redirect(base_url('admin/batches'));
+    }
+
+    public function show(string $id): void
+    {
+        Auth::requireRole('admin');
+        $batchId = (int)$id;
+        $pdo = Database::getInstance()->getConnection();
+        $stmt = $pdo->prepare(
+            'SELECT b.*, c.title_bn AS course_title_bn, c.title_en AS course_title_en
+             FROM batches b
+             INNER JOIN courses c ON b.course_id = c.id
+             WHERE b.id = ? LIMIT 1'
+        );
+        $stmt->execute([$batchId]);
+        $batch = $stmt->fetch();
+        if (!$batch) {
+            flash('error', 'Batch not found.');
+            $this->redirect(base_url('admin/batches'));
+        }
+
+        $date = sanitize($_GET['date'] ?? date('Y-m-d')) ?: date('Y-m-d');
+        $roster = Attendance::getForBatchDate($batchId, $date);
+
+        $this->view('admin/batches/show', [
+            'pageTitle' => Language::field($batch, 'name') . ' — ' . (Language::current() === 'en' ? 'Roster & Attendance' : 'শিক্ষার্থী ও উপস্থিতি'),
+            'batch' => $batch,
+            'roster' => $roster,
+            'attDate' => $date,
+        ], 'admin');
+    }
+
+    public function saveAttendance(string $id): void
+    {
+        Auth::requireRole('admin');
+        $batchId = (int)$id;
+        if (!verify_csrf()) {
+            flash('error', __('csrf_error'));
+            $this->redirect(base_url('admin/batches/' . $batchId));
+        }
+        $date = sanitize($_POST['attendance_date'] ?? date('Y-m-d')) ?: date('Y-m-d');
+        $statuses = $_POST['status'] ?? [];
+        $remarks = $_POST['remarks'] ?? [];
+        if (!empty($statuses)) {
+            Attendance::markBatch($batchId, $date, $statuses, (int)Auth::id(), $remarks);
+            flash('success', Language::current() === 'en' ? 'Live class attendance saved for ' . $date . '.' : $date . ' তারিখের উপস্থিতি সংরক্ষিত হয়েছে।');
+        }
+        $this->redirect(base_url('admin/batches/' . $batchId . '?date=' . urlencode($date)));
     }
 }

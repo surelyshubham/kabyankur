@@ -43,16 +43,18 @@
           <th><?= $lang === 'en' ? 'Type' : 'ধরন' ?></th>
           <th><?= $lang === 'en' ? 'Schedule' : 'সময়সূচি' ?></th>
           <th><?= $lang === 'en' ? 'Enrolled' : 'শিক্ষার্থী' ?></th>
+          <th><?= $lang === 'en' ? 'Action' : 'পদক্ষেপ' ?></th>
         </tr>
       </thead>
       <tbody>
         <?php foreach ($batches as $b): ?>
           <tr>
-            <td><strong><?= e(Language::field($b, 'name')) ?></strong></td>
+            <td><strong><a href="<?= e(base_url('admin/batches/' . $b['id'])) ?>" style="color:var(--ink); text-decoration:none; border-bottom:1px dashed var(--gold-deep);"><?= e(Language::field($b, 'name')) ?></a></strong></td>
             <td><?= e(Language::field($b, 'course_title')) ?></td>
             <td><span class="badge badge-info"><?= e($b['batch_type']) ?></span></td>
             <td><?= e($b['day_of_week']) ?> (<?= e(substr($b['start_time'], 0, 5)) ?>)</td>
             <td><?= format_num_lang((int)$b['enrolled_count']) ?> / <?= format_num_lang((int)$b['max_students']) ?></td>
+            <td><a href="<?= e(base_url('admin/batches/' . $b['id'])) ?>" class="btn btn-outline" style="padding:4px 10px; font-size:12px;"><?= $lang === 'en' ? 'View Roster & Attendance →' : 'শিক্ষার্থী ও উপস্থিতি →' ?></a></td>
           </tr>
         <?php endforeach; ?>
       </tbody>
