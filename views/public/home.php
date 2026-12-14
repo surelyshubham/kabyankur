@@ -278,37 +278,37 @@
       <span class="eyebrow-tag"><?= $lang === 'en' ? 'COMMUNITY VOICES' : 'অভিভাবক ও শিক্ষার্থীদের কথা' ?></span>
       <h2 class="section-title"><?= $lang === 'en' ? 'Trusted by Families Across the Globe' : 'দেশ-বিদেশের শিক্ষার্থীদের অভিজ্ঞতা' ?></h2>
     </div>
+    <div style="text-align:center; margin-bottom:24px;">
+      <a href="https://share.google/5yJU0sNFP3eoFJnZ4" target="_blank" rel="noopener" class="btn btn-gold" style="display:inline-flex; align-items:center; gap:8px;">
+        ⭐ <?= $lang === 'en' ? '5.0★ Rated on Google — View All Google Reviews →' : 'গুগলে ৫.০★ রেটিং — সকল গুগল রিভিউ দেখুন →' ?>
+      </a>
+    </div>
     <div class="testimonials-grid">
-      <div class="review-card">
-        <div style="color: var(--gold); margin-bottom: 10px;">★★★★★</div>
-        <p style="font-size: 15px; color: var(--ink-secondary); margin-bottom: 20px;">
-          <?= $lang === 'en' ? '“Growing up in London, my son struggled with Bengali pronunciation. Thanks to Kabyankur’s 1-on-1 coaching, his fluency transformed in 6 months.”' : '“লন্ডনে বড় হওয়া আমার ছেলের বাংলা উচ্চারণ নিয়ে খুব চিন্তায় ছিলাম। কাব্যাঙ্কুরের ১-অন-১ ক্লাস আর অডিও লাইব্রেরির সাহায্যে মাত্র ৬ মাসে ওর বাংলা উচ্চারণে অবিশ্বাস্য উন্নতি হয়েছে।”' ?>
-        </p>
-        <div style="display: flex; align-items: center; gap: 12px;">
-          <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&q=80" alt="" style="width: 44px; height: 44px; border-radius: 50%; object-fit: cover;">
-          <div><strong style="display:block; font-size:14.5px;">রূপা ব্যানার্জি</strong><span style="font-size:12.5px; color:var(--ink-muted);">অভিভাবক • লন্ডন, যুক্তরাজ্য</span></div>
+      <?php if (!empty($reviews)): ?>
+        <?php foreach ($reviews as $rev): ?>
+          <div class="review-card">
+            <div style="color: var(--gold); margin-bottom: 10px;"><?= str_repeat('★', max(1, min(5, (int)$rev['rating']))) ?></div>
+            <p style="font-size: 15px; color: var(--ink-secondary); margin-bottom: 20px;">“<?= e($rev['review_text']) ?>”</p>
+            <div>
+              <strong style="display:block; font-size:14.5px;"><?= e($rev['reviewer_name']) ?></strong>
+              <span style="font-size:12.5px; color:var(--ink-muted);"><?= e($rev['reviewer_role'] ?: 'Google Review') ?> · <?= e($rev['source'] ?? 'Google Maps') ?></span>
+            </div>
+          </div>
+        <?php endforeach; ?>
+      <?php else: ?>
+        <div class="review-card">
+          <div style="color: var(--gold); margin-bottom: 10px;">★★★★★</div>
+          <p style="font-size: 15px; color: var(--ink-secondary); margin-bottom: 20px;">
+            <?= $lang === 'en'
+              ? '“Rated 5.0★ on Google Maps for dedicated personalized guidance, pure Bengali diction, and supportive learning for every age group.”'
+              : '“শুদ্ধ বাংলা উচ্চারণ, যত্নশীল ব্যক্তিগত নির্দেশনা ও প্রতিটি বয়সের শিক্ষার্থীদের জন্য গুগল ম্যাপে ৫.০★ রেটিংপ্রাপ্ত প্রতিষ্ঠান।”' ?>
+          </p>
+          <div>
+            <strong style="display:block; font-size:14.5px;">Kabyankur Google Business Profile</strong>
+            <a href="https://share.google/5yJU0sNFP3eoFJnZ4" target="_blank" rel="noopener" style="font-size:12.5px; color:var(--gold-deep); text-decoration:none;">Verified Google Listing →</a>
+          </div>
         </div>
-      </div>
-      <div class="review-card">
-        <div style="color: var(--gold); margin-bottom: 10px;">★★★★★</div>
-        <p style="font-size: 15px; color: var(--ink-secondary); margin-bottom: 20px;">
-          <?= $lang === 'en' ? '“The Google Calendar sync and easy portal rescheduling for 1-on-1 classes are lifesavers!”' : '“গুগল ক্যালেন্ডার সিঙ্ক আর পোর্টাল থেকে রিশিডিউল করার সুবিধা দারুণ! অফিসের কাজের মাঝেও নিয়মিত আবৃত্তি অনুশীলন চালিয়ে যেতে পারছি।”' ?>
-        </p>
-        <div style="display: flex; align-items: center; gap: 12px;">
-          <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80" alt="" style="width: 44px; height: 44px; border-radius: 50%; object-fit: cover;">
-          <div><strong style="display:block; font-size:14.5px;">অনির্বাণ সেন</strong><span style="font-size:12.5px; color:var(--ink-muted);">শিক্ষার্থী • কলকাতা, ভারত</span></div>
-        </div>
-      </div>
-      <div class="review-card">
-        <div style="color: var(--gold); margin-bottom: 10px;">★★★★★</div>
-        <p style="font-size: 15px; color: var(--ink-secondary); margin-bottom: 20px;">
-          <?= $lang === 'en' ? '“The verified digital certificate and complimentary Uttoriyo & T-shirt welcome kit made my daughter truly proud.”' : '“বার্ষিক পরীক্ষার সুন্দর সনদ আর ভর্তির সাথে পাওয়া উত্তরীয় এবং টি-শার্ট আমার মেয়ের উৎসাহ দ্বিগুণ বাড়িয়ে দিয়েছে।”' ?>
-        </p>
-        <div style="display: flex; align-items: center; gap: 12px;">
-          <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80" alt="" style="width: 44px; height: 44px; border-radius: 50%; object-fit: cover;">
-          <div><strong style="display:block; font-size:14.5px;">শ্রাবণী মজুমদার</strong><span style="font-size:12.5px; color:var(--ink-muted);">শিক্ষার্থী • ঢাকা, বাংলাদেশ</span></div>
-        </div>
-      </div>
+      <?php endif; ?>
     </div>
   </div>
 </section>

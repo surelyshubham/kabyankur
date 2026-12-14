@@ -19,6 +19,8 @@ class BatchController extends Controller
         $this->view('admin/batches/index', [
             'pageTitle' => Language::current() === 'en' ? 'Batches & Calendar' : 'ব্যাচ ও সময়সূচি ব্যবস্থাপনা',
             'batches' => Batch::getAllBatches(),
+            'courses' => Batch::getActiveCourses(),
+            'slots' => Batch::getAllSlotsAdmin(),
             'unassigned' => $unassigned,
             'googleConnected' => CmsContent::getSetting('tutor_google_connected', '0') === '1',
             'personalDuration' => CmsContent::getSetting('personal_slot_duration_minutes', '30'),
@@ -137,5 +139,33 @@ class BatchController extends Controller
             flash('success', Language::current() === 'en' ? 'Live class attendance saved for ' . $date . '.' : $date . ' তারিখের উপস্থিতি সংরক্ষিত হয়েছে।');
         }
         $this->redirect(base_url('admin/batches/' . $batchId . '?date=' . urlencode($date)));
+    }
+
+    public function updateCourseMedia(): void
+    {
+        Auth::requireRole('admin');
+        if (!verify_csrf()) {
+            flash('error', __('csrf_error'));
+            $this->redirect(base_url('admin/batches'));
+        }
+        $courseId = (int)($_POST['course_id'] ?? 0);
+        if ($courseId > 0) {
+            Batch::updateCourseMediaAndVisibility(
+                $courseId,
+                sanitize($_POST['thumbnail_url'] ?? ''),
+                $_FILES['thumbnail_file'] ?? null,
+                !empty($_POST['show_on_home'])
+            );
+            flash('success', Language::current() === 'en' ? 'Department image & homepage visibility updated.' : 'বিভাগের ছবি ও হোমপেজ প্রদর্শন আপডেট হয়েছে।');
+        }
+        $this->redirect(base_url('admin/batches'));
+    }
+
+    public function toggleSlotHome(string $id): void
+    {
+        Auth::requireRole('admin');
+        Batch::toggleSlotHome((int)$id);
+        flash('success', Language::current() === 'en' ? 'Slot homepage visibility updated.' : 'স্লটের হোমপেজ প্রদর্শন আপডেট হয়েছে।');
+        $this->redirect(base_url('admin/batches'));
     }
 }

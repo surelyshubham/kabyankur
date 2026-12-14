@@ -12,6 +12,12 @@ class Batch
         return $pdo->query('SELECT * FROM courses WHERE is_active = 1 ORDER BY id ASC')->fetchAll();
     }
 
+    public static function getHomeCourses(): array
+    {
+        $pdo = Database::getInstance()->getConnection();
+        return $pdo->query('SELECT * FROM courses WHERE is_active = 1 AND show_on_home = 1 ORDER BY id ASC')->fetchAll();
+    }
+
     public static function getOpenSlots(): array
     {
         $pdo = Database::getInstance()->getConnection();
@@ -21,6 +27,29 @@ class Batch
                 WHERE cs.is_active = 1 AND c.is_active = 1
                 ORDER BY cs.id ASC';
         return $pdo->query($sql)->fetchAll();
+    }
+
+    public static function getHomeOpenSlots(): array
+    {
+        $pdo = Database::getInstance()->getConnection();
+        $sql = 'SELECT cs.*, c.title_bn AS course_title_bn, c.title_en AS course_title_en, c.monthly_fee, c.level_code, c.thumbnail_url, (cs.total_seats - cs.booked_seats) AS remaining_seats
+                FROM class_slots cs
+                INNER JOIN courses c ON cs.course_id = c.id
+                WHERE cs.is_active = 1 AND cs.show_on_home = 1 AND c.is_active = 1 AND c.show_on_home = 1
+                ORDER BY cs.id ASC';
+        return $pdo->query($sql)->fetchAll();
+    }
+
+    public static function getAllSlotsAdmin(): array
+    {
+        $pdo = Database::getInstance()->getConnection();
+        return $pdo->query(
+            'SELECT cs.*, c.title_bn AS course_title_bn, c.title_en AS course_title_en, b.name_bn AS batch_name_bn, b.name_en AS batch_name_en
+             FROM class_slots cs
+             INNER JOIN courses c ON cs.course_id = c.id
+             LEFT JOIN batches b ON cs.batch_id = b.id
+             ORDER BY cs.id ASC'
+        )->fetchAll();
     }
 
     public static function getAllBatches(): array
@@ -85,5 +114,33 @@ class Batch
         $pdo = Database::getInstance()->getConnection();
         $stmt = $pdo->prepare('UPDATE students SET batch_id = :bid WHERE id = :sid');
         $stmt->execute(['bid' => $batchId, 'sid' => $studentPk]);
+    }
+
+    public static function updateCourseMediaAndVisibility(int $courseId, string $thumbUrl, ?array $file, bool $showOnHome): void
+    {
+        $finalUrl = trim($thumbUrl);
+        if ($file && ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK) {
+            $ext = strtolower(pathinfo((string)$file['name'], PATHINFO_EXTENSION));
+            if (in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true)) {
+                $dir = PUBLIC_PATH . '/uploads/courses';
+                if (!is_dir($dir)) mkdir($dir, 0775, true);
+                $fname = 'course_' . $courseId . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
+                if (move_uploaded_file($file['tmp_name'], $dir . '/' . $fname)) {
+                    $finalUrl = base_url('uploads/courses/' . $fname);
+                }
+            }
+        }
+        $pdo = Database::getInstance()->getConnection();
+        if ($finalUrl !== '') {
+            $pdo->prepare('UPDATE courses SET thumbnail_url = ?, show_on_home = ? WHERE id = ?')->execute([$finalUrl, $showOnHome ? 1 : 0, $courseId]);
+        } else {
+            $pdo->prepare('UPDATE courses SET show_on_home = ? WHERE id = ?')->execute([$showOnHome ? 1 : 0, $courseId]);
+        }
+    }
+
+    public static function toggleSlotHome(int $slotId): void
+    {
+        $pdo = Database::getInstance()->getConnection();
+        $pdo->prepare('UPDATE class_slots SET show_on_home = 1 - show_on_home WHERE id = ?')->execute([$slotId]);
     }
 }

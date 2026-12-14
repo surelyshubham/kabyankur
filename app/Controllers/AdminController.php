@@ -381,10 +381,17 @@ class AdminController extends Controller
         Auth::requireRole('admin');
         $pdo = Database::getInstance()->getConnection();
         $sections = $pdo->query('SELECT * FROM cms_pages ORDER BY page_key ASC, section_key ASC')->fetchAll();
+        $reviews = [];
+        try {
+            $reviews = $pdo->query('SELECT * FROM reviews ORDER BY sort_order ASC, id DESC')->fetchAll();
+        } catch (Throwable $e) {
+            $reviews = [];
+        }
 
         $this->view('admin/cms/edit_page', [
             'pageTitle' => Language::current() === 'en' ? 'Bilingual Website CMS' : 'ওয়েবসাইট CMS এডিটর',
             'sections' => $sections,
+            'reviews' => $reviews,
         ], 'admin');
     }
 
@@ -403,6 +410,35 @@ class AdminController extends Controller
             'id' => (int)$_POST['id'],
         ]);
         flash('success', 'CMS content updated.');
+        $this->redirect(base_url('admin/cms'));
+    }
+
+    public function addReview(): void
+    {
+        Auth::requireRole('admin');
+        if (!verify_csrf()) {
+            flash('error', __('csrf_error'));
+            $this->redirect(base_url('admin/cms'));
+        }
+        $pdo = Database::getInstance()->getConnection();
+        $stmt = $pdo->prepare('INSERT INTO reviews (reviewer_name, reviewer_role, rating, review_text, source, is_published) VALUES (?, ?, ?, ?, ?, 1)');
+        $stmt->execute([
+            sanitize($_POST['reviewer_name'] ?? ''),
+            sanitize($_POST['reviewer_role'] ?? 'Google Review'),
+            max(1, min(5, (int)($_POST['rating'] ?? 5))),
+            trim((string)($_POST['review_text'] ?? '')),
+            'Google Maps',
+        ]);
+        flash('success', 'Google review added to homepage.');
+        $this->redirect(base_url('admin/cms'));
+    }
+
+    public function deleteReview(string $id): void
+    {
+        Auth::requireRole('admin');
+        $pdo = Database::getInstance()->getConnection();
+        $pdo->prepare('DELETE FROM reviews WHERE id = ?')->execute([(int)$id]);
+        flash('success', 'Review removed.');
         $this->redirect(base_url('admin/cms'));
     }
 

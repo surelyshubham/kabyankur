@@ -13,12 +13,21 @@ class HomeController extends Controller
 {
     public function index(): void
     {
+        $pdo = Database::getInstance()->getConnection();
+        $reviews = [];
+        try {
+            $reviews = $pdo->query('SELECT * FROM reviews WHERE is_published = 1 ORDER BY sort_order ASC, id DESC LIMIT 6')->fetchAll();
+        } catch (Throwable $e) {
+            $reviews = [];
+        }
+
         $this->view('public/home', [
             'pageTitle' => __('app_name'),
             'cms' => CmsContent::getPage('home'),
             'aboutCms' => CmsContent::getPage('about'),
-            'courses' => Batch::getActiveCourses(),
-            'slots' => Batch::getOpenSlots(),
+            'courses' => Batch::getHomeCourses(),
+            'slots' => Batch::getHomeOpenSlots(),
+            'reviews' => $reviews,
             'whatsapp' => CmsContent::getSetting('whatsapp_number', '+91 90075 89366'),
         ], 'public');
     }

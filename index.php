@@ -179,5 +179,9 @@ $router->post('/admin/batches/{id}/attendance', ['BatchController', 'saveAttenda
 $router->get('/admin/students/{id}', ['AdminController', 'studentProfile']);
 $router->post('/admin/students/{id}/certificate', ['AdminController', 'uploadStudentCertificate']);
 $router->post('/admin/students/{id}/attendance', ['AdminController', 'markStudentAttendance']);
+$router->post('/admin/batches/course-media', ['BatchController', 'updateCourseMedia']);
+$router->get('/admin/batches/slot-toggle/{id}', ['BatchController', 'toggleSlotHome']);
+$router->post('/admin/cms/reviews/add', ['AdminController', 'addReview']);
+$router->get('/admin/cms/reviews/delete/{id}', ['AdminController', 'deleteReview']);
 
 $router->dispatch($_SERVER['REQUEST_URI'] ?? '/', $_SERVER['REQUEST_METHOD'] ?? 'GET');

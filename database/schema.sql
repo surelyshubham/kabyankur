@@ -31,6 +31,7 @@ CREATE TABLE IF NOT EXISTS `courses` (
     `exam_fee` DECIMAL(10,2) NOT NULL DEFAULT 300.00,
     `thumbnail_url` VARCHAR(500) DEFAULT NULL,
     `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+    `show_on_home` TINYINT(1) NOT NULL DEFAULT 1,
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -99,6 +100,7 @@ CREATE TABLE IF NOT EXISTS `class_slots` (
     `total_seats` INT UNSIGNED NOT NULL DEFAULT 8,
     `booked_seats` INT UNSIGNED NOT NULL DEFAULT 0,
     `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+    `show_on_home` TINYINT(1) NOT NULL DEFAULT 1,
     CONSTRAINT `fk_slots_batch` FOREIGN KEY (`batch_id`) REFERENCES `batches`(`id`) ON DELETE SET NULL,
     CONSTRAINT `fk_slots_course` FOREIGN KEY (`course_id`) REFERENCES `courses`(`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -526,6 +528,19 @@ CREATE TABLE IF NOT EXISTS `attendance_records` (
     INDEX `idx_att_batch_date` (`batch_id`, `attendance_date`),
     CONSTRAINT `fk_att_student` FOREIGN KEY (`student_id`) REFERENCES `students`(`id`) ON DELETE CASCADE,
     CONSTRAINT `fk_att_batch` FOREIGN KEY (`batch_id`) REFERENCES `batches`(`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 32. Google Business Profile (GMB) Reviews
+CREATE TABLE IF NOT EXISTS `reviews` (
+    `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `reviewer_name` VARCHAR(150) NOT NULL,
+    `reviewer_role` VARCHAR(150) DEFAULT 'Google Review',
+    `rating` TINYINT UNSIGNED NOT NULL DEFAULT 5,
+    `review_text` TEXT NOT NULL,
+    `source` VARCHAR(60) NOT NULL DEFAULT 'Google Maps',
+    `is_published` TINYINT(1) NOT NULL DEFAULT 1,
+    `sort_order` INT NOT NULL DEFAULT 0,
+    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 SET FOREIGN_KEY_CHECKS = 1;
