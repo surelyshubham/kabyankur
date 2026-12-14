@@ -382,16 +382,20 @@ class AdminController extends Controller
         $pdo = Database::getInstance()->getConnection();
         $sections = $pdo->query('SELECT * FROM cms_pages ORDER BY page_key ASC, section_key ASC')->fetchAll();
         $reviews = [];
+        $voiceSamples = [];
         try {
             $reviews = $pdo->query('SELECT * FROM reviews ORDER BY sort_order ASC, id DESC')->fetchAll();
+            $voiceSamples = $pdo->query('SELECT * FROM voice_samples ORDER BY sort_order ASC, id DESC')->fetchAll();
         } catch (Throwable $e) {
             $reviews = [];
+            $voiceSamples = [];
         }
 
         $this->view('admin/cms/edit_page', [
             'pageTitle' => Language::current() === 'en' ? 'Bilingual Website CMS' : 'ওয়েবসাইট CMS এডিটর',
             'sections' => $sections,
             'reviews' => $reviews,
+            'voiceSamples' => $voiceSamples,
         ], 'admin');
     }
 
@@ -439,6 +443,52 @@ class AdminController extends Controller
         $pdo = Database::getInstance()->getConnection();
         $pdo->prepare('DELETE FROM reviews WHERE id = ?')->execute([(int)$id]);
         flash('success', 'Review removed.');
+        $this->redirect(base_url('admin/cms'));
+    }
+
+    public function addVoiceSample(): void
+    {
+        Auth::requireRole('admin');
+        if (!verify_csrf()) {
+            flash('error', __('csrf_error'));
+            $this->redirect(base_url('admin/cms'));
+        }
+        $audioUrl = sanitize($_POST['audio_url'] ?? '');
+        $file = $_FILES['audio_file'] ?? null;
+        if ($file && ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK) {
+            $ext = strtolower(pathinfo((string)$file['name'], PATHINFO_EXTENSION));
+            if (in_array($ext, ['mp3', 'wav', 'm4a', 'ogg', 'webm'], true)) {
+                $dir = PUBLIC_PATH . '/uploads/samples';
+                if (!is_dir($dir)) mkdir($dir, 0775, true);
+                $fname = 'sample_' . date('Ymd_His') . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
+                if (move_uploaded_file($file['tmp_name'], $dir . '/' . $fname)) {
+                    $audioUrl = base_url('uploads/samples/' . $fname);
+                }
+            }
+        }
+        if ($audioUrl === '') {
+            flash('error', 'Please upload an audio file (MP3/WAV/M4A/OGG) or provide an audio URL.');
+            $this->redirect(base_url('admin/cms'));
+        }
+        $pdo = Database::getInstance()->getConnection();
+        $stmt = $pdo->prepare('INSERT INTO voice_samples (title_bn, title_en, subtitle_bn, subtitle_en, audio_url, is_published) VALUES (?, ?, ?, ?, ?, 1)');
+        $stmt->execute([
+            sanitize($_POST['title_bn'] ?? ''),
+            sanitize($_POST['title_en'] ?? ''),
+            sanitize($_POST['subtitle_bn'] ?? ''),
+            sanitize($_POST['subtitle_en'] ?? ''),
+            $audioUrl,
+        ]);
+        flash('success', 'Voice sample added to homepage.');
+        $this->redirect(base_url('admin/cms'));
+    }
+
+    public function deleteVoiceSample(string $id): void
+    {
+        Auth::requireRole('admin');
+        $pdo = Database::getInstance()->getConnection();
+        $pdo->prepare('DELETE FROM voice_samples WHERE id = ?')->execute([(int)$id]);
+        flash('success', 'Voice sample removed.');
         $this->redirect(base_url('admin/cms'));
     }
 

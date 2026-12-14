@@ -93,26 +93,63 @@
         <span style="font-size: 13px; color: var(--gold-bright);">● <?= $lang === 'en' ? 'Powered by Google Drive Audio & Lyric Reader' : 'গুগল ড্রাইভ স্ট্রিমিং ও লিরিক্স খাতা যুক্ত' ?></span>
       </div>
       <div>
-        <div class="sample-player-card playing" onclick="toggleSample(this)">
-          <div style="display: flex; align-items: center; gap: 16px;">
-            <div class="play-circle">▶</div>
-            <div>
-              <strong style="font-size: 17px; display: block;"><?= $lang === 'en' ? "Rabindranath Tagore — 'Nirjharer Swapnabhanga'" : "রবীন্দ্রনাথ ঠাকুর — 'নির্ঝরের স্বপ্নভঙ্গ'" ?></strong>
-              <span style="font-size: 13px; color: #9CA3AF;"><?= $lang === 'en' ? 'Vocal Modulation & Emotional Crescendo • 03:20' : 'স্বরক্ষেপণ ও আবেগের উত্থান-পতন • ০৩:২০' ?></span>
+        <audio id="home-sample-audio" preload="none"></audio>
+        <?php if (!empty($voiceSamples)): ?>
+          <?php foreach ($voiceSamples as $idx => $vs): ?>
+            <div class="sample-player-card <?= $idx === 0 ? 'playing' : '' ?>" onclick="playHomeSample(this, '<?= e($vs['audio_url']) ?>')" style="cursor:pointer;">
+              <div style="display: flex; align-items: center; gap: 16px;">
+                <div class="play-circle">▶</div>
+                <div>
+                  <strong style="font-size: 17px; display: block;"><?= e(Language::field($vs, 'title')) ?></strong>
+                  <span style="font-size: 13px; color: #9CA3AF;"><?= e(Language::field($vs, 'subtitle')) ?></span>
+                </div>
+              </div>
+              <span class="sample-badge font-en" style="font-size: 12px; color: <?= $idx === 0 ? 'var(--gold-bright)' : '#9CA3AF' ?>; font-weight: 700;">LISTEN</span>
             </div>
-          </div>
-          <span style="font-size: 12px; color: var(--gold-bright); font-weight: 700;" class="font-en">PREVIEW</span>
-        </div>
-        <div class="sample-player-card" onclick="toggleSample(this)">
-          <div style="display: flex; align-items: center; gap: 16px;">
-            <div class="play-circle">▶</div>
-            <div>
-              <strong style="font-size: 17px; display: block;"><?= $lang === 'en' ? "Kazi Nazrul Islam — 'Bidrohi' (Excerpt)" : "কাজী নজরুল ইসলাম — 'বিদ্রোহী' (অংশবিশেষ)" ?></strong>
-              <span style="font-size: 13px; color: #9CA3AF;"><?= $lang === 'en' ? 'Articulation & Diaphragmatic Control • 02:45' : 'যুক্তাক্ষর উচ্চারণ ও শ্বাস নিয়ন্ত্রণ • ০২:৪৫' ?></span>
+          <?php endforeach; ?>
+        <?php else: ?>
+          <div class="sample-player-card playing" onclick="toggleSample(this)">
+            <div style="display: flex; align-items: center; gap: 16px;">
+              <div class="play-circle">▶</div>
+              <div>
+                <strong style="font-size: 17px; display: block;"><?= $lang === 'en' ? "Rabindranath Tagore — 'Nirjharer Swapnabhanga'" : "রবীন্দ্রনাথ ঠাকুর — 'নির্ঝরের স্বপ্নভঙ্গ'" ?></strong>
+                <span style="font-size: 13px; color: #9CA3AF;"><?= $lang === 'en' ? 'Vocal Modulation & Emotional Crescendo • 03:20' : 'স্বরক্ষেপণ ও আবেগের উত্থান-পতন • ০৩:২০' ?></span>
+              </div>
             </div>
+            <span style="font-size: 12px; color: var(--gold-bright); font-weight: 700;" class="font-en">PREVIEW</span>
           </div>
-          <span style="font-size: 12px; color: #9CA3AF; font-weight: 700;" class="font-en">LISTEN</span>
-        </div>
+          <div class="sample-player-card" onclick="toggleSample(this)">
+            <div style="display: flex; align-items: center; gap: 16px;">
+              <div class="play-circle">▶</div>
+              <div>
+                <strong style="font-size: 17px; display: block;"><?= $lang === 'en' ? "Kazi Nazrul Islam — 'Bidrohi' (Excerpt)" : "কাজী নজরুল ইসলাম — 'বিদ্রোহী' (অংশবিশেষ)" ?></strong>
+                <span style="font-size: 13px; color: #9CA3AF;"><?= $lang === 'en' ? 'Articulation & Diaphragmatic Control • 02:45' : 'যুক্তাক্ষর উচ্চারণ ও শ্বাস নিয়ন্ত্রণ • ০২:৪৫' ?></span>
+              </div>
+            </div>
+            <span style="font-size: 12px; color: #9CA3AF; font-weight: 700;" class="font-en">LISTEN</span>
+          </div>
+        <?php endif; ?>
+        <script>
+        function playHomeSample(card, url) {
+          const audio = document.getElementById('home-sample-audio');
+          if (!audio || !url) return;
+          const isSame = audio.dataset.src === url;
+          document.querySelectorAll('.sample-player-card').forEach(c => {
+            c.classList.remove('playing');
+            const b = c.querySelector('.sample-badge');
+            if (b) { b.textContent = 'LISTEN'; b.style.color = '#9CA3AF'; }
+          });
+          if (isSame && !audio.paused) {
+            audio.pause();
+            return;
+          }
+          if (!isSame) { audio.src = url; audio.dataset.src = url; }
+          audio.play().catch(() => {});
+          card.classList.add('playing');
+          const b = card.querySelector('.sample-badge');
+          if (b) { b.textContent = 'PLAYING'; b.style.color = 'var(--gold-bright)'; }
+        }
+        </script>
       </div>
     </div>
   </div>
@@ -278,17 +315,23 @@
       <span class="eyebrow-tag"><?= $lang === 'en' ? 'COMMUNITY VOICES' : 'অভিভাবক ও শিক্ষার্থীদের কথা' ?></span>
       <h2 class="section-title"><?= $lang === 'en' ? 'Trusted by Families Across the Globe' : 'দেশ-বিদেশের শিক্ষার্থীদের অভিজ্ঞতা' ?></h2>
     </div>
-    <div style="text-align:center; margin-bottom:24px;">
+    <div style="display:flex; justify-content:center; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:24px;">
       <a href="https://share.google/5yJU0sNFP3eoFJnZ4" target="_blank" rel="noopener" class="btn btn-gold" style="display:inline-flex; align-items:center; gap:8px;">
         ⭐ <?= $lang === 'en' ? '5.0★ Rated on Google — View All Google Reviews →' : 'গুগলে ৫.০★ রেটিং — সকল গুগল রিভিউ দেখুন →' ?>
       </a>
+      <div style="display:inline-flex; gap:8px;">
+        <button type="button" onclick="slideReviews(-1)" class="btn btn-outline" style="padding:8px 14px;" aria-label="Previous Review">←</button>
+        <button type="button" onclick="slideReviews(1)" class="btn btn-outline" style="padding:8px 14px;" aria-label="Next Review">→</button>
+      </div>
     </div>
-    <div class="testimonials-grid">
+    <div id="gmb-review-slider" style="display:flex; gap:20px; overflow-x:auto; scroll-snap-type:x mandatory; scroll-behavior:smooth; padding-bottom:10px; scrollbar-width:none;">
       <?php if (!empty($reviews)): ?>
         <?php foreach ($reviews as $rev): ?>
-          <div class="review-card">
-            <div style="color: var(--gold); margin-bottom: 10px;"><?= str_repeat('★', max(1, min(5, (int)$rev['rating']))) ?></div>
-            <p style="font-size: 15px; color: var(--ink-secondary); margin-bottom: 20px;">“<?= e($rev['review_text']) ?>”</p>
+          <div class="review-card" style="flex:0 0 min(360px, 86vw); scroll-snap-align:start; display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div style="color: var(--gold); margin-bottom: 10px;"><?= str_repeat('★', max(1, min(5, (int)$rev['rating']))) ?></div>
+              <p style="font-size: 15px; color: var(--ink-secondary); margin-bottom: 20px; line-height:1.7;">“<?= e($rev['review_text']) ?>”</p>
+            </div>
             <div>
               <strong style="display:block; font-size:14.5px;"><?= e($rev['reviewer_name']) ?></strong>
               <span style="font-size:12.5px; color:var(--ink-muted);"><?= e($rev['reviewer_role'] ?: 'Google Review') ?> · <?= e($rev['source'] ?? 'Google Maps') ?></span>
@@ -296,7 +339,7 @@
           </div>
         <?php endforeach; ?>
       <?php else: ?>
-        <div class="review-card">
+        <div class="review-card" style="flex:0 0 min(360px, 86vw); scroll-snap-align:start;">
           <div style="color: var(--gold); margin-bottom: 10px;">★★★★★</div>
           <p style="font-size: 15px; color: var(--ink-secondary); margin-bottom: 20px;">
             <?= $lang === 'en'
@@ -310,5 +353,11 @@
         </div>
       <?php endif; ?>
     </div>
+    <script>
+    function slideReviews(dir) {
+      const el = document.getElementById('gmb-review-slider');
+      if (el) el.scrollBy({ left: dir * 380, behavior: 'smooth' });
+    }
+    </script>
   </div>
 </section>

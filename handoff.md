@@ -22,6 +22,7 @@
 | **Phase 8** | **Steps 17–21** | Merchandise CSS/Layout Fix & Zero Delivery Charge, Batch Roster & Live Attendance (`/admin/batches/{id}`), Student Profile Board Certificate Upload & Attendance (`/admin/students/{id}`), Backdated Past Events & Event-Wise Gallery (`/gallery`, `/admin/gallery`) — **107/107 Playwright E2E Passed** | **Done** |
 | **Phase 9** | **Step 22** | Cashfree Legal Business Name (`Kabyankur Recitation Academy`), Pure-PHP SMTP (`MailService`), Two-Step Student Verification (Email Verify + Admin Approval), Admin Registration/Inquiry Alerts & Bulk Student CSV Import — **112/112 Playwright E2E Passed** | **Done** |
 | **Phase 10** | **Step 23** | Admin Department Image & Homepage Visibility Controls (`/admin/batches`), Real Google Business Profile (GMB) Reviews Manager (`/admin/cms` + `home.php`), Icon-Only Floating WhatsApp Widget — **112/112 Playwright E2E Passed** | **Done** |
+| **Phase 11** | **Step 24** | Horizontal GMB Reviews Slider + Admin-Managed Tutor Voice Samples (`voice_samples` table, MP3/Audio upload in `/admin/cms`, real `<audio>` player on `home.php`) — **112/112 Playwright E2E Passed** | **Done** |
 
 ---
 

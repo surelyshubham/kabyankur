@@ -183,5 +183,7 @@ $router->post('/admin/batches/course-media', ['BatchController', 'updateCourseMe
 $router->get('/admin/batches/slot-toggle/{id}', ['BatchController', 'toggleSlotHome']);
 $router->post('/admin/cms/reviews/add', ['AdminController', 'addReview']);
 $router->get('/admin/cms/reviews/delete/{id}', ['AdminController', 'deleteReview']);
+$router->post('/admin/cms/samples/add', ['AdminController', 'addVoiceSample']);
+$router->get('/admin/cms/samples/delete/{id}', ['AdminController', 'deleteVoiceSample']);
 
 $router->dispatch($_SERVER['REQUEST_URI'] ?? '/', $_SERVER['REQUEST_METHOD'] ?? 'GET');

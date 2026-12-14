@@ -15,10 +15,13 @@ class HomeController extends Controller
     {
         $pdo = Database::getInstance()->getConnection();
         $reviews = [];
+        $voiceSamples = [];
         try {
-            $reviews = $pdo->query('SELECT * FROM reviews WHERE is_published = 1 ORDER BY sort_order ASC, id DESC LIMIT 6')->fetchAll();
+            $reviews = $pdo->query('SELECT * FROM reviews WHERE is_published = 1 ORDER BY sort_order ASC, id DESC LIMIT 12')->fetchAll();
+            $voiceSamples = $pdo->query('SELECT * FROM voice_samples WHERE is_published = 1 ORDER BY sort_order ASC, id DESC LIMIT 6')->fetchAll();
         } catch (Throwable $e) {
             $reviews = [];
+            $voiceSamples = [];
         }
 
         $this->view('public/home', [
@@ -28,6 +31,7 @@ class HomeController extends Controller
             'courses' => Batch::getHomeCourses(),
             'slots' => Batch::getHomeOpenSlots(),
             'reviews' => $reviews,
+            'voiceSamples' => $voiceSamples,
             'whatsapp' => CmsContent::getSetting('whatsapp_number', '+91 90075 89366'),
         ], 'public');
     }
