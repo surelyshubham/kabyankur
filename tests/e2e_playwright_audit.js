@@ -48,6 +48,12 @@ async function checkPage(page, area, path, viewports = [{ w: 1280, h: 800 }, { w
   for (const p of ['/', '/about', '/courses', '/slots', '/events', '/gallery', '/contact', '/privacy-policy', '/terms-and-conditions', '/refund-policy', '/shipping-policy', '/login', '/register']) {
     await checkPage(pubPage, 'Public', p);
   }
+  // Check Legal Business Name on About & Policy
+  await pubPage.goto(`${BASE_URL}/about`, { waitUntil: 'domcontentloaded' });
+  record('Public', 'Legal Business Name on /about', (await pubPage.content()).includes('Kabyankur Recitation Academy'));
+  await pubPage.goto(`${BASE_URL}/terms-and-conditions`, { waitUntil: 'domcontentloaded' });
+  record('Public', 'Legal Business Name on /terms-and-conditions', (await pubPage.content()).includes('Kabyankur Recitation Academy'));
+
   await pubPage.goto(`${BASE_URL}/lang/en`, { waitUntil: 'domcontentloaded' });
   const enLang = await pubPage.evaluate(() => document.documentElement.lang);
   record('Public', 'English Toggle (/lang/en)', enLang === 'en', `lang=${enLang}`);
@@ -139,7 +145,7 @@ async function checkPage(page, area, path, viewports = [{ w: 1280, h: 800 }, { w
   record('Admin', 'Student Profile Live Attendance & Board Cert Form', (await adminPage.content()).includes('PRESENT') && (await adminPage.locator('form[action*="/certificate"]').count()) > 0);
   await adminCtx.close();
 
-  // 3. Student Registration (with Merchandise Add-on) & Portal End-to-End
+  // 3. Student Registration (Two-Step Verification: Email Verify + Admin Approval) & Portal End-to-End
   const stuCtx = await browser.newContext();
   const stuPage = await stuCtx.newPage();
   const testEmail = `e2e_${Date.now()}@example.com`;
@@ -156,7 +162,53 @@ async function checkPage(page, area, path, viewports = [{ w: 1280, h: 800 }, { w
   }
   await stuPage.click('button[type="submit"]');
   await stuPage.waitForLoadState('domcontentloaded');
-  record('Student', 'Student Registration (with Merch Add-on) & Auto-Login', stuPage.url().includes('/student/dashboard'), `landed=${stuPage.url()}`);
+  record('Student', 'Registration Redirects to /verify-pending (No Auto-Login)', stuPage.url().includes('/verify-pending'));
+
+  // Attempt login before verification -> must be blocked
+  await stuPage.goto(`${BASE_URL}/login`, { waitUntil: 'domcontentloaded' });
+  await stuPage.fill('input[name="email"]', testEmail);
+  await stuPage.fill('input[name="password"]', 'TestPass123!');
+  await stuPage.click('button[type="submit"]');
+  await stuPage.waitForLoadState('domcontentloaded');
+  record('Student', 'Login Blocked Before Email Verification', stuPage.url().includes('/login'));
+
+  // Fetch verify token via local MariaDB and verify email
+  const { execSync } = require('child_process');
+  const token = execSync(`"C:\\Program Files\\MariaDB 13.1\\bin\\mysql.exe" -h 127.0.0.1 -u root -N -B skaby546_kabyankur -e "SELECT email_verify_token FROM users WHERE email='${testEmail}' LIMIT 1;"`).toString().trim();
+  await stuPage.goto(`${BASE_URL}/verify-email/${token}`, { waitUntil: 'domcontentloaded' });
+
+  // Attempt login after email verify but BEFORE Admin approval -> must still be blocked
+  await stuPage.goto(`${BASE_URL}/login`, { waitUntil: 'domcontentloaded' });
+  await stuPage.fill('input[name="email"]', testEmail);
+  await stuPage.fill('input[name="password"]', 'TestPass123!');
+  await stuPage.click('button[type="submit"]');
+  await stuPage.waitForLoadState('domcontentloaded');
+  record('Student', 'Login Blocked After Email Verify Before Admin Approval', stuPage.url().includes('/login'));
+
+  // Admin approves the student account
+  const admAppCtx = await browser.newContext();
+  const admAppPage = await admAppCtx.newPage();
+  await admAppPage.goto(`${BASE_URL}/login`, { waitUntil: 'domcontentloaded' });
+  await admAppPage.fill('input[name="email"]', ADMIN_EMAIL);
+  await admAppPage.fill('input[name="password"]', ADMIN_PASS);
+  await admAppPage.click('button[type="submit"]');
+  await admAppPage.waitForLoadState('domcontentloaded');
+  await admAppPage.goto(`${BASE_URL}/admin/students?q=${encodeURIComponent(testEmail)}`, { waitUntil: 'domcontentloaded' });
+  await admAppPage.goto(`${BASE_URL}/admin/students?filter=pending`, { waitUntil: 'domcontentloaded' });
+  const approveLink = admAppPage.locator('a[href*="approve-account/"]').first();
+  if (await approveLink.count() > 0) {
+    await approveLink.click();
+    await admAppPage.waitForLoadState('domcontentloaded');
+  }
+  await admAppCtx.close();
+
+  // Now Student logs in -> succeeds!
+  await stuPage.goto(`${BASE_URL}/login`, { waitUntil: 'domcontentloaded' });
+  await stuPage.fill('input[name="email"]', testEmail);
+  await stuPage.fill('input[name="password"]', 'TestPass123!');
+  await stuPage.click('button[type="submit"]');
+  await stuPage.waitForLoadState('domcontentloaded');
+  record('Student', 'Student Login Succeeds After Both Email Verify & Admin Approval', stuPage.url().includes('/student/dashboard'), `landed=${stuPage.url()}`);
 
   const studentRoutes = [
     '/student/dashboard',

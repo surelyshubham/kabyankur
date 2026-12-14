@@ -4,7 +4,9 @@
     <div class="section-head" style="margin-bottom: 32px;">
       <span class="eyebrow-tag"><?= $lang === 'en' ? 'Legal & Payment Compliance' : 'আইনি ও পেমেন্ট নীতিমালা' ?></span>
       <h1 class="section-title"><?= e($heading) ?></h1>
-      <p class="section-desc font-en">Last Updated: <?= date('F Y') ?> | Kabyankur Recitation Academy (https://kabyankur.in)</p>
+      <p class="section-desc font-en">
+        Legal Business Name: <strong>Kabyankur Recitation Academy</strong> | Last Updated: <?= date('F Y') ?> | https://kabyankur.in
+      </p>
     </div>
 
     <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 36px 32px; box-shadow: 0 12px 32px rgba(20,21,23,0.05);">

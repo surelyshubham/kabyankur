@@ -2,8 +2,9 @@
 SET NAMES utf8mb4;
 
 -- 1. Default Tutor Admin Account (Password: password — change immediately after login!)
-INSERT IGNORE INTO `users` (`email`, `password_hash`, `role`, `status`) VALUES
-('admin@kabyankur.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin', 'active');
+INSERT INTO `users` (`email`, `password_hash`, `role`, `status`, `email_verified_at`, `admin_approved_at`) VALUES
+('admin@kabyankur.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin', 'active', NOW(), NOW())
+ON DUPLICATE KEY UPDATE `email_verified_at` = COALESCE(`email_verified_at`, NOW()), `admin_approved_at` = COALESCE(`admin_approved_at`, NOW());
 
 -- 2. Official 4 Age Divisions + Personal 1-on-1 Mentorship (Upsert by slug)
 INSERT INTO `courses` (`slug`, `level_code`, `title_bn`, `title_en`, `description_bn`, `description_en`, `syllabus_bn`, `syllabus_en`, `monthly_fee`, `exam_fee`, `thumbnail_url`) VALUES

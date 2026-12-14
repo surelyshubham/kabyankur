@@ -40,6 +40,9 @@ $router->get('/login', ['AuthController', 'showLogin']);
 $router->post('/login', ['AuthController', 'login']);
 $router->get('/register', ['AuthController', 'showRegister']);
 $router->post('/register', ['AuthController', 'register']);
+$router->get('/verify-pending', ['AuthController', 'verifyPending']);
+$router->get('/verify-email/{token}', ['AuthController', 'verifyEmail']);
+$router->post('/verify-resend', ['AuthController', 'resendVerification']);
 $router->get('/logout', ['AuthController', 'logout']);
 $router->get('/lang/{code}', ['AuthController', 'switchLang']);
 
@@ -160,6 +163,9 @@ $router->get('/admin/merchandise/product/toggle/{id}', ['MerchandiseController',
 $router->post('/admin/merchandise/order/update', ['MerchandiseController', 'adminUpdateOrder']);
 $router->post('/admin/batches/settings', ['BatchController', 'saveSettings']);
 $router->post('/admin/students/reregister', ['AdminController', 'reRegisterStudent']);
+$router->get('/admin/students/approve-account/{id}', ['AdminController', 'approveAccount']);
+$router->get('/admin/students/csv-template', ['AdminController', 'downloadCsvTemplate']);
+$router->post('/admin/students/import-csv', ['AdminController', 'importStudentsCsv']);
 $router->get('/admin/settings', ['AdminController', 'settings']);
 $router->post('/admin/settings', ['AdminController', 'saveSettings']);
 

@@ -9,6 +9,9 @@ CREATE TABLE IF NOT EXISTS `users` (
     `password_hash` VARCHAR(255) NOT NULL,
     `role` ENUM('admin', 'student') NOT NULL DEFAULT 'student',
     `status` ENUM('active', 'pending', 'suspended', 'cancelled') NOT NULL DEFAULT 'active',
+    `email_verify_token` VARCHAR(64) DEFAULT NULL,
+    `email_verified_at` DATETIME DEFAULT NULL,
+    `admin_approved_at` DATETIME DEFAULT NULL,
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

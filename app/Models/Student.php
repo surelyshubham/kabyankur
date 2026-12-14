@@ -81,12 +81,20 @@ class Student
 
         try {
             $email = strtolower(trim($data['email']));
-            $stmtUser = $pdo->prepare('INSERT INTO users (email, password_hash, role, status) VALUES (:email, :hash, :role, :status)');
+            $autoApprove = !empty($data['auto_approve']);
+            $verifyToken = $autoApprove ? null : bin2hex(random_bytes(32));
+            $stmtUser = $pdo->prepare(
+                'INSERT INTO users (email, password_hash, role, status, email_verify_token, email_verified_at, admin_approved_at)
+                 VALUES (:email, :hash, :role, :status, :vtok, :evat, :aaat)'
+            );
             $stmtUser->execute([
                 'email' => $email,
                 'hash' => password_hash($data['password'], PASSWORD_BCRYPT),
                 'role' => 'student',
-                'status' => 'active',
+                'status' => $autoApprove ? 'active' : 'pending',
+                'vtok' => $verifyToken,
+                'evat' => $autoApprove ? date('Y-m-d H:i:s') : null,
+                'aaat' => $autoApprove ? date('Y-m-d H:i:s') : null,
             ]);
             $userId = (int)$pdo->lastInsertId();
 
@@ -146,6 +154,7 @@ class Student
                 'student_pk' => $stuPkId,
                 'student_id' => $studentId,
                 'email' => $email,
+                'verify_token' => $verifyToken,
             ];
         } catch (Throwable $e) {
             $pdo->rollBack();

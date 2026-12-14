@@ -4,7 +4,10 @@
     <div class="section-head">
       <span class="eyebrow-tag"><?= e(__('contact')) ?></span>
       <h1 class="section-title"><?= $lang === 'en' ? 'Pre-Enrollment Inquiry & Alternate Slot Request' : 'ভর্তি সংক্রান্ত জিজ্ঞাসা ও বিকল্প স্লট আবেদন' ?></h1>
-      <p class="section-desc">📞 WhatsApp: <strong><?= e($whatsapp) ?></strong> &nbsp;|&nbsp; ✉️ <?= e($contactEmail) ?></p>
+      <p class="section-desc">
+        <strong>Legal Business Name:</strong> Kabyankur Recitation Academy<br>
+        📞 WhatsApp: <strong><?= e($whatsapp) ?></strong> &nbsp;|&nbsp; ✉️ <?= e($contactEmail) ?>
+      </p>
     </div>
 
     <?php if ($flash): ?>

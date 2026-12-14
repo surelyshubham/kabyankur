@@ -97,8 +97,8 @@ class AdminController extends Controller
         $q = sanitize($_GET['q'] ?? '');
         $filter = sanitize($_GET['filter'] ?? 'all');
 
-        $sql = "SELECT s.*, u.status AS user_status, b.name_bn AS batch_name_bn, c.title_bn AS course_title_bn,
-                       fi.status AS fee_status
+        $sql = "SELECT s.*, u.status AS user_status, u.email_verified_at, u.admin_approved_at,
+                       b.name_bn AS batch_name_bn, c.title_bn AS course_title_bn, fi.status AS fee_status
                 FROM students s
                 INNER JOIN users u ON s.user_id = u.id
                 LEFT JOIN batches b ON s.batch_id = b.id
@@ -114,6 +114,8 @@ class AdminController extends Controller
         }
         if ($filter === 'active') {
             $sql .= " AND u.status = 'active'";
+        } elseif ($filter === 'pending') {
+            $sql .= " AND (u.status = 'pending' OR u.admin_approved_at IS NULL)";
         } elseif ($filter === 'inactive') {
             $sql .= " AND u.status != 'active'";
         } elseif ($filter === 'unpaid') {
@@ -141,11 +143,140 @@ class AdminController extends Controller
         $user = $stmt->fetch();
         if ($user) {
             $newStatus = $user['status'] === 'active' ? 'suspended' : 'active';
-            $upd = $pdo->prepare('UPDATE users SET status = :st WHERE id = :uid');
-            $upd->execute(['st' => $newStatus, 'uid' => (int)$user['id']]);
+            $upd = $pdo->prepare('UPDATE users SET status = :st, admin_approved_at = IF(:st2 = "active", COALESCE(admin_approved_at, NOW()), admin_approved_at) WHERE id = :uid');
+            $upd->execute(['st' => $newStatus, 'st2' => $newStatus, 'uid' => (int)$user['id']]);
             flash('success', 'Student status updated to ' . $newStatus . '.');
         }
         $this->redirect($_SERVER['HTTP_REFERER'] ?? base_url('admin/students'));
+    }
+
+    public function approveAccount(string $id): void
+    {
+        Auth::requireRole('admin');
+        $pdo = Database::getInstance()->getConnection();
+        $stmt = $pdo->prepare('SELECT u.id, u.email, u.email_verified_at, s.name_bn, s.name_en, s.student_id FROM users u INNER JOIN students s ON s.user_id = u.id WHERE s.id = :sid LIMIT 1');
+        $stmt->execute(['sid' => (int)$id]);
+        $row = $stmt->fetch();
+        if ($row) {
+            $hasEmailVerified = !empty($row['email_verified_at']);
+            $newStatus = $hasEmailVerified ? 'active' : 'pending';
+            $pdo->prepare('UPDATE users SET admin_approved_at = NOW(), status = ? WHERE id = ?')->execute([$newStatus, (int)$row['id']]);
+
+            require_once APP_PATH . '/Services/MailService.php';
+            if ($hasEmailVerified) {
+                MailService::send(
+                    $row['email'],
+                    'Account Approved — Kabyankur Recitation Academy',
+                    '<h2>Your Account is Approved!</h2><p>Dear ' . e($row['name_en'] ?: $row['name_bn']) . ',</p><p>Your Student ID <strong>' . e($row['student_id']) . '</strong> is now active. You can log in at <a href="' . e(base_url('login')) . '">' . e(base_url('login')) . '</a>.</p>'
+                );
+                flash('success', 'Student approved & activated! Approval email sent.');
+            } else {
+                flash('success', 'Admin approval recorded! Account will activate once the student also clicks their email verification link.');
+            }
+        }
+        $this->redirect($_SERVER['HTTP_REFERER'] ?? base_url('admin/students'));
+    }
+
+    public function downloadCsvTemplate(): void
+    {
+        Auth::requireRole('admin');
+        header('Content-Type: text/csv; charset=UTF-8');
+        header('Content-Disposition: attachment; filename="kabyankur_students_template.csv"');
+        echo "\xEF\xBB\xBF";
+        $out = fopen('php://output', 'w');
+        fputcsv($out, ['name_bn', 'name_en', 'email', 'phone_whatsapp', 'dob', 'guardian_name', 'course_slug', 'batch_name', 'class_type', 'address', 'password']);
+        fputcsv($out, ['অহনা সেন', 'Ahana Sen', 'ahana@example.com', '9876543210', '2016-05-12', 'Subrata Sen', 'kisholoy', 'Kisholoy + Sobujer Obhijaan Batch 1 (Tuesday)', 'group', 'Kolkata', 'Kabyankur@123']);
+        fclose($out);
+        exit;
+    }
+
+    public function importStudentsCsv(): void
+    {
+        Auth::requireRole('admin');
+        if (!verify_csrf()) {
+            flash('error', __('csrf_error'));
+            $this->redirect(base_url('admin/students'));
+        }
+        $file = $_FILES['csv_file'] ?? null;
+        if (!$file || ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+            flash('error', 'Please upload a valid CSV file.');
+            $this->redirect(base_url('admin/students'));
+        }
+
+        require_once APP_PATH . '/Models/Student.php';
+        require_once APP_PATH . '/Services/MailService.php';
+        $sendWelcome = !empty($_POST['send_welcome_email']);
+        $pdo = Database::getInstance()->getConnection();
+
+        $courses = [];
+        foreach ($pdo->query('SELECT id, slug FROM courses')->fetchAll() as $c) {
+            $courses[strtolower($c['slug'])] = (int)$c['id'];
+        }
+        $batches = [];
+        foreach ($pdo->query('SELECT id, name_en, name_bn FROM batches')->fetchAll() as $b) {
+            if (!empty($b['name_en'])) $batches[strtolower(trim($b['name_en']))] = (int)$b['id'];
+            if (!empty($b['name_bn'])) $batches[strtolower(trim($b['name_bn']))] = (int)$b['id'];
+        }
+
+        $handle = fopen($file['tmp_name'], 'r');
+        if (!$handle) {
+            flash('error', 'Could not read CSV file.');
+            $this->redirect(base_url('admin/students'));
+        }
+
+        $header = fgetcsv($handle);
+        if ($header) {
+            $header[0] = preg_replace('/^\xEF\xBB\xBF/', '', (string)$header[0]);
+        }
+        $imported = 0;
+        $skipped = 0;
+
+        while (($row = fgetcsv($handle)) !== false) {
+            if (count($row) < 3) continue;
+            $data = array_combine(array_map('trim', $header), array_pad($row, count($header), ''));
+            $email = strtolower(trim((string)($data['email'] ?? '')));
+            if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || Student::emailExists($email)) {
+                $skipped++;
+                continue;
+            }
+            $pass = trim((string)($data['password'] ?? '')) ?: 'Kabyankur@123';
+            $courseSlug = strtolower(trim((string)($data['course_slug'] ?? '')));
+            $batchKey = strtolower(trim((string)($data['batch_name'] ?? '')));
+
+            $created = Student::createMasterProfile([
+                'email' => $email,
+                'password' => $pass,
+                'name_bn' => trim((string)($data['name_bn'] ?? '')) ?: trim((string)($data['name_en'] ?? 'Student')),
+                'name_en' => trim((string)($data['name_en'] ?? '')) ?: trim((string)($data['name_bn'] ?? 'Student')),
+                'phone_whatsapp' => trim((string)($data['phone_whatsapp'] ?? '')) ?: '0000000000',
+                'dob' => trim((string)($data['dob'] ?? '')),
+                'guardian_name' => trim((string)($data['guardian_name'] ?? '')),
+                'address' => trim((string)($data['address'] ?? '')),
+                'course_id' => $courses[$courseSlug] ?? null,
+                'class_type' => (strtolower(trim((string)($data['class_type'] ?? 'group'))) === 'personal') ? 'personal' : 'group',
+                'auto_approve' => true,
+            ]);
+
+            if ($batchKey !== '' && isset($batches[$batchKey])) {
+                Batch::assignStudent((int)$created['student_pk'], $batches[$batchKey]);
+            }
+
+            if ($sendWelcome) {
+                MailService::send(
+                    $email,
+                    'Your Kabyankur Portal Login Details — ' . $created['student_id'],
+                    '<h2>Welcome to Kabyankur Recitation Academy</h2>'
+                    . '<p>Your Student Portal account is active.</p>'
+                    . '<p><strong>Login URL:</strong> <a href="' . e(base_url('login')) . '">' . e(base_url('login')) . '</a><br>'
+                    . '<strong>Email:</strong> ' . e($email) . '<br>'
+                    . '<strong>Temporary Password:</strong> ' . e($pass) . '</p>'
+                );
+            }
+            $imported++;
+        }
+        fclose($handle);
+        flash('success', "CSV Import complete: {$imported} student(s) imported & activated, {$skipped} skipped (duplicate/invalid email).");
+        $this->redirect(base_url('admin/students'));
     }
 
     public function reRegisterStudent(): void

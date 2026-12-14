@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once APP_PATH . '/Models/CmsContent.php';
 require_once APP_PATH . '/Models/Batch.php';
 require_once APP_PATH . '/Models/SupportTicket.php';
+require_once APP_PATH . '/Services/MailService.php';
 
 /**
  * Public Website Controller (CMS-Managed)
@@ -70,6 +71,16 @@ class HomeController extends Controller
             'subject' => sanitize($_POST['subject'] ?? 'Pre-Enrollment Inquiry'),
             'message' => sanitize($_POST['message'] ?? ''),
         ]);
+
+        $adminEmail = CmsContent::getSetting('contact_email', 'admin@kabyankur.com');
+        MailService::send(
+            $adminEmail,
+            '[Kabyankur Inquiry] ' . sanitize($_POST['subject'] ?? 'Pre-Enrollment Inquiry'),
+            '<h3>New Website Inquiry</h3>'
+            . '<p><strong>Name:</strong> ' . e(sanitize($_POST['name'] ?? '')) . '</p>'
+            . '<p><strong>Email:</strong> ' . e(sanitize($_POST['email'] ?? '')) . ' | <strong>Phone:</strong> ' . e(sanitize($_POST['phone'] ?? '')) . '</p>'
+            . '<p><strong>Message:</strong><br>' . nl2br(e(sanitize($_POST['message'] ?? ''))) . '</p>'
+        );
 
         flash('success', Language::current() === 'en'
             ? 'Thank you! Your inquiry has been received. Our tutor will reply shortly.'
