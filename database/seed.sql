@@ -140,7 +140,7 @@ ON DUPLICATE KEY UPDATE `page_key` = `page_key`;
 
 -- 9. Default Settings (Upsert)
 INSERT INTO `settings` (`setting_key`, `setting_value`) VALUES
-('whatsapp_number', '+91 98765 43210'),
+('whatsapp_number', '+91 90075 89366'),
 ('contact_email', 'info@kabyankur.com'),
 ('fee_gate_day', '15'),
 ('personal_slot_duration_minutes', '30'),

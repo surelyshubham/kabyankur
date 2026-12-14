@@ -11,3 +11,7 @@ UPDATE `users`
 SET `email_verified_at` = COALESCE(`email_verified_at`, NOW()),
     `admin_approved_at` = COALESCE(`admin_approved_at`, NOW())
 WHERE `status` = 'active';
+
+-- Update official Phone / WhatsApp number
+INSERT INTO `settings` (`setting_key`, `setting_value`) VALUES ('whatsapp_number', '+91 90075 89366')
+ON DUPLICATE KEY UPDATE `setting_value` = '+91 90075 89366';

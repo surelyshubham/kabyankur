@@ -1,4 +1,8 @@
-<?php $lang = Language::current(); $whatsappNum = $whatsapp ?? '+91 98765 43210'; ?>
+<?php
+$lang = Language::current();
+$whatsappNum = $whatsapp ?? CmsContent::getSetting('whatsapp_number', '+91 90075 89366');
+$whatsappDigits = preg_replace('/[^0-9]/', '', (string)$whatsappNum) ?: '919007589366';
+?>
 <!DOCTYPE html>
 <html lang="<?= e($lang) ?>">
 <head>
@@ -113,6 +117,14 @@
       </div>
     </div>
   </footer>
+
+  <a href="https://wa.me/<?= e($whatsappDigits) ?>" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"
+     style="position:fixed; right:18px; bottom:18px; z-index:9999; display:inline-flex; align-items:center; gap:9px; background:#25D366; color:#FFFFFF; padding:10px 16px; border-radius:999px; text-decoration:none; font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; font-size:13.5px; box-shadow:0 8px 24px rgba(37,211,102,0.4);">
+    <svg width="22" height="22" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+      <path d="M16.01 3.2c-7.07 0-12.8 5.73-12.8 12.8 0 2.25.59 4.45 1.71 6.39L3.1 29l6.79-1.78a12.75 12.75 0 0 0 6.12 1.56h.01c7.06 0 12.79-5.73 12.79-12.8 0-3.42-1.33-6.64-3.75-9.05A12.72 12.72 0 0 0 16.01 3.2zm0 23.42h-.01a10.6 10.6 0 0 1-5.4-1.48l-.39-.23-4.03 1.06 1.08-3.93-.25-.4a10.56 10.56 0 0 1-1.62-5.64c0-5.86 4.77-10.62 10.63-10.62 2.84 0 5.5 1.11 7.51 3.11a10.56 10.56 0 0 1 3.11 7.51c0 5.86-4.77 10.62-10.63 10.62zm5.82-7.95c-.32-.16-1.89-.93-2.18-1.04-.29-.11-.5-.16-.72.16-.21.32-.82 1.04-1.01 1.25-.19.21-.37.24-.69.08-.32-.16-1.35-.5-2.57-1.59-.95-.85-1.59-1.89-1.78-2.21-.19-.32-.02-.49.14-.65.14-.14.32-.37.48-.56.16-.19.21-.32.32-.53.11-.21.05-.4-.03-.56-.08-.16-.72-1.73-.98-2.37-.26-.62-.52-.54-.72-.55h-.61c-.21 0-.56.08-.85.4-.29.32-1.12 1.09-1.12 2.66 0 1.57 1.14 3.09 1.3 3.3.16.21 2.25 3.43 5.45 4.81.76.33 1.36.53 1.82.67.76.24 1.46.21 2.01.12.61-.09 1.89-.77 2.15-1.52.27-.75.27-1.39.19-1.52-.08-.13-.29-.21-.61-.37z"/>
+    </svg>
+    <span><?= e($whatsappNum) ?></span>
+  </a>
 
   <script src="<?= e(base_url('js/app.js')) ?>"></script>
 </body>

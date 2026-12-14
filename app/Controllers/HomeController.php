@@ -19,7 +19,7 @@ class HomeController extends Controller
             'aboutCms' => CmsContent::getPage('about'),
             'courses' => Batch::getActiveCourses(),
             'slots' => Batch::getOpenSlots(),
-            'whatsapp' => CmsContent::getSetting('whatsapp_number', '+91 98765 43210'),
+            'whatsapp' => CmsContent::getSetting('whatsapp_number', '+91 90075 89366'),
         ], 'public');
     }
 
@@ -28,6 +28,7 @@ class HomeController extends Controller
         $this->view('public/about', [
             'pageTitle' => __('about'),
             'cms' => CmsContent::getPage('about'),
+            'whatsapp' => CmsContent::getSetting('whatsapp_number', '+91 90075 89366'),
         ], 'public');
     }
 
@@ -36,6 +37,7 @@ class HomeController extends Controller
         $this->view('public/courses', [
             'pageTitle' => __('courses'),
             'courses' => Batch::getActiveCourses(),
+            'whatsapp' => CmsContent::getSetting('whatsapp_number', '+91 90075 89366'),
         ], 'public');
     }
 
@@ -44,6 +46,7 @@ class HomeController extends Controller
         $this->view('public/slots', [
             'pageTitle' => __('open_slots'),
             'slots' => Batch::getOpenSlots(),
+            'whatsapp' => CmsContent::getSetting('whatsapp_number', '+91 90075 89366'),
         ], 'public');
     }
 
@@ -51,7 +54,7 @@ class HomeController extends Controller
     {
         $this->view('public/contact', [
             'pageTitle' => __('contact'),
-            'whatsapp' => CmsContent::getSetting('whatsapp_number', '+91 98765 43210'),
+            'whatsapp' => CmsContent::getSetting('whatsapp_number', '+91 90075 89366'),
             'contactEmail' => CmsContent::getSetting('contact_email', 'info@kabyankur.com'),
         ], 'public');
     }
@@ -99,7 +102,7 @@ class HomeController extends Controller
             'pageTitle' => $heading,
             'policyType' => $type,
             'heading' => $heading,
-            'whatsapp' => CmsContent::getSetting('whatsapp_number', '+91 98765 43210'),
+            'whatsapp' => CmsContent::getSetting('whatsapp_number', '+91 90075 89366'),
             'contactEmail' => CmsContent::getSetting('contact_email', 'info@kabyankur.com'),
         ], 'public');
     }
