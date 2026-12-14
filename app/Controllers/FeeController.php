@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once APP_PATH . '/Models/FeeInvoice.php';
 require_once APP_PATH . '/Models/Student.php';
 require_once APP_PATH . '/Services/PdfService.php';
+require_once APP_PATH . '/Services/CashfreeService.php';
 require_once APP_PATH . '/Helpers/FeeGate.php';
 
 /**
@@ -48,11 +49,81 @@ class FeeController extends Controller
         $month = (int)($_POST['billing_month'] ?? date('n'));
         $year = (int)($_POST['billing_year'] ?? date('Y'));
         $amount = (float)($_POST['amount'] ?? 800);
-        $ref = sanitize($_POST['transaction_ref'] ?? ('ONLINE-' . strtoupper(bin2hex(random_bytes(4)))));
 
+        $cf = new CashfreeService();
+        if ($cf->isConfigured()) {
+            $cfOrderId = 'FEE_' . (int)$student['id'] . '_' . $year . '_' . $month . '_' . substr(bin2hex(random_bytes(3)), 0, 5);
+            $resp = $cf->createOrder([
+                'order_id' => $cfOrderId,
+                'amount' => $amount,
+                'customer_id' => 'STU_' . $student['id'],
+                'customer_name' => $student['name_en'] ?: $student['name_bn'],
+                'customer_email' => $student['email'],
+                'customer_phone' => $student['phone_whatsapp'] ?: '9999999999',
+                'return_url' => base_url('student/fees/return?order_id={order_id}'),
+                'notify_url' => base_url('api/cashfree/fee-webhook'),
+            ]);
+            if (!empty($resp['payment_session_id'])) {
+                $this->view('student/fee_checkout', [
+                    'pageTitle' => Language::current() === 'en' ? 'Monthly Fee Payment' : 'মাসিক ফি পেমেন্ট',
+                    'student' => $student,
+                    'month' => $month,
+                    'year' => $year,
+                    'amount' => $amount,
+                    'paymentSessionId' => $resp['payment_session_id'],
+                    'isProduction' => $cf->isProduction(),
+                ], 'student');
+                return;
+            }
+            flash('error', Language::current() === 'en' ? 'Could not initiate Cashfree payment. Check API keys.' : 'Cashfree পেমেন্ট শুরু করা যায়নি।');
+            $this->redirect(base_url('student/fees'));
+        }
+
+        $ref = sanitize($_POST['transaction_ref'] ?? ('ONLINE-' . strtoupper(bin2hex(random_bytes(4)))));
         FeeInvoice::markPaid((int)$student['id'], $month, $year, $amount, 'online_gateway', $ref, 'Student portal payment');
         flash('success', Language::current() === 'en' ? 'Payment recorded! Your Google Meet class link is unlocked.' : 'পেমেন্ট সম্পন্ন হয়েছে! আপনার গুগল মিট ক্লাস লিংক সক্রিয় হয়েছে।');
         $this->redirect(base_url('student/fees'));
+    }
+
+    public function cashfreeReturn(): void
+    {
+        Auth::requireRole('student');
+        $orderId = sanitize($_GET['order_id'] ?? '');
+        if ($orderId !== '' && preg_match('/^FEE_(\d+)_(\d{4})_(\d{1,2})_/', $orderId, $m)) {
+            $cf = new CashfreeService();
+            $info = $cf->getOrder($orderId);
+            if (($info['order_status'] ?? '') === 'PAID') {
+                $amt = (float)($info['order_amount'] ?? 800);
+                FeeInvoice::markPaid((int)$m[1], (int)$m[3], (int)$m[2], $amt, 'cashfree', (string)($info['cf_order_id'] ?? $orderId), 'Cashfree online payment');
+                flash('success', Language::current() === 'en' ? 'Payment verified! Your Google Meet class link is unlocked.' : 'পেমেন্ট সফল হয়েছে! আপনার গুগল মিট ক্লাস লিংক আনলক হয়েছে।');
+                $this->redirect(base_url('student/fees'));
+            }
+        }
+        flash('error', Language::current() === 'en' ? 'Payment is pending or incomplete.' : 'পেমেন্ট এখনো সম্পন্ন হয়নি।');
+        $this->redirect(base_url('student/fees'));
+    }
+
+    public function cashfreeWebhook(): void
+    {
+        $rawBody = (string)file_get_contents('php://input');
+        $ts = $_SERVER['HTTP_X_WEBHOOK_TIMESTAMP'] ?? '';
+        $sig = $_SERVER['HTTP_X_WEBHOOK_SIGNATURE'] ?? '';
+        $cf = new CashfreeService();
+        if ($cf->isConfigured() && !$cf->verifyWebhookSignature($rawBody, $ts, $sig)) {
+            http_response_code(401);
+            echo json_encode(['error' => 'Invalid signature']);
+            return;
+        }
+        $payload = json_decode($rawBody, true);
+        $orderId = (string)($payload['data']['order']['order_id'] ?? '');
+        $status = (string)($payload['data']['payment']['payment_status'] ?? '');
+        if ($status === 'SUCCESS' && preg_match('/^FEE_(\d+)_(\d{4})_(\d{1,2})_/', $orderId, $m)) {
+            $amt = (float)($payload['data']['order']['order_amount'] ?? 800);
+            $ref = (string)($payload['data']['payment']['cf_payment_id'] ?? $orderId);
+            FeeInvoice::markPaid((int)$m[1], (int)$m[3], (int)$m[2], $amt, 'cashfree', $ref, 'Cashfree webhook verified');
+        }
+        header('Content-Type: application/json');
+        echo json_encode(['ok' => true]);
     }
 
     public function downloadInvoice(string $id): void

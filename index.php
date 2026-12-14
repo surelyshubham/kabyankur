@@ -93,6 +93,8 @@ $router->get('/admin/vacations/delete/{id}', ['VacationController', 'adminDelete
 
 $router->get('/student/fees', ['FeeController', 'studentIndex']);
 $router->post('/student/fees/pay', ['FeeController', 'studentPay']);
+$router->get('/student/fees/return', ['FeeController', 'cashfreeReturn']);
+$router->post('/api/cashfree/fee-webhook', ['FeeController', 'cashfreeWebhook']);
 $router->get('/fees/invoice/{id}', ['FeeController', 'downloadInvoice']);
 $router->get('/admin/fees', ['FeeController', 'adminIndex']);
 $router->post('/admin/fees/manual-pay', ['FeeController', 'adminManualPay']);
