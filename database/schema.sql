@@ -533,10 +533,11 @@ CREATE TABLE IF NOT EXISTS `attendance_records` (
 -- 32. Google Business Profile (GMB) Reviews
 CREATE TABLE IF NOT EXISTS `reviews` (
     `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    `reviewer_name` VARCHAR(150) NOT NULL,
+    `reviewer_name` VARCHAR(150) DEFAULT NULL,
     `reviewer_role` VARCHAR(150) DEFAULT 'Google Review',
     `rating` TINYINT UNSIGNED NOT NULL DEFAULT 5,
-    `review_text` TEXT NOT NULL,
+    `review_text` TEXT DEFAULT NULL,
+    `screenshot_url` VARCHAR(500) DEFAULT NULL,
     `source` VARCHAR(60) NOT NULL DEFAULT 'Google Maps',
     `is_published` TINYINT(1) NOT NULL DEFAULT 1,
     `sort_order` INT NOT NULL DEFAULT 0,

@@ -425,15 +425,39 @@ class AdminController extends Controller
             $this->redirect(base_url('admin/cms'));
         }
         $pdo = Database::getInstance()->getConnection();
-        $stmt = $pdo->prepare('INSERT INTO reviews (reviewer_name, reviewer_role, rating, review_text, source, is_published) VALUES (?, ?, ?, ?, ?, 1)');
-        $stmt->execute([
-            sanitize($_POST['reviewer_name'] ?? ''),
-            sanitize($_POST['reviewer_role'] ?? 'Google Review'),
-            max(1, min(5, (int)($_POST['rating'] ?? 5))),
-            trim((string)($_POST['review_text'] ?? '')),
-            'Google Maps',
-        ]);
-        flash('success', 'Google review added to homepage.');
+        $name = sanitize($_POST['reviewer_name'] ?? '');
+        $role = sanitize($_POST['reviewer_role'] ?? 'Google Review');
+        $rating = max(1, min(5, (int)($_POST['rating'] ?? 5)));
+        $text = trim((string)($_POST['review_text'] ?? ''));
+
+        $added = 0;
+        $files = $_FILES['screenshots'] ?? null;
+        if ($files && !empty($files['name'])) {
+            $names = is_array($files['name']) ? $files['name'] : [$files['name']];
+            $tmps = is_array($files['tmp_name']) ? $files['tmp_name'] : [$files['tmp_name']];
+            $errs = is_array($files['error']) ? $files['error'] : [$files['error']];
+            $dir = PUBLIC_PATH . '/uploads/reviews';
+            if (!is_dir($dir)) mkdir($dir, 0775, true);
+            $stmt = $pdo->prepare('INSERT INTO reviews (reviewer_name, reviewer_role, rating, review_text, screenshot_url, source, is_published) VALUES (?, ?, ?, ?, ?, ?, 1)');
+            foreach ($names as $i => $origName) {
+                if (($errs[$i] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) continue;
+                $ext = strtolower(pathinfo((string)$origName, PATHINFO_EXTENSION));
+                if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true)) continue;
+                $fname = 'rev_' . date('Ymd_His') . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
+                if (move_uploaded_file($tmps[$i], $dir . '/' . $fname)) {
+                    $stmt->execute([$name ?: 'Google Review', $role, $rating, $text ?: null, base_url('uploads/reviews/' . $fname), 'Google Maps']);
+                    $added++;
+                }
+            }
+        }
+
+        if ($added === 0 && $text !== '') {
+            $stmt = $pdo->prepare('INSERT INTO reviews (reviewer_name, reviewer_role, rating, review_text, screenshot_url, source, is_published) VALUES (?, ?, ?, ?, NULL, ?, 1)');
+            $stmt->execute([$name ?: 'Google Review', $role, $rating, $text, 'Google Maps']);
+            $added = 1;
+        }
+
+        flash($added > 0 ? 'success' : 'error', $added > 0 ? "{$added} review(s) added to homepage slider." : 'Please upload review screenshot(s) or enter review text.');
         $this->redirect(base_url('admin/cms'));
     }
 

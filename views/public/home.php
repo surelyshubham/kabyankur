@@ -328,13 +328,22 @@
       <?php if (!empty($reviews)): ?>
         <?php foreach ($reviews as $rev): ?>
           <div class="review-card" style="flex:0 0 min(360px, 86vw); scroll-snap-align:start; display:flex; flex-direction:column; justify-content:space-between;">
+            <?php if (!empty($rev['screenshot_url'])): ?>
+              <a href="<?= e($rev['screenshot_url']) ?>" target="_blank" style="display:block; margin-bottom:12px;">
+                <img src="<?= e($rev['screenshot_url']) ?>" alt="<?= e($rev['reviewer_name'] ?: 'Google Review') ?>" style="width:100%; height:220px; object-fit:contain; background:var(--paper); border-radius:10px; border:1px solid var(--border);">
+              </a>
+            <?php endif; ?>
+            <?php if (!empty($rev['review_text'])): ?>
+              <div>
+                <div style="color: var(--gold); margin-bottom: 10px;"><?= str_repeat('★', max(1, min(5, (int)$rev['rating']))) ?></div>
+                <p style="font-size: 15px; color: var(--ink-secondary); margin-bottom: 16px; line-height:1.7;">“<?= e($rev['review_text']) ?>”</p>
+              </div>
+            <?php elseif (!empty($rev['screenshot_url'])): ?>
+              <div style="color: var(--gold); margin-bottom: 6px;"><?= str_repeat('★', max(1, min(5, (int)$rev['rating']))) ?></div>
+            <?php endif; ?>
             <div>
-              <div style="color: var(--gold); margin-bottom: 10px;"><?= str_repeat('★', max(1, min(5, (int)$rev['rating']))) ?></div>
-              <p style="font-size: 15px; color: var(--ink-secondary); margin-bottom: 20px; line-height:1.7;">“<?= e($rev['review_text']) ?>”</p>
-            </div>
-            <div>
-              <strong style="display:block; font-size:14.5px;"><?= e($rev['reviewer_name']) ?></strong>
-              <span style="font-size:12.5px; color:var(--ink-muted);"><?= e($rev['reviewer_role'] ?: 'Google Review') ?> · <?= e($rev['source'] ?? 'Google Maps') ?></span>
+              <strong style="display:block; font-size:14.5px;"><?= e($rev['reviewer_name'] ?: 'Google Review') ?></strong>
+              <span style="font-size:12.5px; color:var(--ink-muted);"><?= e($rev['reviewer_role'] ?: 'Verified Google Review') ?> · <?= e($rev['source'] ?? 'Google Maps') ?></span>
             </div>
           </div>
         <?php endforeach; ?>
