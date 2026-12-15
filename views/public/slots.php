@@ -23,7 +23,7 @@
             </div>
             <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 18px;">
               <strong>₹<?= format_num_lang((int)$slot['monthly_fee']) ?> / <?= $lang === 'en' ? 'mo' : 'মাস' ?></strong>
-              <a href="<?= e(base_url('register')) ?>" class="btn btn-gold"><?= e(__('enroll_now')) ?></a>
+              <a href="<?= e(base_url('register?course_id=' . (int)$slot['course_id'] . '&type=' . urlencode((string)$slot['slot_type']) . '&batch_id=' . (int)$slot['batch_id'])) ?>" class="btn btn-gold"><?= e(__('enroll_now')) ?></a>
             </div>
           </div>
         </div>

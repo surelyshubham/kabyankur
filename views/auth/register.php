@@ -165,9 +165,9 @@
         <div class="grid-2">
           <div class="form-group">
             <label class="form-label"><?= e(__('select_course')) ?> *</label>
-            <select class="form-control" name="course_id" required>
+            <select class="form-control" name="course_id" id="reg_course_id" required>
               <?php foreach ($courses as $c): ?>
-                <option value="<?= (int)$c['id'] ?>">
+                <option value="<?= (int)$c['id'] ?>" data-slug="<?= e($c['slug'] ?? '') ?>" <?= (!empty($preCourseId) && (int)$preCourseId === (int)$c['id']) ? 'selected' : '' ?>>
                   <?= e(Language::field($c, 'title')) ?> (₹<?= format_num_lang((int)$c['monthly_fee']) ?>)
                 </option>
               <?php endforeach; ?>
@@ -175,12 +175,105 @@
           </div>
           <div class="form-group">
             <label class="form-label"><?= e(__('class_type')) ?></label>
-            <select class="form-control" name="class_type">
-              <option value="group"><?= e(__('group_batch')) ?></option>
-              <option value="personal"><?= e(__('personal_1on1')) ?></option>
+            <select class="form-control" name="class_type" id="reg_class_type">
+              <option value="group" <?= (($preType ?? '') === 'group') ? 'selected' : '' ?>><?= e(__('group_batch')) ?></option>
+              <option value="personal" <?= (($preType ?? '') === 'personal') ? 'selected' : '' ?>><?= e(__('personal_1on1')) ?></option>
             </select>
           </div>
         </div>
+
+        <div class="form-group">
+          <label class="form-label">
+            ⏰ <?= $lang === 'en' ? 'Select Available Teacher Batch / Timing Slot' : 'শিক্ষিকার উপলব্ধ ব্যাচ / ক্লাস সময় বেছে নিন' ?>
+          </label>
+          <select class="form-control" name="batch_id" id="reg_batch_id">
+            <option value=""><?= $lang === 'en' ? '— Let Tutor Assign / Custom Timing Later —' : '— শিক্ষিকা পরে সময় নির্ধারণ করবেন —' ?></option>
+            <?php foreach ($batches ?? [] as $b): ?>
+              <?php
+                $rem = max(0, (int)$b['max_students'] - (int)$b['enrolled_count']);
+                $timeStr = substr((string)$b['start_time'], 0, 5) . ' – ' . substr((string)$b['end_time'], 0, 5);
+                $label = Language::field($b, 'name') . ' · ' . $b['day_of_week'] . ' (' . $timeStr . ') — ' . ($rem > 0 ? ($rem . ' seats left') : 'FULL');
+              ?>
+              <option value="<?= (int)$b['id'] ?>"
+                      data-course="<?= (int)$b['course_id'] ?>"
+                      data-type="<?= e($b['batch_type']) ?>"
+                      data-day="<?= e($b['day_of_week']) ?>"
+                      data-time="<?= e($timeStr) ?>"
+                      data-rem="<?= $rem ?>"
+                      <?= $rem <= 0 ? 'disabled' : '' ?>
+                      <?= (!empty($preBatchId) && (int)$preBatchId === (int)$b['id'] && $rem > 0) ? 'selected' : '' ?>>
+                <?= e($label) ?>
+              </option>
+            <?php endforeach; ?>
+          </select>
+          <div id="slot-timing-prompt" style="margin-top:8px; padding:10px 12px; border-radius:8px; background:var(--gold-soft); border:1px solid #F3D9A4; font-size:13.5px; color:var(--ink);"></div>
+        </div>
+
+        <script>
+        (function(){
+          const courseEl = document.getElementById('reg_course_id');
+          const typeEl = document.getElementById('reg_class_type');
+          const batchEl = document.getElementById('reg_batch_id');
+          const promptEl = document.getElementById('slot-timing-prompt');
+          if (!courseEl || !typeEl || !batchEl || !promptEl) return;
+
+          const isEn = <?= $lang === 'en' ? 'true' : 'false' ?>;
+          const allOpts = Array.from(batchEl.options).filter(opt => opt.value !== '');
+
+          function filterBatches(keepCurrent) {
+            const cid = parseInt(courseEl.value || '0', 10);
+            const cSlug = courseEl.options[courseEl.selectedIndex]?.dataset?.slug || '';
+            const ctype = typeEl.value;
+            if (cSlug === 'personal-mentorship' && ctype !== 'personal') {
+              typeEl.value = 'personal';
+            }
+            const activeType = typeEl.value;
+            let firstVisible = null;
+
+            allOpts.forEach(opt => {
+              const oc = parseInt(opt.dataset.course || '0', 10);
+              const ot = opt.dataset.type || 'group';
+              let match = false;
+              if (activeType === 'personal') {
+                match = (ot === 'personal');
+              } else {
+                // Match selected department; Kisholoy (2) & Sobujer Obhijaan (3) share combined group batches
+                match = (ot === 'group') && (oc === cid || ((cid === 2 || cid === 3) && (oc === 2 || oc === 3)));
+              }
+              opt.hidden = !match;
+              opt.style.display = match ? '' : 'none';
+              if (match && !opt.disabled && !firstVisible) firstVisible = opt;
+            });
+
+            const curOpt = batchEl.options[batchEl.selectedIndex];
+            if (!keepCurrent || !curOpt || !curOpt.value || curOpt.hidden || curOpt.disabled) {
+              batchEl.value = firstVisible ? firstVisible.value : '';
+            }
+            updatePrompt();
+          }
+
+          function updatePrompt() {
+            const sel = batchEl.options[batchEl.selectedIndex];
+            if (!sel || !sel.value) {
+              promptEl.innerHTML = isEn
+                ? 'ℹ️ <strong>No specific slot selected:</strong> Tutor will contact you after approval to finalize a mutually convenient timing.'
+                : 'ℹ️ <strong>নির্দিষ্ট স্লট বেছে নেওয়া হয়নি:</strong> অনুমোদনের পর শিক্ষিকা আপনার সুবিধামতো ক্লাসের সময় নির্ধারণ করবেন।';
+              return;
+            }
+            const day = sel.dataset.day || '';
+            const tm = sel.dataset.time || '';
+            const rem = sel.dataset.rem || '0';
+            promptEl.innerHTML = isEn
+              ? `✅ <strong>Confirmed Class Timing:</strong> 📅 ${day} &nbsp;|&nbsp; ⏰ ${tm} IST &nbsp;|&nbsp; 💺 ${rem} seat(s) available`
+              : `✅ <strong>নির্বাচিত ক্লাসের সময়:</strong> 📅 ${day} &nbsp;|&nbsp; ⏰ ${tm} IST &nbsp;|&nbsp; 💺 ${rem}টি আসন খালি আছে`;
+          }
+
+          courseEl.addEventListener('change', () => filterBatches(false));
+          typeEl.addEventListener('change', () => filterBatches(false));
+          batchEl.addEventListener('change', updatePrompt);
+          filterBatches(true);
+        })();
+        </script>
 
         <div class="kit-box">
           <strong style="display:block; font-size:15px; margin-bottom:6px;">

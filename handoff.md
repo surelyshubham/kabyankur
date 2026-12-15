@@ -1,6 +1,6 @@
 # Kabyankur (কাব্যাঙ্কুর) — Detailed Project Status & Session Handoff (`handoff.md`)
 
-**Last Updated:** 2026-12-14 19:50 IST
+**Last Updated:** 2026-12-15 19:20 IST
 **Repository:** `https://github.com/surelyshubham/kabyankur.git`
 **Branch:** `main`
 **Active Design Reference:** `design.md` (Locked to **Mockup V3 — Global Conservatory & Tiro Bangla**)
@@ -23,6 +23,8 @@
 | **Phase 9** | **Step 22** | Cashfree Legal Business Name (`Kabyankur Recitation Academy`), Pure-PHP SMTP (`MailService`), Two-Step Student Verification (Email Verify + Admin Approval), Admin Registration/Inquiry Alerts & Bulk Student CSV Import — **112/112 Playwright E2E Passed** | **Done** |
 | **Phase 10** | **Step 23** | Admin Department Image & Homepage Visibility Controls (`/admin/batches`), Real Google Business Profile (GMB) Reviews Manager (`/admin/cms` + `home.php`), Icon-Only Floating WhatsApp Widget — **112/112 Playwright E2E Passed** | **Done** |
 | **Phase 11** | **Step 24** | Horizontal GMB Reviews Slider + Admin-Managed Tutor Voice Samples (`voice_samples` table, MP3/Audio upload in `/admin/cms`, real `<audio>` player on `home.php`) — **112/112 Playwright E2E Passed** | **Done** |
+| **Phase 12** | **Step 25** | Review Screenshots Gallery (`reviews.screenshot_url`) + Admin Upload & Horizontal Slider on `/` — **112/112 Playwright E2E Passed** | **Done** |
+| **Phase 13** | **Step 26** | Live Teacher Batch & Slot Timing Selector on `/register` (filtered by Department & Group/1-on-1, live seats left, `#slot-timing-prompt` confirmation, deep-link pre-selection from `/` and `/slots`, `students.batch_id` persistence & admin notification) — **113/113 Playwright E2E Passed** | **Done** |
 
 ---
 

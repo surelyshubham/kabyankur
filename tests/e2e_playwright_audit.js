@@ -156,6 +156,9 @@ async function checkPage(page, area, path, viewports = [{ w: 1280, h: 800 }, { w
   await stuPage.fill('input[name="password"]', 'TestPass123!');
   await stuPage.fill('input[name="guardian_name"]', 'Test Guardian');
   await stuPage.fill('input[name="phone_whatsapp"]', '+919999999999');
+  const promptText = await stuPage.locator('#slot-timing-prompt').innerText();
+  const selBatchVal = await stuPage.locator('#reg_batch_id').inputValue();
+  record('Student', 'Registration Shows Live Teacher Batch Timing Prompt', selBatchVal !== '' && (promptText.includes('IST') || promptText.includes('আসন')));
   const firstMerch = stuPage.locator('.reg-merch-check').first();
   if (await firstMerch.count() > 0) {
     await firstMerch.check();

@@ -106,12 +106,12 @@ class Student
                     user_id, student_id, name_bn, name_en, photo_url, dob,
                     guardian_name_bn, guardian_name_en, hometown_city, hometown_district,
                     hometown_state, hometown_country, address, phone_whatsapp, email,
-                    course_id, class_type, ics_feed_token
+                    course_id, batch_id, class_type, ics_feed_token
                 ) VALUES (
                     :user_id, :student_id, :name_bn, :name_en, :photo_url, :dob,
                     :guardian_bn, :guardian_en, :city, :district,
                     :state, :country, :address, :whatsapp, :email,
-                    :course_id, :class_type, :ics_token
+                    :course_id, :batch_id, :class_type, :ics_token
                 )'
             );
 
@@ -132,11 +132,17 @@ class Student
                 'whatsapp' => $data['phone_whatsapp'],
                 'email' => $email,
                 'course_id' => !empty($data['course_id']) ? (int)$data['course_id'] : null,
+                'batch_id' => !empty($data['batch_id']) ? (int)$data['batch_id'] : null,
                 'class_type' => $data['class_type'] ?? 'group',
                 'ics_token' => $icsToken,
             ]);
 
             $stuPkId = (int)$pdo->lastInsertId();
+
+            if (!empty($data['batch_id'])) {
+                $pdo->prepare('UPDATE class_slots SET booked_seats = LEAST(total_seats, booked_seats + 1) WHERE batch_id = ?')
+                    ->execute([(int)$data['batch_id']]);
+            }
 
             // Create Complimentary Welcome Kit tracking record
             $stmtKit = $pdo->prepare('INSERT INTO welcome_kits (student_id, tshirt_size, uttoriyo_size, status) VALUES (:sid, :tshirt, :uttoriyo, :status)');

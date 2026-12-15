@@ -45,13 +45,24 @@ class AuthController extends Controller
         }
 
         $pdo = Database::getInstance()->getConnection();
-        $courses = $pdo->query('SELECT id, title_bn, title_en, monthly_fee FROM courses WHERE is_active = 1 ORDER BY id ASC')->fetchAll();
+        $courses = $pdo->query('SELECT id, slug, title_bn, title_en, monthly_fee FROM courses WHERE is_active = 1 ORDER BY id ASC')->fetchAll();
+        $batches = $pdo->query(
+            "SELECT b.id, b.course_id, b.name_bn, b.name_en, b.batch_type, b.day_of_week, b.start_time, b.end_time, b.max_students,
+                    (SELECT COUNT(*) FROM students s INNER JOIN users u ON s.user_id = u.id WHERE s.batch_id = b.id AND u.status IN ('active','pending')) AS enrolled_count
+             FROM batches b
+             WHERE b.is_active = 1
+             ORDER BY FIELD(b.day_of_week,'Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'), b.start_time ASC"
+        )->fetchAll();
         $merchProducts = Merchandise::allProducts(true);
 
         $this->view('auth/register', [
             'pageTitle' => __('register_title'),
             'courses' => $courses,
+            'batches' => $batches,
             'merchProducts' => $merchProducts,
+            'preCourseId' => (int)($_GET['course_id'] ?? 0),
+            'preType' => sanitize($_GET['type'] ?? ''),
+            'preBatchId' => (int)($_GET['batch_id'] ?? 0),
         ]);
     }
 
@@ -72,6 +83,26 @@ class AuthController extends Controller
 
         try {
             $photoUrl = !empty($_FILES['photo']) ? Student::uploadPhoto($_FILES['photo']) : null;
+            $batchId = !empty($_POST['batch_id']) ? (int)$_POST['batch_id'] : null;
+            $batchSummary = 'Pending Tutor Assignment';
+            if ($batchId) {
+                $pdo = Database::getInstance()->getConnection();
+                $bStmt = $pdo->prepare(
+                    "SELECT b.*, (SELECT COUNT(*) FROM students s INNER JOIN users u ON s.user_id = u.id WHERE s.batch_id = b.id AND u.status IN ('active','pending')) AS enrolled_count
+                     FROM batches b WHERE b.id = ? AND b.is_active = 1 LIMIT 1"
+                );
+                $bStmt->execute([$batchId]);
+                $bRow = $bStmt->fetch();
+                if (!$bRow) {
+                    $batchId = null;
+                } elseif ((int)$bRow['enrolled_count'] >= (int)$bRow['max_students']) {
+                    throw new RuntimeException(Language::current() === 'en'
+                        ? 'Selected batch/slot is already full. Please choose another available timing.'
+                        : 'নির্বাচিত ব্যাচ/স্লটটি ইতিমধ্যে পূর্ণ হয়ে গেছে। অনুগ্রহ করে অন্য একটি সময় বেছে নিন।');
+                } else {
+                    $batchSummary = $bRow['name_en'] . ' (' . $bRow['day_of_week'] . ' ' . substr($bRow['start_time'], 0, 5) . '–' . substr($bRow['end_time'], 0, 5) . ')';
+                }
+            }
 
             $created = Student::createMasterProfile([
                 'email' => $email,
@@ -87,6 +118,7 @@ class AuthController extends Controller
                 'hometown_country' => sanitize($_POST['hometown_country'] ?? 'India'),
                 'address' => sanitize($_POST['address'] ?? ''),
                 'course_id' => $_POST['course_id'] ?? null,
+                'batch_id' => $batchId,
                 'class_type' => sanitize($_POST['class_type'] ?? 'group'),
                 'tshirt_size' => sanitize($_POST['tshirt_size'] ?? 'M'),
                 'uttoriyo_size' => sanitize($_POST['uttoriyo_size'] ?? 'Standard'),
@@ -141,6 +173,7 @@ class AuthController extends Controller
                 . '<p><strong>Student ID:</strong> ' . e($created['student_id']) . '</p>'
                 . '<p><strong>Name:</strong> ' . e(sanitize($_POST['name_bn'] ?? '')) . ' (' . e(sanitize($_POST['name_en'] ?? '')) . ')</p>'
                 . '<p><strong>Email:</strong> ' . e($email) . ' | <strong>WhatsApp:</strong> ' . e(sanitize($_POST['phone_whatsapp'] ?? '')) . '</p>'
+                . '<p><strong>Selected Slot:</strong> ' . e($batchSummary) . '</p>'
                 . '<p><a href="' . e(base_url('admin/students')) . '">Review & Approve in Admin Panel →</a></p>'
             );
 
