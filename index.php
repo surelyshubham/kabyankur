@@ -128,6 +128,7 @@ $router->get('/admin/students/toggle/{id}', ['AdminController', 'toggleStudentSt
 $router->get('/admin/students/approve/{id}', ['AdminController', 'approveProfileEdit']);
 $router->get('/admin/announcements', ['AdminController', 'announcements']);
 $router->post('/admin/announcements', ['AdminController', 'storeAnnouncement']);
+$router->get('/admin/announcements/delete/{id}', ['AdminController', 'deleteAnnouncement']);
 $router->get('/admin/cms', ['AdminController', 'cms']);
 $router->post('/admin/cms/save', ['AdminController', 'saveCms']);
 $router->get('/admin/welcome-kits', ['WelcomeKitController', 'adminIndex']);

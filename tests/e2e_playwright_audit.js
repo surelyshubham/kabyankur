@@ -137,6 +137,30 @@ async function checkPage(page, area, path, viewports = [{ w: 1280, h: 800 }, { w
   await adminPage.waitForLoadState('domcontentloaded');
   record('Admin', 'Add Gallery Photo', (await adminPage.content()).includes('Stage Recital 2025') || (await adminPage.content()).includes('মঞ্চে আবৃত্তি ২০২৫'));
 
+  // Admin Functional: Publish Targeted Evening Class Notices (Batch vs Specialized Student vs All 1-on-1)
+  await adminPage.goto(`${BASE_URL}/admin/announcements`, { waitUntil: 'domcontentloaded' });
+  const hasAllTargets = await adminPage.locator('#ann_target_type option').evaluateAll(opts => {
+    const vals = opts.map(o => o.value);
+    return ['all', 'batch', 'personal', 'student', 'course'].every(v => vals.includes(v));
+  });
+  await adminPage.selectOption('#ann_target_type', 'student');
+  await adminPage.locator('input[name="target_student_ids[]"][value="1"]').check();
+  await adminPage.fill('input[name="class_time"]', '08:00 PM – 09:00 PM IST');
+  await adminPage.fill('input[name="title_bn"]', 'বিশেষ শিক্ষার্থীর সন্ধ্যার ক্লাস');
+  await adminPage.fill('textarea[name="content_bn"]', 'কেবল নির্বাচিত শিক্ষার্থীর জন্য।');
+  await adminPage.click('form[action*="admin/announcements"] button[type="submit"]');
+  await adminPage.waitForLoadState('domcontentloaded');
+
+  await adminPage.selectOption('#ann_target_type', 'batch');
+  await adminPage.selectOption('#ann_batch_select', '1');
+  await adminPage.fill('input[name="class_time"]', '07:00 PM – 08:00 PM IST');
+  await adminPage.fill('input[name="title_bn"]', 'ব্যাচ ১ সন্ধ্যার ক্লাস বিবরণ');
+  await adminPage.fill('textarea[name="content_bn"]', 'সন্ধ্যা ৭টায় ব্যাচ ১ এর কবিতা পাঠ।');
+  await adminPage.click('form[action*="admin/announcements"] button[type="submit"]');
+  await adminPage.waitForLoadState('domcontentloaded');
+  const annAdminHtml = await adminPage.content();
+  record('Admin', 'Targeted Announcements (All/Batch/1-on-1/Specialized Student + Class Details)', hasAllTargets && annAdminHtml.includes('বিশেষ শিক্ষার্থীর সন্ধ্যার ক্লাস') && annAdminHtml.includes('ব্যাচ ১ সন্ধ্যার ক্লাস বিবরণ'));
+
   // Admin Functional: Student Profile Individual Attendance
   await adminPage.goto(`${BASE_URL}/admin/students/1`, { waitUntil: 'domcontentloaded' });
   await adminPage.selectOption('form[action*="/attendance"] select[name="status"]', 'present');
@@ -156,6 +180,7 @@ async function checkPage(page, area, path, viewports = [{ w: 1280, h: 800 }, { w
   await stuPage.fill('input[name="password"]', 'TestPass123!');
   await stuPage.fill('input[name="guardian_name"]', 'Test Guardian');
   await stuPage.fill('input[name="phone_whatsapp"]', '+919999999999');
+  await stuPage.selectOption('#reg_batch_id', '1');
   const promptText = await stuPage.locator('#slot-timing-prompt').innerText();
   const selBatchVal = await stuPage.locator('#reg_batch_id').inputValue();
   record('Student', 'Registration Shows Live Teacher Batch Timing Prompt', selBatchVal !== '' && (promptText.includes('IST') || promptText.includes('আসন')));
@@ -240,6 +265,7 @@ async function checkPage(page, area, path, viewports = [{ w: 1280, h: 800 }, { w
   await stuPage.goto(`${BASE_URL}/student/announcements`, { waitUntil: 'domcontentloaded' });
   const annHtml = await stuPage.content();
   record('Student', 'Announcements Shows 10-Min Warning (No Lock)', annHtml.includes('১০ মিনিটের') || annHtml.includes('10 minutes'));
+  record('Student', 'Targeted Class Announcement Shown Only to Matching Batch & Not Leaked from Specialized Student', annHtml.includes('ব্যাচ ১ সন্ধ্যার ক্লাস বিবরণ') && annHtml.includes('07:00 PM') && !annHtml.includes('বিশেষ শিক্ষার্থীর সন্ধ্যার ক্লাস'));
 
   await stuPage.goto(`${BASE_URL}/student/merchandise`, { waitUntil: 'domcontentloaded' });
   const stuMerchHtml = await stuPage.content();

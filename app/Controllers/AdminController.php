@@ -343,13 +343,22 @@ class AdminController extends Controller
     {
         Auth::requireRole('admin');
         $pdo = Database::getInstance()->getConnection();
-        $list = $pdo->query('SELECT * FROM announcements ORDER BY created_at DESC LIMIT 30')->fetchAll();
+        $list = Announcement::getAllAdmin(40);
+        $students = $pdo->query(
+            "SELECT s.id, s.student_id, s.name_bn, s.name_en, s.class_type, b.name_bn AS batch_name_bn, b.name_en AS batch_name_en
+             FROM students s
+             INNER JOIN users u ON s.user_id = u.id
+             LEFT JOIN batches b ON s.batch_id = b.id
+             WHERE u.status IN ('active', 'pending_approval')
+             ORDER BY s.class_type DESC, s.name_en ASC, s.name_bn ASC"
+        )->fetchAll();
 
         $this->view('admin/announcements', [
             'pageTitle' => Language::current() === 'en' ? 'Targeted Announcements & Meet Publisher' : 'নোটিশ ও গুগল মিট পাবলিশার',
             'announcements' => $list,
             'batches' => Batch::getAllBatches(),
             'courses' => Batch::getActiveCourses(),
+            'students' => $students,
         ], 'admin');
     }
 
@@ -361,18 +370,66 @@ class AdminController extends Controller
             $this->redirect(base_url('admin/announcements'));
         }
 
+        $targetType = sanitize($_POST['target_type'] ?? 'all');
+        if (!in_array($targetType, ['all', 'batch', 'personal', 'student', 'course'], true)) {
+            $targetType = 'all';
+        }
+
+        $targetId = !empty($_POST['target_id']) ? (int)$_POST['target_id'] : null;
+        $targetStudentIdsStr = null;
+
+        if ($targetType === 'student') {
+            $rawStudentIds = $_POST['target_student_ids'] ?? [];
+            if (!is_array($rawStudentIds)) {
+                $rawStudentIds = [$rawStudentIds];
+            }
+            $cleanIds = array_values(array_unique(array_filter(array_map('intval', $rawStudentIds), static fn($v) => $v > 0)));
+            if (empty($cleanIds) && $targetId && $targetId > 0) {
+                $cleanIds = [$targetId];
+            }
+            if (empty($cleanIds)) {
+                flash('error', Language::current() === 'en' ? 'Please select at least one student for a specialized announcement.' : 'অনুগ্রহ করে অন্তত একজন শিক্ষার্থী নির্বাচন করুন।');
+                $this->redirect(base_url('admin/announcements'));
+            }
+            $targetId = $cleanIds[0];
+            $targetStudentIdsStr = implode(',', $cleanIds);
+        } elseif ($targetType === 'batch' || $targetType === 'course') {
+            if (!$targetId || $targetId <= 0) {
+                flash('error', Language::current() === 'en' ? 'Please select a target batch or course.' : 'অনুগ্রহ করে নির্দিষ্ট ব্যাচ বা বিভাগ নির্বাচন করুন।');
+                $this->redirect(base_url('admin/announcements'));
+            }
+        } else {
+            $targetId = null;
+        }
+
+        $classDate = sanitize($_POST['class_date'] ?? '');
+        $classTime = sanitize($_POST['class_time'] ?? '');
+
         Announcement::create([
-            'target_type' => sanitize($_POST['target_type'] ?? 'all'),
-            'target_id' => $_POST['target_id'] ?: null,
+            'target_type' => $targetType,
+            'target_id' => $targetId,
+            'target_student_ids' => $targetStudentIdsStr,
             'title_bn' => sanitize($_POST['title_bn'] ?? ''),
             'title_en' => sanitize($_POST['title_en'] ?? ''),
             'content_bn' => sanitize($_POST['content_bn'] ?? ''),
             'content_en' => sanitize($_POST['content_en'] ?? ''),
+            'class_date' => $classDate ?: null,
+            'class_time' => $classTime ?: null,
             'meet_link' => sanitize($_POST['meet_link'] ?? ''),
             'is_highlighted' => isset($_POST['is_highlighted']),
         ]);
 
-        flash('success', 'Announcement published (15th-of-month fee gate enforced automatically).');
+        flash('success', Language::current() === 'en'
+            ? 'Announcement & class detail published (15th-of-month fee gate applied automatically).'
+            : 'নোটিশ ও ক্লাসের বিবরণ সফলভাবে প্রকাশিত হয়েছে (বকেয়া ফি গেট স্বয়ংক্রিয়ভাবে প্রযোজ্য)।');
+        $this->redirect(base_url('admin/announcements'));
+    }
+
+    public function deleteAnnouncement(string $id): void
+    {
+        Auth::requireRole('admin');
+        Announcement::deleteById((int)$id);
+        flash('success', Language::current() === 'en' ? 'Announcement removed.' : 'নোটিশ মুছে ফেলা হয়েছে।');
         $this->redirect(base_url('admin/announcements'));
     }
 

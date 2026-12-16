@@ -88,6 +88,12 @@
     <?php foreach ($announcements as $a): ?>
       <div style="padding:10px 0; border-bottom:1px solid var(--border);">
         <strong><?= e(Language::field($a, 'title')) ?></strong>
+        <?php if (!empty($a['class_date']) || !empty($a['class_time'])): ?>
+          <div style="font-size:12px; color:var(--gold-deep); font-weight:600; margin-top:2px;" class="font-en">
+            <?= !empty($a['class_date']) ? '📅 ' . e($a['class_date']) : '' ?>
+            <?= !empty($a['class_time']) ? ' · ⏰ ' . e($a['class_time']) : '' ?>
+          </div>
+        <?php endif; ?>
         <p style="font-size:13.5px; color:var(--ink-muted);"><?= e(Language::field($a, 'content')) ?></p>
       </div>
     <?php endforeach; ?>

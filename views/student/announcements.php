@@ -36,11 +36,27 @@
     <p style="color:var(--ink-muted);"><?= $lang === 'en' ? 'No announcements yet.' : 'এখনও কোনো ঘোষণা নেই।' ?></p>
   <?php else: ?>
     <?php foreach ($announcements as $a): ?>
+      <?php
+        $audienceTag = $lang === 'en' ? 'All Students' : 'সকল শিক্ষার্থী';
+        if (($a['target_type'] ?? '') === 'batch') $audienceTag = $lang === 'en' ? 'My Batch Notice' : 'ব্যাচের নোটিশ';
+        elseif (($a['target_type'] ?? '') === 'personal') $audienceTag = $lang === 'en' ? '1-on-1 Students' : '১-অন-১ শিক্ষার্থী';
+        elseif (($a['target_type'] ?? '') === 'student') $audienceTag = $lang === 'en' ? 'Personal Notice for You' : 'আপনার জন্য বিশেষ নোটিশ';
+        elseif (($a['target_type'] ?? '') === 'course') $audienceTag = $lang === 'en' ? 'Division Notice' : 'বিভাগের নোটিশ';
+      ?>
       <div style="padding:14px; margin-bottom:12px; border-radius:10px; border:1px solid var(--border); background:<?= $a['is_highlighted'] ? 'var(--warning-bg)' : 'var(--paper)' ?>;">
-        <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;">
-          <strong><?= e(Language::field($a, 'title')) ?></strong>
+        <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:center;">
+          <div>
+            <strong><?= e(Language::field($a, 'title')) ?></strong>
+            <span class="badge badge-info" style="margin-left:6px; font-size:11px;"><?= e($audienceTag) ?></span>
+          </div>
           <small style="color:var(--ink-muted);" class="font-en"><?= e(substr($a['created_at'], 0, 10)) ?></small>
         </div>
+        <?php if (!empty($a['class_date']) || !empty($a['class_time'])): ?>
+          <div style="display:inline-flex; gap:10px; flex-wrap:wrap; margin-top:6px; padding:4px 10px; border-radius:6px; background:#fff; border:1px solid var(--border); font-size:12.5px; font-weight:600;" class="font-en">
+            <?php if (!empty($a['class_date'])): ?><span>📅 <?= e($a['class_date']) ?></span><?php endif; ?>
+            <?php if (!empty($a['class_time'])): ?><span>⏰ <?= e($a['class_time']) ?></span><?php endif; ?>
+          </div>
+        <?php endif; ?>
         <p style="margin-top:6px; font-size:14.5px;"><?= nl2br(e(Language::field($a, 'content'))) ?></p>
         <?php if (!empty($a['meet_link']) && $feeInfo['meet_allowed']): ?>
           <a href="<?= e($a['meet_link']) ?>" target="_blank" class="btn btn-gold" style="margin-top:10px; padding:6px 14px; font-size:13px;">Join Meet →</a>

@@ -143,12 +143,15 @@ CREATE TABLE IF NOT EXISTS `session_requests` (
 -- 8. Targeted Announcements & Google Meet Publisher
 CREATE TABLE IF NOT EXISTS `announcements` (
     `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    `target_type` ENUM('all', 'course', 'batch') NOT NULL DEFAULT 'all',
+    `target_type` ENUM('all', 'course', 'batch', 'personal', 'student') NOT NULL DEFAULT 'all',
     `target_id` INT UNSIGNED DEFAULT NULL,
+    `target_student_ids` VARCHAR(500) DEFAULT NULL,
     `title_bn` VARCHAR(255) NOT NULL,
     `title_en` VARCHAR(255) DEFAULT NULL,
     `content_bn` TEXT NOT NULL,
     `content_en` TEXT DEFAULT NULL,
+    `class_date` DATE DEFAULT NULL,
+    `class_time` VARCHAR(50) DEFAULT NULL,
     `meet_link` VARCHAR(500) DEFAULT NULL,
     `is_highlighted` TINYINT(1) NOT NULL DEFAULT 0,
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP

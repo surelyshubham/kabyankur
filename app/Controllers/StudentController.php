@@ -19,7 +19,12 @@ class StudentController extends Controller
         $student = Student::findByUserId(Auth::id());
         $feeInfo = FeeGate::getCurrentMonthStatus((int)$student['id']);
         $sessions = ClassSession::getUpcomingForStudent((int)$student['id'], $student['batch_id'] ? (int)$student['batch_id'] : null);
-        $announcements = Announcement::getForStudent($student['course_id'] ? (int)$student['course_id'] : null, $student['batch_id'] ? (int)$student['batch_id'] : null);
+        $announcements = Announcement::getForStudent(
+            $student['course_id'] ? (int)$student['course_id'] : null,
+            $student['batch_id'] ? (int)$student['batch_id'] : null,
+            (int)$student['id'],
+            (string)($student['class_type'] ?? 'group')
+        );
 
         $pdo = Database::getInstance()->getConnection();
         $openExams = $pdo->query('SELECT * FROM exams WHERE is_active = 1 AND registration_deadline >= CURDATE() ORDER BY start_date ASC')->fetchAll();
@@ -43,7 +48,12 @@ class StudentController extends Controller
         Auth::requireRole('student');
         $student = Student::findByUserId(Auth::id());
         $feeInfo = FeeGate::getCurrentMonthStatus((int)$student['id']);
-        $announcements = Announcement::getForStudent($student['course_id'] ? (int)$student['course_id'] : null, $student['batch_id'] ? (int)$student['batch_id'] : null);
+        $announcements = Announcement::getForStudent(
+            $student['course_id'] ? (int)$student['course_id'] : null,
+            $student['batch_id'] ? (int)$student['batch_id'] : null,
+            (int)$student['id'],
+            (string)($student['class_type'] ?? 'group')
+        );
 
         $batchMeetLink = null;
         if (!empty($student['batch_id'])) {
