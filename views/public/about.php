@@ -7,7 +7,7 @@
       </div>
       <div>
         <span class="eyebrow-tag"><?= e(__('about')) ?></span>
-        <h1 class="section-title" style="text-align: left;"><?= e($cms['tutor_name'] ?? 'সুস্মিতা রায়চৌধুরী') ?></h1>
+        <h1 class="section-title" style="text-align: left;"><?= e($cms['tutor_name'] ?? ($lang === 'en' ? 'Susmita Roychowdhury' : 'সুস্মিতা রায়চৌধুরী')) ?></h1>
         <p style="font-size: 16.5px; color: var(--ink-secondary); margin-bottom: 16px;">
           <?= e($cms['tutor_bio'] ?? '') ?>
         </p>

@@ -115,11 +115,14 @@ class Student
                 )'
             );
 
+            $nameEn = trim((string)($data['name_en'] ?? '')) ?: trim((string)($data['name_bn'] ?? 'Student'));
+            $nameBn = trim((string)($data['name_bn'] ?? '')) ?: $nameEn;
+
             $stmtStu->execute([
                 'user_id' => $userId,
                 'student_id' => $studentId,
-                'name_bn' => $data['name_bn'],
-                'name_en' => $data['name_en'],
+                'name_bn' => $nameBn,
+                'name_en' => $nameEn,
                 'photo_url' => $data['photo_url'] ?? null,
                 'dob' => !empty($data['dob']) ? $data['dob'] : null,
                 'guardian_bn' => $data['guardian_name'] ?? '',

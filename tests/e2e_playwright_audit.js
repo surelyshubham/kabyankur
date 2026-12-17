@@ -54,10 +54,13 @@ async function checkPage(page, area, path, viewports = [{ w: 1280, h: 800 }, { w
   await pubPage.goto(`${BASE_URL}/terms-and-conditions`, { waitUntil: 'domcontentloaded' });
   record('Public', 'Legal Business Name on /terms-and-conditions', (await pubPage.content()).includes('Kabyankur Recitation Academy'));
 
-  await pubPage.goto(`${BASE_URL}/lang/en`, { waitUntil: 'domcontentloaded' });
-  const enLang = await pubPage.evaluate(() => document.documentElement.lang);
-  record('Public', 'English Toggle (/lang/en)', enLang === 'en', `lang=${enLang}`);
+  await pubPage.goto(`${BASE_URL}/`, { waitUntil: 'domcontentloaded' });
+  const defaultLang = await pubPage.evaluate(() => document.documentElement.lang);
+  record('Public', 'Default Site Language Is English (en)', defaultLang === 'en', `lang=${defaultLang}`);
   await pubPage.goto(`${BASE_URL}/lang/bn`, { waitUntil: 'domcontentloaded' });
+  const bnLang = await pubPage.evaluate(() => document.documentElement.lang);
+  record('Public', 'Bangla Toggle (/lang/bn)', bnLang === 'bn', `lang=${bnLang}`);
+  await pubPage.goto(`${BASE_URL}/lang/en`, { waitUntil: 'domcontentloaded' });
   await pubCtx.close();
 
   // 2. Admin Panel End-to-End
@@ -147,7 +150,9 @@ async function checkPage(page, area, path, viewports = [{ w: 1280, h: 800 }, { w
   await adminPage.locator('input[name="target_student_ids[]"][value="1"]').check();
   await adminPage.fill('input[name="class_time"]', '08:00 PM – 09:00 PM IST');
   await adminPage.fill('input[name="title_bn"]', 'বিশেষ শিক্ষার্থীর সন্ধ্যার ক্লাস');
+  await adminPage.fill('input[name="title_en"]', 'Specialized Student Evening Class');
   await adminPage.fill('textarea[name="content_bn"]', 'কেবল নির্বাচিত শিক্ষার্থীর জন্য।');
+  await adminPage.fill('textarea[name="content_en"]', 'For selected student only.');
   await adminPage.click('form[action*="admin/announcements"] button[type="submit"]');
   await adminPage.waitForLoadState('domcontentloaded');
 
@@ -155,11 +160,13 @@ async function checkPage(page, area, path, viewports = [{ w: 1280, h: 800 }, { w
   await adminPage.selectOption('#ann_batch_select', '1');
   await adminPage.fill('input[name="class_time"]', '07:00 PM – 08:00 PM IST');
   await adminPage.fill('input[name="title_bn"]', 'ব্যাচ ১ সন্ধ্যার ক্লাস বিবরণ');
+  await adminPage.fill('input[name="title_en"]', 'Batch 1 Evening Class Details');
   await adminPage.fill('textarea[name="content_bn"]', 'সন্ধ্যা ৭টায় ব্যাচ ১ এর কবিতা পাঠ।');
+  await adminPage.fill('textarea[name="content_en"]', 'Evening recitation for Batch 1 at 7 PM.');
   await adminPage.click('form[action*="admin/announcements"] button[type="submit"]');
   await adminPage.waitForLoadState('domcontentloaded');
   const annAdminHtml = await adminPage.content();
-  record('Admin', 'Targeted Announcements (All/Batch/1-on-1/Specialized Student + Class Details)', hasAllTargets && annAdminHtml.includes('বিশেষ শিক্ষার্থীর সন্ধ্যার ক্লাস') && annAdminHtml.includes('ব্যাচ ১ সন্ধ্যার ক্লাস বিবরণ'));
+  record('Admin', 'Targeted Announcements (All/Batch/1-on-1/Specialized Student + Class Details)', hasAllTargets && (annAdminHtml.includes('Specialized Student Evening Class') || annAdminHtml.includes('বিশেষ শিক্ষার্থীর সন্ধ্যার ক্লাস')) && (annAdminHtml.includes('Batch 1 Evening Class Details') || annAdminHtml.includes('ব্যাচ ১ সন্ধ্যার ক্লাস বিবরণ')));
 
   // Admin Functional: Student Profile Individual Attendance
   await adminPage.goto(`${BASE_URL}/admin/students/1`, { waitUntil: 'domcontentloaded' });
@@ -174,7 +181,8 @@ async function checkPage(page, area, path, viewports = [{ w: 1280, h: 800 }, { w
   const stuPage = await stuCtx.newPage();
   const testEmail = `e2e_${Date.now()}@example.com`;
   await stuPage.goto(`${BASE_URL}/register`, { waitUntil: 'domcontentloaded' });
-  await stuPage.fill('input[name="name_bn"]', 'টেস্ট শিক্ষার্থী');
+  const hasNoNameBn = (await stuPage.locator('input[name="name_bn"]').count()) === 0;
+  record('Student', 'Registration Form Removes Bangla Name Requirement', hasNoNameBn);
   await stuPage.fill('input[name="name_en"]', 'E2E Test Student');
   await stuPage.fill('input[name="email"]', testEmail);
   await stuPage.fill('input[name="password"]', 'TestPass123!');
@@ -265,7 +273,7 @@ async function checkPage(page, area, path, viewports = [{ w: 1280, h: 800 }, { w
   await stuPage.goto(`${BASE_URL}/student/announcements`, { waitUntil: 'domcontentloaded' });
   const annHtml = await stuPage.content();
   record('Student', 'Announcements Shows 10-Min Warning (No Lock)', annHtml.includes('১০ মিনিটের') || annHtml.includes('10 minutes'));
-  record('Student', 'Targeted Class Announcement Shown Only to Matching Batch & Not Leaked from Specialized Student', annHtml.includes('ব্যাচ ১ সন্ধ্যার ক্লাস বিবরণ') && annHtml.includes('07:00 PM') && !annHtml.includes('বিশেষ শিক্ষার্থীর সন্ধ্যার ক্লাস'));
+  record('Student', 'Targeted Class Announcement Shown Only to Matching Batch & Not Leaked from Specialized Student', (annHtml.includes('Batch 1 Evening Class Details') || annHtml.includes('ব্যাচ ১ সন্ধ্যার ক্লাস বিবরণ')) && annHtml.includes('07:00 PM') && !annHtml.includes('Specialized Student Evening Class') && !annHtml.includes('বিশেষ শিক্ষার্থীর সন্ধ্যার ক্লাস'));
 
   await stuPage.goto(`${BASE_URL}/student/merchandise`, { waitUntil: 'domcontentloaded' });
   const stuMerchHtml = await stuPage.content();
@@ -273,7 +281,7 @@ async function checkPage(page, area, path, viewports = [{ w: 1280, h: 800 }, { w
 
   await stuPage.goto(`${BASE_URL}/student/vacations`, { waitUntil: 'domcontentloaded' });
   const vacHtml = await stuPage.content();
-  record('Student', 'Official 10 Vacations Loaded', vacHtml.includes('সরস্বতী পূজা') && vacHtml.includes('বড়দিন'));
+  record('Student', 'Official 10 Vacations Loaded', (vacHtml.includes('Saraswati Puja') || vacHtml.includes('সরস্বতী পূজা')) && (vacHtml.includes('Christmas') || vacHtml.includes('বড়দিন')));
 
   await stuPage.goto(`${BASE_URL}/student/tongue-twisters`, { waitUntil: 'domcontentloaded' });
   const ttHtml = await stuPage.content();

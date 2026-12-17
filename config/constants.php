@@ -18,7 +18,7 @@ define('STUDENT_ID_PREFIX', 'REC');
 define('CERTIFICATE_PREFIX', 'CERT');
 define('INVOICE_PREFIX', 'INV');
 define('FEE_GATE_CUTOFF_DAY', 15); // Unpaid after 15th locks Google Meet link
-define('DEFAULT_LANG', 'bn');
+define('DEFAULT_LANG', 'en');
 define('SUPPORTED_LANGS', ['bn', 'en']);
 
 // Upload Limits

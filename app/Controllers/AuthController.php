@@ -104,11 +104,14 @@ class AuthController extends Controller
                 }
             }
 
+            $nameEn = sanitize($_POST['name_en'] ?? $_POST['name_bn'] ?? '');
+            $nameBn = sanitize($_POST['name_bn'] ?? '') ?: $nameEn;
+
             $created = Student::createMasterProfile([
                 'email' => $email,
                 'password' => $password,
-                'name_bn' => sanitize($_POST['name_bn'] ?? ''),
-                'name_en' => sanitize($_POST['name_en'] ?? ''),
+                'name_bn' => $nameBn,
+                'name_en' => $nameEn,
                 'guardian_name' => sanitize($_POST['guardian_name'] ?? ''),
                 'dob' => sanitize($_POST['dob'] ?? ''),
                 'phone_whatsapp' => sanitize($_POST['phone_whatsapp'] ?? ''),
@@ -171,7 +174,7 @@ class AuthController extends Controller
                 '[Kabyankur] New Student Registration — ' . $created['student_id'],
                 '<h3>New Student Registered (Awaiting Verification & Approval)</h3>'
                 . '<p><strong>Student ID:</strong> ' . e($created['student_id']) . '</p>'
-                . '<p><strong>Name:</strong> ' . e(sanitize($_POST['name_bn'] ?? '')) . ' (' . e(sanitize($_POST['name_en'] ?? '')) . ')</p>'
+                . '<p><strong>Name:</strong> ' . e($nameEn) . '</p>'
                 . '<p><strong>Email:</strong> ' . e($email) . ' | <strong>WhatsApp:</strong> ' . e(sanitize($_POST['phone_whatsapp'] ?? '')) . '</p>'
                 . '<p><strong>Selected Slot:</strong> ' . e($batchSummary) . '</p>'
                 . '<p><a href="' . e(base_url('admin/students')) . '">Review & Approve in Admin Panel →</a></p>'

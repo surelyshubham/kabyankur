@@ -91,15 +91,9 @@
       <form method="POST" action="<?= e(base_url('register')) ?>" enctype="multipart/form-data">
         <?= csrf_field() ?>
 
-        <div class="grid-2">
-          <div class="form-group">
-            <label class="form-label"><?= e(__('full_name_bn')) ?> *</label>
-            <input class="form-control" type="text" name="name_bn" required>
-          </div>
-          <div class="form-group">
-            <label class="form-label"><?= e(__('full_name_en')) ?> *</label>
-            <input class="form-control" type="text" name="name_en" required>
-          </div>
+        <div class="form-group">
+          <label class="form-label"><?= e(__('full_name_en')) ?> *</label>
+          <input class="form-control" type="text" name="name_en" required placeholder="<?= $lang === 'en' ? 'Enter student full name' : 'শিক্ষার্থীর সম্পূর্ণ নাম লিখুন' ?>">
         </div>
 
         <div class="grid-2">
