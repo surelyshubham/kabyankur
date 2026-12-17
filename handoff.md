@@ -1,6 +1,6 @@
 # Kabyankur (কাব্যাঙ্কুর) — Detailed Project Status & Session Handoff (`handoff.md`)
 
-**Last Updated:** 2026-12-17 13:05 IST
+**Last Updated:** 2026-12-17 16:58 IST
 **Repository:** `https://github.com/surelyshubham/kabyankur.git`
 **Branch:** `main`
 **Active Design Reference:** `design.md` (Locked to **Mockup V3 — Global Conservatory & Tiro Bangla**)
@@ -26,7 +26,7 @@
 | **Phase 12** | **Step 25** | Review Screenshots Gallery (`reviews.screenshot_url`) + Admin Upload & Horizontal Slider on `/` — **112/112 Playwright E2E Passed** | **Done** |
 | **Phase 13** | **Step 26** | Live Teacher Batch & Slot Timing Selector on `/register` (filtered by Department & Group/1-on-1, live seats left, `#slot-timing-prompt` confirmation, deep-link pre-selection from `/` and `/slots`, `students.batch_id` persistence & admin notification) — **113/113 Playwright E2E Passed** | **Done** |
 | **Phase 14** | **Step 27** | Targeted Evening Class Announcements (`all`, `batch`, `personal` 1-on-1, `student` multi-select specialized students, `course`) with Class Date/Time fields, Admin Published Notices Table + Delete (`/admin/announcements/delete/{id}`), Student Audience Badges, Post-15th 10-Min Warning Fix (`views/student/announcements.php`), & `database/migration_phase14.sql` — **115/115 Playwright E2E Passed** | **Done** |
-| **Phase 15** | **Step 28** | English Set as Default Main Site Language (`DEFAULT_LANG = 'en'` in `config/constants.php`), Removed Bangla Name Input (`name_bn`) From Student Registration (`views/auth/register.php`, auto-populated fallback in `AuthController` & `Student`) — **117/117 Playwright E2E Passed** | **Done** |
+| **Phase 15** | **Step 28** | English Set as Default Main Site Language (`DEFAULT_LANG = 'en'` in `config/constants.php`), Removed Bangla Name Input (`name_bn`) From Student Registration (`views/auth/register.php`, auto-populated fallback in `AuthController` & `Student`), & Fixed Email Verification/Approval Absolute URLs via `abs_url()` (`app/Helpers/functions.php`) — **117/117 Playwright E2E Passed** | **Done** |
 
 ---
 

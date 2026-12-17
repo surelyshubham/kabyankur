@@ -155,20 +155,22 @@ class AuthController extends Controller
             }
 
             // Send Verification Email to Student (do NOT auto-login; requires Email Verify + Admin Approval)
-            $verifyUrl = base_url('verify-email/' . $created['verify_token']);
+            $verifyUrl = abs_url('verify-email/' . $created['verify_token']);
             MailService::send(
                 $email,
                 'Verify Your Email — Kabyankur Recitation Academy',
                 '<h2>Welcome to Kabyankur Recitation Academy</h2>'
-                . '<p>Dear ' . e(sanitize($_POST['name_en'] ?? $_POST['name_bn'] ?? '')) . ',</p>'
+                . '<p>Dear ' . e($nameEn) . ',</p>'
                 . '<p>Your Student ID is <strong>' . e($created['student_id']) . '</strong>.</p>'
                 . '<p><strong>Step 1:</strong> Please verify your email address by clicking the link below:</p>'
                 . '<p><a href="' . e($verifyUrl) . '" style="display:inline-block;padding:10px 20px;background:#F5A623;color:#141517;font-weight:bold;text-decoration:none;border-radius:6px;">Verify Email Address →</a></p>'
+                . '<p style="font-size:12px;color:#555;">Or copy this link into your browser:<br><a href="' . e($verifyUrl) . '">' . e($verifyUrl) . '</a></p>'
                 . '<p><strong>Step 2:</strong> After email verification, our Tutor Admin will review and approve your account before your first login.</p>'
             );
 
             // Notify Admin of New Registration
             $adminEmail = CmsContent::getSetting('contact_email', 'admin@kabyankur.com');
+            $adminStudentsUrl = abs_url('admin/students');
             MailService::send(
                 $adminEmail,
                 '[Kabyankur] New Student Registration — ' . $created['student_id'],
@@ -177,7 +179,7 @@ class AuthController extends Controller
                 . '<p><strong>Name:</strong> ' . e($nameEn) . '</p>'
                 . '<p><strong>Email:</strong> ' . e($email) . ' | <strong>WhatsApp:</strong> ' . e(sanitize($_POST['phone_whatsapp'] ?? '')) . '</p>'
                 . '<p><strong>Selected Slot:</strong> ' . e($batchSummary) . '</p>'
-                . '<p><a href="' . e(base_url('admin/students')) . '">Review & Approve in Admin Panel →</a></p>'
+                . '<p><a href="' . e($adminStudentsUrl) . '">Review & Approve in Admin Panel →</a></p>'
             );
 
             $_SESSION['pending_verify_email'] = $email;
@@ -205,9 +207,13 @@ class AuthController extends Controller
         ]);
     }
 
-    public function verifyEmail(string $token): void
+    public function verifyEmail(string $token = ''): void
     {
-        $tok = sanitize($token);
+        $tok = trim(sanitize($token !== '' ? $token : (string)($_GET['token'] ?? '')));
+        if ($tok === '') {
+            flash('error', Language::current() === 'en' ? 'Verification token is missing.' : 'ভেরিফিকেশন টোকেন অনুপস্থিত।');
+            $this->redirect(base_url('login'));
+        }
         $pdo = Database::getInstance()->getConnection();
         $stmt = $pdo->prepare('SELECT id, email, admin_approved_at FROM users WHERE email_verify_token = ? LIMIT 1');
         $stmt->execute([$tok]);
@@ -245,10 +251,12 @@ class AuthController extends Controller
         if ($user && empty($user['email_verified_at'])) {
             $tok = bin2hex(random_bytes(32));
             $pdo->prepare('UPDATE users SET email_verify_token = ? WHERE id = ?')->execute([$tok, (int)$user['id']]);
+            $resendUrl = abs_url('verify-email/' . $tok);
             MailService::send(
                 $email,
                 'Verify Your Email — Kabyankur Recitation Academy',
-                '<p>Click here to verify your email: <a href="' . e(base_url('verify-email/' . $tok)) . '">Verify Email →</a></p>'
+                '<p>Click here to verify your email: <a href="' . e($resendUrl) . '">Verify Email →</a></p>'
+                . '<p style="font-size:12px;color:#555;">Or copy this link: <a href="' . e($resendUrl) . '">' . e($resendUrl) . '</a></p>'
             );
         }
         $_SESSION['pending_verify_email'] = $email;

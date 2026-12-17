@@ -167,7 +167,7 @@ class AdminController extends Controller
                 MailService::send(
                     $row['email'],
                     'Account Approved — Kabyankur Recitation Academy',
-                    '<h2>Your Account is Approved!</h2><p>Dear ' . e($row['name_en'] ?: $row['name_bn']) . ',</p><p>Your Student ID <strong>' . e($row['student_id']) . '</strong> is now active. You can log in at <a href="' . e(base_url('login')) . '">' . e(base_url('login')) . '</a>.</p>'
+                    '<h2>Your Account is Approved!</h2><p>Dear ' . e($row['name_en'] ?: $row['name_bn']) . ',</p><p>Your Student ID <strong>' . e($row['student_id']) . '</strong> is now active. You can log in at <a href="' . e(abs_url('login')) . '">' . e(abs_url('login')) . '</a>.</p>'
                 );
                 flash('success', 'Student approved & activated! Approval email sent.');
             } else {
@@ -267,7 +267,7 @@ class AdminController extends Controller
                     'Your Kabyankur Portal Login Details — ' . $created['student_id'],
                     '<h2>Welcome to Kabyankur Recitation Academy</h2>'
                     . '<p>Your Student Portal account is active.</p>'
-                    . '<p><strong>Login URL:</strong> <a href="' . e(base_url('login')) . '">' . e(base_url('login')) . '</a><br>'
+                    . '<p><strong>Login URL:</strong> <a href="' . e(abs_url('login')) . '">' . e(abs_url('login')) . '</a><br>'
                     . '<strong>Email:</strong> ' . e($email) . '<br>'
                     . '<strong>Temporary Password:</strong> ' . e($pass) . '</p>'
                 );

@@ -65,3 +65,17 @@ function base_url(string $path = ''): string
     }
     return $scriptDir . '/' . ltrim($path, '/');
 }
+
+function abs_url(string $path = ''): string
+{
+    $config = require CONFIG_PATH . '/config.php';
+    if (!empty($config['base_url'])) {
+        return rtrim($config['base_url'], '/') . '/' . ltrim($path, '/');
+    }
+    $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https')
+        || ((int)($_SERVER['SERVER_PORT'] ?? 0) === 443);
+    $scheme = $isHttps ? 'https' : 'http';
+    $host = $_SERVER['HTTP_HOST'] ?? 'kabyankur.in';
+    return $scheme . '://' . $host . '/' . ltrim(base_url($path), '/');
+}
