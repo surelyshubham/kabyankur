@@ -5,8 +5,11 @@
     <p style="margin-bottom:16px;">
       <strong><?= $lang === 'en' ? 'Dispatch Status:' : 'ডেলিভারি অবস্থা:' ?></strong>
       <span class="badge badge-<?= $kit['status'] === 'delivered' ? 'success' : ($kit['status'] === 'dispatched' ? 'info' : 'warning') ?>"><?= strtoupper(e($kit['status'])) ?></span>
-      <?php if (!empty($kit['tracking_number'])): ?>
-        &nbsp;| <strong>Tracking:</strong> <?= e($kit['courier_name']) ?> (<?= e($kit['tracking_number']) ?>)
+      <?php if (!empty($kit['tracking_number']) || !empty($kit['tracking_url'])): ?>
+        &nbsp;| <strong>Tracking:</strong> <?= e($kit['courier_name'] ?? '') ?> <?= !empty($kit['tracking_number']) ? '(' . e($kit['tracking_number']) . ')' : '' ?>
+        <?php if (!empty($kit['tracking_url'])): ?>
+          &nbsp;<a href="<?= e($kit['tracking_url']) ?>" target="_blank" rel="noopener" class="btn btn-gold" style="padding:4px 12px; font-size:12px; text-decoration:none; display:inline-block;">🚚 Track Package ↗</a>
+        <?php endif; ?>
       <?php endif; ?>
     </p>
     <form method="POST" action="<?= e(base_url('student/welcome-kit')) ?>">

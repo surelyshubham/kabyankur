@@ -38,10 +38,11 @@ class WelcomeKit
         $stmt->execute(['ts' => $tshirt, 'ut' => $uttoriyo, 'sid' => $studentPk]);
     }
 
-    public static function updateFulfillment(int $kitId, string $status, string $courier, string $tracking, string $notes): void
+    public static function updateFulfillment(int $kitId, string $status, string $courier, string $tracking, string $notes, string $trackingUrl = ''): void
     {
         $pdo = Database::getInstance()->getConnection();
-        $stmt = $pdo->prepare('UPDATE welcome_kits SET status = :st, courier_name = :cn, tracking_number = :tn, notes = :nt WHERE id = :id');
-        $stmt->execute(['st' => $status, 'cn' => $courier, 'tn' => $tracking, 'nt' => $notes, 'id' => $kitId]);
+        $cleanUrl = ($trackingUrl !== '' && preg_match('#^https?://#i', $trackingUrl)) ? $trackingUrl : null;
+        $stmt = $pdo->prepare('UPDATE welcome_kits SET status = :st, courier_name = :cn, tracking_number = :tn, tracking_url = :tu, notes = :nt WHERE id = :id');
+        $stmt->execute(['st' => $status, 'cn' => $courier, 'tn' => $tracking, 'tu' => $cleanUrl, 'nt' => $notes, 'id' => $kitId]);
     }
 }

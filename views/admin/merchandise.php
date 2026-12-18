@@ -167,6 +167,7 @@
                   </select>
                   <input type="text" name="courier_name" value="<?= e($ord['courier_name'] ?? '') ?>" placeholder="Courier" class="form-control" style="width:100px; padding:4px 8px; font-size:12px;">
                   <input type="text" name="tracking_number" value="<?= e($ord['tracking_number'] ?? '') ?>" placeholder="Tracking #" class="form-control" style="width:110px; padding:4px 8px; font-size:12px;">
+                  <input type="url" name="tracking_url" value="<?= e($ord['tracking_url'] ?? '') ?>" placeholder="Tracking URL (https://...)" class="form-control" style="width:180px; padding:4px 8px; font-size:12px;">
                   <button type="submit" class="btn btn-gold" style="padding:4px 10px; font-size:12px;">Save</button>
                 </form>
               </td>

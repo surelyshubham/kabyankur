@@ -239,6 +239,24 @@ async function checkPage(page, area, path, viewports = [{ w: 1280, h: 800 }, { w
     await approveLink.click();
     await admAppPage.waitForLoadState('domcontentloaded');
   }
+  // Admin saves Courier Tracking URL on Student's Merchandise Order & verifies Welcome Kits Input
+  await admAppPage.goto(`${BASE_URL}/admin/merchandise`, { waitUntil: 'domcontentloaded' });
+  const orderForm = admAppPage.locator('form[action*="admin/merchandise/order/update"]').first();
+  let trackingSavedOk = false;
+  if (await orderForm.count() > 0 && await orderForm.locator('input[name="tracking_url"]').count() > 0) {
+    await orderForm.locator('input[name="courier_name"]').fill('India Post');
+    await orderForm.locator('input[name="tracking_number"]').fill('IND987654321');
+    await orderForm.locator('input[name="tracking_url"]').fill('https://www.indiapost.gov.in/?track=IND987654321');
+    await orderForm.locator('button[type="submit"]').click();
+    await admAppPage.waitForLoadState('domcontentloaded');
+    const updatedMerchAdmin = await admAppPage.content();
+    trackingSavedOk = updatedMerchAdmin.includes('https://www.indiapost.gov.in/?track=IND987654321');
+  }
+  await admAppPage.goto(`${BASE_URL}/admin/welcome-kits`, { waitUntil: 'domcontentloaded' });
+  const wkFormCount = await admAppPage.locator('form[action*="admin/welcome-kits/update"]').count();
+  const wkHasTrackingUrl = wkFormCount === 0 || (await admAppPage.locator('form[action*="admin/welcome-kits/update"] input[name="tracking_url"]').count()) > 0;
+  record('Admin', 'Merchandise & Welcome Kits Support Courier Tracking URL', trackingSavedOk && wkHasTrackingUrl);
+
   await admAppCtx.close();
 
   // Now Student logs in -> succeeds!
@@ -280,6 +298,7 @@ async function checkPage(page, area, path, viewports = [{ w: 1280, h: 800 }, { w
 
   await stuPage.goto(`${BASE_URL}/student/merchandise`, { waitUntil: 'domcontentloaded' });
   const stuMerchHtml = await stuPage.content();
+  const trackBtnCount = await stuPage.locator('a[href="https://www.indiapost.gov.in/?track=IND987654321"]').count();
   const tshirtSizeSel = stuPage.locator('.merch-size:has(option[value*="36"])').first();
   let merchRangeOk = stuMerchHtml.includes('₹350 – ₹400');
   if (await tshirtSizeSel.count() > 0) {
@@ -288,7 +307,7 @@ async function checkPage(page, area, path, viewports = [{ w: 1280, h: 800 }, { w
     const lblTxt = await stuPage.locator(`.merch-selected-price[data-id="${pid}"]`).innerText();
     merchRangeOk = merchRangeOk && lblTxt.includes('400');
   }
-  record('Student', 'Admission Merchandise Order & Inch Variation Price Switching (₹350–₹400)', stuMerchHtml.includes('ORD-') && merchRangeOk);
+  record('Student', 'Admission Merchandise Order, Tracking URL Link & Inch Variation Price Switching (₹350–₹400)', stuMerchHtml.includes('ORD-') && merchRangeOk && stuMerchHtml.includes('Track Package') && trackBtnCount > 0);
 
   await stuPage.goto(`${BASE_URL}/student/vacations`, { waitUntil: 'domcontentloaded' });
   const vacHtml = await stuPage.content();

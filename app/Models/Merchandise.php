@@ -340,12 +340,15 @@ class Merchandise
     public static function updateFulfillment(int $orderId, array $data): void
     {
         $pdo = Database::getInstance()->getConnection();
+        $rawUrl = trim((string)($data['tracking_url'] ?? ''));
+        $trackingUrl = ($rawUrl !== '' && preg_match('#^https?://#i', $rawUrl)) ? sanitize($rawUrl) : null;
         $stmt = $pdo->prepare('
             UPDATE merchandise_orders
             SET order_status = ?,
                 payment_status = ?,
                 courier_name = ?,
                 tracking_number = ?,
+                tracking_url = ?,
                 admin_notes = ?
             WHERE id = ?
         ');
@@ -354,6 +357,7 @@ class Merchandise
             in_array($data['payment_status'] ?? 'pending', ['pending', 'paid', 'failed'], true) ? $data['payment_status'] : 'pending',
             sanitize($data['courier_name'] ?? ''),
             sanitize($data['tracking_number'] ?? ''),
+            $trackingUrl,
             sanitize($data['admin_notes'] ?? ''),
             $orderId,
         ]);

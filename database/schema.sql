@@ -298,6 +298,7 @@ CREATE TABLE IF NOT EXISTS `welcome_kits` (
     `status` ENUM('pending', 'dispatched', 'delivered') NOT NULL DEFAULT 'pending',
     `courier_name` VARCHAR(120) DEFAULT NULL,
     `tracking_number` VARCHAR(120) DEFAULT NULL,
+    `tracking_url` VARCHAR(500) DEFAULT NULL,
     `notes` VARCHAR(500) DEFAULT NULL,
     `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     CONSTRAINT `fk_kit_student` FOREIGN KEY (`student_id`) REFERENCES `students`(`id`) ON DELETE CASCADE
@@ -467,6 +468,7 @@ CREATE TABLE IF NOT EXISTS `merchandise_orders` (
     `order_status` ENUM('pending', 'confirmed', 'dispatched', 'delivered', 'cancelled') NOT NULL DEFAULT 'pending',
     `courier_name` VARCHAR(120) DEFAULT NULL,
     `tracking_number` VARCHAR(120) DEFAULT NULL,
+    `tracking_url` VARCHAR(500) DEFAULT NULL,
     `admin_notes` VARCHAR(500) DEFAULT NULL,
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,

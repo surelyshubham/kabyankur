@@ -1,6 +1,6 @@
 # Kabyankur (কাব্যাঙ্কুর) — Detailed Project Status & Session Handoff (`handoff.md`)
 
-**Last Updated:** 2026-12-18 17:45 IST
+**Last Updated:** 2026-12-18 18:30 IST
 **Repository:** `https://github.com/surelyshubham/kabyankur.git`
 **Branch:** `main`
 **Active Design Reference:** `design.md` (Locked to **Mockup V3 — Global Conservatory & Tiro Bangla**)
@@ -28,6 +28,7 @@
 | **Phase 14** | **Step 27** | Targeted Evening Class Announcements (`all`, `batch`, `personal` 1-on-1, `student` multi-select specialized students, `course`) with Class Date/Time fields, Admin Published Notices Table + Delete (`/admin/announcements/delete/{id}`), Student Audience Badges, Post-15th 10-Min Warning Fix (`views/student/announcements.php`), & `database/migration_phase14.sql` — **115/115 Playwright E2E Passed** | **Done** |
 | **Phase 15** | **Step 28** | English Set as Default Main Site Language (`DEFAULT_LANG = 'en'` in `config/constants.php`), Removed Bangla Name Input (`name_bn`) From Student Registration (`views/auth/register.php`, auto-populated fallback in `AuthController` & `Student`), & Fixed Email Verification/Approval Absolute URLs via `abs_url()` (`app/Helpers/functions.php`) — **117/117 Playwright E2E Passed** | **Done** |
 | **Phase 16** | **Step 29** | Unlimited Inch-Based Merchandise Variations & Price Range (`max_price` + `size_prices_json` in `schema.sql` & `migration_phase16.sql`), Admin `+ Add Variation` Builder (`24"`, `26"`, `28"` = ₹350; `30"`, `32"`, `34"`, `36"` = ₹400), Live Range Display (`₹350 – ₹400`), & Live Size Price Switching on `/register` and `/student/merchandise` — **117/117 Playwright E2E Passed** | **Done** |
+| **Phase 17** | **Step 30** | Courier Tracking URL (`tracking_url` column on `merchandise_orders` & `welcome_kits` in `schema.sql` & `database/migration_phase17.sql`), Admin Tracking URL input in `/admin/merchandise` & `/admin/welcome-kits`, & clickable `🚚 Track Package ↗` button in `/student/merchandise` & `/student/welcome-kit` — **118/118 Playwright E2E Passed** | **Done** |
 
 ---
 
@@ -46,6 +47,6 @@
 ## 3. Deployment Readiness Checklist
 1. Update `config/config.php` with production MySQL credentials, SMTP credentials, and Google OAuth keys.
 2. Upload project files to `public_html/` (excluding `.git/` and `docs/`).
-3. Ensure `database/schema.sql`, `database/seed.sql`, and incremental migrations (through `database/migration_phase16.sql`) are imported into MySQL.
+3. Ensure `database/schema.sql`, `database/seed.sql`, and incremental migrations (through `database/migration_phase17.sql`) are imported into MySQL.
 4. Set `0755` permissions on `public/uploads/` and `storage/`.
 5. Configure daily cPanel cron job pointing to `scripts/cron_daily.php`.

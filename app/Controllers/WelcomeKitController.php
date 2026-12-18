@@ -56,7 +56,8 @@ class WelcomeKitController extends Controller
             sanitize($_POST['status'] ?? 'pending'),
             sanitize($_POST['courier_name'] ?? ''),
             sanitize($_POST['tracking_number'] ?? ''),
-            sanitize($_POST['notes'] ?? '')
+            sanitize($_POST['notes'] ?? ''),
+            sanitize($_POST['tracking_url'] ?? '')
         );
         flash('success', 'Welcome kit status updated.');
         header('Location: ' . base_url('admin/welcome-kits'));

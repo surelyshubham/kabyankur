@@ -102,8 +102,15 @@
               <td><span class="badge badge-<?= $ord['payment_status'] === 'paid' ? 'success' : 'warning' ?>"><?= e(strtoupper($ord['payment_status'])) ?></span></td>
               <td><span class="badge badge-<?= $ord['order_status'] === 'delivered' ? 'success' : 'info' ?>"><?= e(ucfirst($ord['order_status'])) ?></span></td>
               <td class="font-en">
-                <?php if (!empty($ord['tracking_number'])): ?>
-                  <?= e($ord['courier_name'] ?? '') ?>: <strong><?= e($ord['tracking_number']) ?></strong>
+                <?php if (!empty($ord['tracking_number']) || !empty($ord['tracking_url'])): ?>
+                  <?php if (!empty($ord['tracking_number'])): ?>
+                    <?= e($ord['courier_name'] ?? '') ?><?= !empty($ord['courier_name']) ? ': ' : '' ?><strong><?= e($ord['tracking_number']) ?></strong>
+                  <?php endif; ?>
+                  <?php if (!empty($ord['tracking_url'])): ?>
+                    <div style="margin-top:4px;">
+                      <a href="<?= e($ord['tracking_url']) ?>" target="_blank" rel="noopener" class="btn btn-gold" style="padding:3px 10px; font-size:11px; text-decoration:none; display:inline-block;">🚚 Track Package ↗</a>
+                    </div>
+                  <?php endif; ?>
                 <?php else: ?>
                   <span style="color:var(--ink-muted);">—</span>
                 <?php endif; ?>

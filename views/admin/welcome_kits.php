@@ -29,6 +29,7 @@
                 </select>
                 <input type="text" name="courier_name" value="<?= e($k['courier_name']) ?>" placeholder="Courier" class="form-control" style="width:100px; padding:4px;">
                 <input type="text" name="tracking_number" value="<?= e($k['tracking_number']) ?>" placeholder="Tracking #" class="form-control" style="width:120px; padding:4px;">
+                <input type="url" name="tracking_url" value="<?= e($k['tracking_url'] ?? '') ?>" placeholder="Tracking URL (https://...)" class="form-control" style="width:180px; padding:4px;">
                 <button type="submit" class="btn btn-gold" style="padding:4px 10px; font-size:12px;">Save</button>
               </form>
             </td>
