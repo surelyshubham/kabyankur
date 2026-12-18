@@ -109,17 +109,20 @@ async function checkPage(page, area, path, viewports = [{ w: 1280, h: 800 }, { w
   const batchHtml = await adminPage.content();
   record('Admin', 'Save Personal Slot Duration (30m) & Reg Fee', batchHtml.includes('value="30"') && !/Fatal error|Uncaught/i.test(batchHtml));
 
-  // Admin Functional: Create Merchandise Product (No delivery_charge field)
+  // Admin Functional: Create Merchandise Product with Inch Variations & Price Range (350-400)
   await adminPage.goto(`${BASE_URL}/admin/merchandise`, { waitUntil: 'domcontentloaded' });
   const hasDelField = await adminPage.locator('input[name="delivery_charge"]').count();
   const adminCardBg = await adminPage.locator('.p-card').first().evaluate(el => getComputedStyle(el).backgroundColor);
-  await adminPage.fill('input[name="name_bn"]', 'টেস্ট কাব্যাঙ্কুর ডায়েরি');
-  await adminPage.fill('input[name="name_en"]', 'Test Kabyankur Diary');
-  await adminPage.fill('input[name="price"]', '150');
+  await adminPage.fill('input[name="name_bn"]', 'টেস্ট কাব্যাঙ্কুর টি-শার্ট');
+  await adminPage.fill('input[name="name_en"]', 'Test Kabyankur T-Shirt');
+  await adminPage.fill('input[name="price"]', '350');
+  await adminPage.click('button:has-text("Add Variation")');
+  await adminPage.locator('input[name="size_labels[]"]').last().fill('36"');
+  await adminPage.locator('input[name="size_prices[]"]').last().fill('400');
   await adminPage.click('form[action*="merchandise/product/save"] button[type="submit"]');
   await adminPage.waitForLoadState('domcontentloaded');
   const merchAdminHtml = await adminPage.content();
-  record('Admin', 'Create Merchandise Product (CSS + No Delivery Charge)', hasDelField === 0 && adminCardBg === 'rgb(255, 255, 255)' && (merchAdminHtml.includes('Test Kabyankur Diary') || merchAdminHtml.includes('টেস্ট কাব্যাঙ্কুর ডায়েরি')));
+  record('Admin', 'Create Merchandise w/ Inch Variations & Price Range (₹350–₹400, No Delivery Charge)', hasDelField === 0 && adminCardBg === 'rgb(255, 255, 255)' && merchAdminHtml.includes('Test Kabyankur T-Shirt') && merchAdminHtml.includes('₹350 – ₹400') && merchAdminHtml.includes('36"'));
 
   // Admin Functional: Create Past Event (backdated, blank deadline) + Add Gallery Photo
   await adminPage.goto(`${BASE_URL}/admin/events`, { waitUntil: 'domcontentloaded' });
@@ -277,7 +280,15 @@ async function checkPage(page, area, path, viewports = [{ w: 1280, h: 800 }, { w
 
   await stuPage.goto(`${BASE_URL}/student/merchandise`, { waitUntil: 'domcontentloaded' });
   const stuMerchHtml = await stuPage.content();
-  record('Student', 'Admission Merchandise Order Appears in Portal', stuMerchHtml.includes('ORD-'));
+  const tshirtSizeSel = stuPage.locator('.merch-size:has(option[value*="36"])').first();
+  let merchRangeOk = stuMerchHtml.includes('₹350 – ₹400');
+  if (await tshirtSizeSel.count() > 0) {
+    const pid = await tshirtSizeSel.getAttribute('data-id');
+    await tshirtSizeSel.selectOption('36"');
+    const lblTxt = await stuPage.locator(`.merch-selected-price[data-id="${pid}"]`).innerText();
+    merchRangeOk = merchRangeOk && lblTxt.includes('400');
+  }
+  record('Student', 'Admission Merchandise Order & Inch Variation Price Switching (₹350–₹400)', stuMerchHtml.includes('ORD-') && merchRangeOk);
 
   await stuPage.goto(`${BASE_URL}/student/vacations`, { waitUntil: 'domcontentloaded' });
   const vacHtml = await stuPage.content();

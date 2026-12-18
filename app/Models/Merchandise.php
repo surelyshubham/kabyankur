@@ -46,6 +46,36 @@ class Merchandise
         return null;
     }
 
+    public static function getVariationPrices(array $prod): array
+    {
+        $basePrice = (float)($prod['price'] ?? 0);
+        $sizes = json_decode((string)($prod['sizes_json'] ?? '[]'), true);
+        if (!is_array($sizes) || empty($sizes)) {
+            $sizes = ['Standard'];
+        }
+        $rawMap = json_decode((string)($prod['size_prices_json'] ?? '[]'), true);
+        if (!is_array($rawMap)) {
+            $rawMap = [];
+        }
+        $result = [];
+        foreach ($sizes as $sz) {
+            $label = trim((string)$sz);
+            if ($label === '') continue;
+            $result[$label] = isset($rawMap[$label]) ? max(0, (float)$rawMap[$label]) : $basePrice;
+        }
+        return $result;
+    }
+
+    public static function formatPriceDisplay(array $prod): string
+    {
+        $min = (float)($prod['price'] ?? 0);
+        $max = isset($prod['max_price']) && $prod['max_price'] !== null ? (float)$prod['max_price'] : $min;
+        if ($max > $min) {
+            return '₹' . number_format($min, 0) . ' – ₹' . number_format($max, 0);
+        }
+        return '₹' . number_format($min, 0);
+    }
+
     public static function saveProduct(array $data, ?array $imageFile = null): int
     {
         $pdo = Database::getInstance()->getConnection();
@@ -53,12 +83,41 @@ class Merchandise
         $uploadedUrl = self::uploadImage($imageFile);
         $imageUrl = $uploadedUrl ?: sanitize($data['image_url'] ?? '');
 
-        $sizesRaw = trim((string)($data['sizes_csv'] ?? 'S,M,L,XL'));
-        $sizes = array_values(array_filter(array_map('trim', explode(',', $sizesRaw))));
-        if (empty($sizes)) {
-            $sizes = ['Standard'];
+        $basePrice = max(0, (float)($data['price'] ?? 0));
+        $labelsIn = $data['size_labels'] ?? [];
+        $pricesIn = $data['size_prices'] ?? [];
+
+        $sizes = [];
+        $sizePrices = [];
+        if (is_array($labelsIn) && !empty($labelsIn)) {
+            foreach ($labelsIn as $idx => $rawLabel) {
+                $label = trim(sanitize((string)$rawLabel));
+                if ($label === '') continue;
+                $pVal = isset($pricesIn[$idx]) && $pricesIn[$idx] !== '' ? max(0, (float)$pricesIn[$idx]) : $basePrice;
+                if (!isset($sizePrices[$label])) {
+                    $sizes[] = $label;
+                }
+                $sizePrices[$label] = $pVal;
+            }
         }
+
+        if (empty($sizes)) {
+            $sizesRaw = trim((string)($data['sizes_csv'] ?? '24",26",28",30",32",34"'));
+            $sizes = array_values(array_filter(array_map('trim', explode(',', $sizesRaw))));
+            if (empty($sizes)) {
+                $sizes = ['Standard'];
+            }
+            foreach ($sizes as $sz) {
+                $sizePrices[$sz] = $basePrice;
+            }
+        }
+
+        $minPrice = min($sizePrices);
+        $maxPriceVal = max($sizePrices);
+        $maxPrice = ($maxPriceVal > $minPrice) ? $maxPriceVal : null;
+
         $sizesJson = json_encode($sizes, JSON_UNESCAPED_UNICODE);
+        $sizePricesJson = json_encode($sizePrices, JSON_UNESCAPED_UNICODE);
 
         $nameEn = sanitize($data['name_en'] ?? '');
         $nameBn = sanitize($data['name_bn'] ?? '');
@@ -76,8 +135,8 @@ class Merchandise
             $stmt = $pdo->prepare('
                 UPDATE merchandise_products
                 SET name_bn = ?, name_en = ?, description_bn = ?, description_en = ?,
-                    category = ?, price = ?, delivery_charge = ?, image_url = ?,
-                    sizes_json = ?, sort_order = ?, is_active = ?
+                    category = ?, price = ?, max_price = ?, delivery_charge = ?, image_url = ?,
+                    sizes_json = ?, size_prices_json = ?, sort_order = ?, is_active = ?
                 WHERE id = ?
             ');
             $stmt->execute([
@@ -86,10 +145,12 @@ class Merchandise
                 sanitize($data['description_bn'] ?? ''),
                 sanitize($data['description_en'] ?? ''),
                 in_array($data['category'] ?? 'tshirt', ['tshirt', 'uttoriyo', 'bundle', 'other'], true) ? $data['category'] : 'tshirt',
-                max(0, (float)($data['price'] ?? 0)),
+                $minPrice,
+                $maxPrice,
                 0.00,
                 $imageUrl ?: null,
                 $sizesJson,
+                $sizePricesJson,
                 (int)($data['sort_order'] ?? 0),
                 isset($data['is_active']) ? (int)$data['is_active'] : 1,
                 $id,
@@ -99,8 +160,8 @@ class Merchandise
 
         $stmt = $pdo->prepare('
             INSERT INTO merchandise_products
-                (slug, name_bn, name_en, description_bn, description_en, category, price, delivery_charge, image_url, sizes_json, is_active, sort_order)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
+                (slug, name_bn, name_en, description_bn, description_en, category, price, max_price, delivery_charge, image_url, sizes_json, size_prices_json, is_active, sort_order)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
         ');
         $stmt->execute([
             $slug,
@@ -109,10 +170,12 @@ class Merchandise
             sanitize($data['description_bn'] ?? ''),
             sanitize($data['description_en'] ?? ''),
             in_array($data['category'] ?? 'tshirt', ['tshirt', 'uttoriyo', 'bundle', 'other'], true) ? $data['category'] : 'tshirt',
-            max(0, (float)($data['price'] ?? 0)),
+            $minPrice,
+            $maxPrice,
             0.00,
             $imageUrl ?: null,
             $sizesJson,
+            $sizePricesJson,
             (int)($data['sort_order'] ?? 0),
         ]);
         return (int)$pdo->lastInsertId();
@@ -143,7 +206,8 @@ class Merchandise
             if (!$prod || !(int)$prod['is_active']) {
                 continue;
             }
-            $unitPrice = (float)$prod['price'];
+            $varPrices = self::getVariationPrices($prod);
+            $unitPrice = isset($varPrices[$size]) ? (float)$varPrices[$size] : (float)$prod['price'];
             $lineTotal = $unitPrice * $qty;
             $subtotal += $lineTotal;
             $deliveryCharge = 0.0;

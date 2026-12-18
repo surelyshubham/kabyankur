@@ -281,19 +281,22 @@
           <?php if (!empty($merchProducts)): ?>
             <div style="display:grid; gap:10px;">
               <?php foreach ($merchProducts as $mp): ?>
-                <?php $mpSizes = json_decode((string)($mp['sizes_json'] ?? '["Standard"]'), true) ?: ['Standard']; ?>
+                <?php
+                  $varPrices = Merchandise::getVariationPrices($mp);
+                  $firstPrice = !empty($varPrices) ? (float)reset($varPrices) : (float)$mp['price'];
+                ?>
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; background:#FFF; border:1px solid var(--border); border-radius:8px; padding:10px 12px; flex-wrap:wrap;">
                   <label style="display:flex; align-items:center; gap:8px; cursor:pointer; flex:1; min-width:200px;">
                     <input type="checkbox" name="merch_product_ids[]" value="<?= (int)$mp['id'] ?>" class="reg-merch-check"
-                           data-price="<?= (float)$mp['price'] ?>"
+                           data-price="<?= $firstPrice ?>"
                            style="width:17px; height:17px; accent-color:var(--gold-deep);">
                     <span style="font-size:13.5px; font-weight:600;">
-                      <?= e(Language::field($mp, 'name')) ?> — <strong>₹<?= format_num_lang((int)$mp['price']) ?></strong>
+                      <?= e(Language::field($mp, 'name')) ?> — <strong class="font-en"><?= e(Merchandise::formatPriceDisplay($mp)) ?></strong>
                     </span>
                   </label>
-                  <select name="merch_sizes[<?= (int)$mp['id'] ?>]" class="form-control" style="width:auto; padding:5px 10px; font-size:12.5px;">
-                    <?php foreach ($mpSizes as $ms): ?>
-                      <option value="<?= e($ms) ?>"><?= e($ms) ?></option>
+                  <select name="merch_sizes[<?= (int)$mp['id'] ?>]" class="form-control reg-merch-size" data-id="<?= (int)$mp['id'] ?>" style="width:auto; padding:5px 10px; font-size:12.5px;">
+                    <?php foreach ($varPrices as $ms => $msPrice): ?>
+                      <option value="<?= e($ms) ?>" data-price="<?= (float)$msPrice ?>"><?= e($ms) ?> — ₹<?= format_num_lang((int)$msPrice) ?></option>
                     <?php endforeach; ?>
                   </select>
                 </div>
@@ -313,12 +316,20 @@
         <script>
         (function(){
           const checks = document.querySelectorAll('.reg-merch-check');
+          const sizeSels = document.querySelectorAll('.reg-merch-size');
           const out = document.getElementById('reg-merch-total');
           if (!out) return;
           const isEn = <?= $lang === 'en' ? 'true' : 'false' ?>;
           function calc(){
             let sub = 0;
             checks.forEach(c => {
+              const sel = document.querySelector('.reg-merch-size[data-id="' + c.value + '"]');
+              if (sel) {
+                const opt = sel.options[sel.selectedIndex];
+                if (opt?.dataset?.price !== undefined) {
+                  c.dataset.price = opt.dataset.price;
+                }
+              }
               if (c.checked) {
                 sub += parseFloat(c.dataset.price || '0');
               }
@@ -328,6 +339,7 @@
               : '';
           }
           checks.forEach(c => c.addEventListener('change', calc));
+          sizeSels.forEach(s => s.addEventListener('change', calc));
         })();
         </script>
 

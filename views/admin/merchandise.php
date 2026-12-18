@@ -24,17 +24,28 @@
         </select>
       </div>
       <div class="form-group">
-        <label class="form-label"><?= $lang === 'en' ? 'Price (₹) *' : 'মূল্য (₹) *' ?></label>
-        <input type="number" step="0.01" name="price" id="prod_price" class="form-control" value="380" required>
-      </div>
-      <div class="form-group">
-        <label class="form-label"><?= $lang === 'en' ? 'Sizes (comma-separated)' : 'সাইজ (কমা দিয়ে)' ?></label>
-        <input type="text" name="sizes_csv" id="prod_sizes" class="form-control" value="XS,S,M,L,XL">
+        <label class="form-label"><?= $lang === 'en' ? 'Base / Starting Price (₹) *' : 'বেস / শুরুর মূল্য (₹) *' ?></label>
+        <input type="number" step="0.01" name="price" id="prod_price" class="form-control" value="350" required>
       </div>
       <div class="form-group">
         <label class="form-label"><?= $lang === 'en' ? 'Product Image Upload' : 'পণ্যের ছবি আপলোড' ?></label>
         <input type="file" name="image_file" class="form-control" accept="image/jpeg,image/png,image/webp">
       </div>
+    </div>
+
+    <div style="background:var(--paper); border:1px solid var(--border); border-radius:10px; padding:14px; margin-bottom:16px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <div>
+          <strong style="font-size:14px;">📏 <?= $lang === 'en' ? 'Size / Inch Variations & Prices (Add as many as needed)' : 'সাইজ / ইঞ্চি ভ্যারিয়েশন ও মূল্য (যত খুশি যোগ করুন)' ?></strong>
+          <div style="font-size:12px; color:var(--ink-muted);">
+            <?= $lang === 'en' ? 'Set different prices per size in inches (e.g. 24", 26", 28" = ₹350 and 30", 32", 34" = ₹400). Range updates automatically.' : 'প্রতিটি সাইজের (ইঞ্চিতে) আলাদা দাম দিন, যেমন 24", 26" = ₹৩৫০ এবং 30", 32" = ₹৪০০।' ?>
+          </div>
+        </div>
+        <button type="button" onclick="addVarRow('', document.getElementById('prod_price').value || '350')" class="btn btn-outline" style="padding:5px 12px; font-size:12.5px;">
+          + <?= $lang === 'en' ? 'Add Variation' : 'নতুন সাইজ যোগ করুন' ?>
+        </button>
+      </div>
+      <div id="prod_vars_container" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:8px;"></div>
     </div>
     <div class="form-group">
       <label class="form-label"><?= $lang === 'en' ? 'Or Image URL' : 'অথবা ছবির লিংক' ?></label>
@@ -80,8 +91,17 @@
               <?php endif; ?>
             </td>
             <td><strong><?= e(Language::field($p, 'name')) ?></strong><br><small style="color:var(--ink-muted);"><?= e($p['category']) ?></small></td>
-            <td class="font-en">₹<?= number_format((float)$p['price'], 0) ?></td>
-            <td class="font-en"><small><?= e(implode(', ', json_decode((string)($p['sizes_json'] ?? '[]'), true) ?: [])) ?></small></td>
+            <td class="font-en"><strong><?= e(Merchandise::formatPriceDisplay($p)) ?></strong></td>
+            <td class="font-en"><small>
+              <?php
+                $vMap = Merchandise::getVariationPrices($p);
+                $vParts = [];
+                foreach ($vMap as $vLabel => $vPrice) {
+                    $vParts[] = $vLabel . ' (₹' . number_format($vPrice, 0) . ')';
+                }
+                echo e(implode(', ', $vParts));
+              ?>
+            </small></td>
             <td><span class="badge badge-<?= (int)$p['is_active'] ? 'success' : 'danger' ?>"><?= (int)$p['is_active'] ? 'Active' : 'Hidden' ?></span></td>
             <td style="white-space:nowrap;">
               <button type="button" class="btn btn-outline" style="padding:4px 10px; font-size:12px;"
@@ -159,23 +179,62 @@
 </div>
 
 <script>
+const DEFAULT_INCH_VARS = [
+  ['24"', '350'], ['26"', '350'], ['28"', '350'],
+  ['30"', '400'], ['32"', '400'], ['34"', '400']
+];
+
+function addVarRow(labelVal = '', priceVal = '350') {
+  const wrap = document.getElementById('prod_vars_container');
+  const row = document.createElement('div');
+  row.className = 'var-row';
+  row.style.cssText = 'display:flex; gap:6px; align-items:center; background:#fff; border:1px solid var(--border); border-radius:8px; padding:6px 8px;';
+  row.innerHTML = `
+    <input type="text" name="size_labels[]" class="form-control" placeholder='e.g. 24" or Standard' style="padding:5px 8px; font-size:12.5px; flex:1; min-width:70px;">
+    <input type="number" step="0.01" name="size_prices[]" class="form-control" placeholder="₹ Price" style="padding:5px 8px; font-size:12.5px; width:82px;">
+    <button type="button" onclick="this.closest('.var-row').remove()" title="Remove" style="border:none; background:transparent; color:var(--danger); cursor:pointer; font-weight:700; font-size:14px; padding:2px 4px;">✕</button>
+  `;
+  const inputs = row.querySelectorAll('input');
+  inputs[0].value = labelVal;
+  inputs[1].value = priceVal;
+  wrap.appendChild(row);
+}
+
+function loadVarRows(rows) {
+  const wrap = document.getElementById('prod_vars_container');
+  wrap.innerHTML = '';
+  rows.forEach(([lbl, pr]) => addVarRow(lbl, pr));
+}
+
 function editProd(p) {
   document.getElementById('prod_id').value = p.id || 0;
   document.getElementById('prod_name_bn').value = p.name_bn || '';
   document.getElementById('prod_name_en').value = p.name_en || '';
   document.getElementById('prod_category').value = p.category || 'tshirt';
   document.getElementById('prod_price').value = p.price || 0;
+
+  let rows = [];
   try {
-    const arr = JSON.parse(p.sizes_json || '["Standard"]');
-    document.getElementById('prod_sizes').value = Array.isArray(arr) ? arr.join(',') : 'Standard';
-  } catch (e) { document.getElementById('prod_sizes').value = 'Standard'; }
+    const sizes = JSON.parse(p.sizes_json || '[]');
+    const pmap = JSON.parse(p.size_prices_json || '{}');
+    if (Array.isArray(sizes) && sizes.length > 0) {
+      rows = sizes.map(sz => [sz, (pmap && pmap[sz] !== undefined) ? pmap[sz] : (p.price || 0)]);
+    }
+  } catch (e) {}
+  if (!rows.length) rows = [['Standard', p.price || 0]];
+  loadVarRows(rows);
+
   document.getElementById('prod_image_url').value = p.image_url || '';
   document.getElementById('prod_desc_bn').value = p.description_bn || '';
   document.getElementById('prod_desc_en').value = p.description_en || '';
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
+
 function resetProdForm() {
   document.getElementById('prod_id').value = 0;
   document.querySelector('form[action*="merchandise/product/save"]').reset();
+  loadVarRows(DEFAULT_INCH_VARS);
 }
+
+loadVarRows(DEFAULT_INCH_VARS);
 </script>

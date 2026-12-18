@@ -12,7 +12,10 @@
     <?= csrf_field() ?>
     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:18px; margin-bottom:22px;">
       <?php foreach ($products as $p): ?>
-        <?php $sizes = json_decode((string)($p['sizes_json'] ?? '["Standard"]'), true) ?: ['Standard']; ?>
+        <?php
+          $varPrices = Merchandise::getVariationPrices($p);
+          $firstPrice = !empty($varPrices) ? (float)reset($varPrices) : (float)$p['price'];
+        ?>
         <div style="border:1.5px solid var(--border); border-radius:14px; overflow:hidden; background:var(--surface); display:flex; flex-direction:column;">
           <?php if (!empty($p['image_url'])): ?>
             <img src="<?= e($p['image_url']) ?>" alt="<?= e(Language::field($p, 'name')) ?>" style="width:100%; height:170px; object-fit:cover;">
@@ -20,7 +23,7 @@
           <div style="padding:16px; flex:1; display:flex; flex-direction:column;">
             <label style="display:flex; align-items:flex-start; gap:10px; cursor:pointer; margin-bottom:8px;">
               <input type="checkbox" name="product_ids[]" value="<?= (int)$p['id'] ?>" class="merch-check"
-                     data-price="<?= (float)$p['price'] ?>"
+                     data-price="<?= $firstPrice ?>"
                      style="margin-top:4px; width:18px; height:18px; accent-color:var(--gold-deep);">
               <div>
                 <strong style="font-size:16px; display:block;"><?= e(Language::field($p, 'name')) ?></strong>
@@ -29,13 +32,14 @@
             </label>
 
             <div style="margin-top:auto; padding-top:12px; border-top:1px dashed var(--border);">
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                <span style="font-size:18px; font-weight:800; color:var(--gold-deep);">₹<?= format_num_lang((int)$p['price']) ?></span>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:6px;">
+                <span style="font-size:17px; font-weight:800; color:var(--gold-deep);" class="font-en"><?= e(Merchandise::formatPriceDisplay($p)) ?></span>
+                <small class="merch-selected-price font-en" data-id="<?= (int)$p['id'] ?>" style="font-size:12px; color:var(--ink-muted); font-weight:600;">Selected: ₹<?= number_format($firstPrice, 0) ?></small>
               </div>
               <div style="display:grid; grid-template-columns:1fr 90px; gap:8px;">
-                <select name="sizes[<?= (int)$p['id'] ?>]" class="form-control" style="padding:7px 10px; font-size:13px;">
-                  <?php foreach ($sizes as $sz): ?>
-                    <option value="<?= e($sz) ?>"><?= e($sz) ?></option>
+                <select name="sizes[<?= (int)$p['id'] ?>]" class="form-control merch-size" data-id="<?= (int)$p['id'] ?>" style="padding:7px 10px; font-size:13px;">
+                  <?php foreach ($varPrices as $sz => $szPrice): ?>
+                    <option value="<?= e($sz) ?>" data-price="<?= (float)$szPrice ?>"><?= e($sz) ?> — ₹<?= format_num_lang((int)$szPrice) ?></option>
                   <?php endforeach; ?>
                 </select>
                 <input type="number" name="quantities[<?= (int)$p['id'] ?>]" value="1" min="1" max="10"
@@ -115,12 +119,25 @@
 <script>
 (function() {
   const checks = document.querySelectorAll('.merch-check');
+  const sizeSels = document.querySelectorAll('.merch-size');
   const qtys = document.querySelectorAll('.merch-qty');
   const preview = document.getElementById('merch-total-preview');
   const isEn = <?= $lang === 'en' ? 'true' : 'false' ?>;
+  function syncPriceFor(pid) {
+    const sel = document.querySelector('.merch-size[data-id="' + pid + '"]');
+    const chk = document.querySelector('.merch-check[value="' + pid + '"]');
+    const lbl = document.querySelector('.merch-selected-price[data-id="' + pid + '"]');
+    if (sel && chk) {
+      const opt = sel.options[sel.selectedIndex];
+      const pr = parseFloat(opt?.dataset?.price || chk.dataset.price || '0');
+      chk.dataset.price = pr;
+      if (lbl) lbl.textContent = (isEn ? 'Selected: ₹' : 'নির্বাচিত: ₹') + pr.toFixed(0);
+    }
+  }
   function recalc() {
     let sub = 0;
     checks.forEach(c => {
+      syncPriceFor(c.value);
       if (c.checked) {
         const pid = c.value;
         const qEl = document.querySelector('.merch-qty[data-id="' + pid + '"]');
@@ -133,6 +150,8 @@
       : `মোট মূল্য: ₹${sub.toFixed(0)}`;
   }
   checks.forEach(c => c.addEventListener('change', recalc));
+  sizeSels.forEach(s => s.addEventListener('change', recalc));
   qtys.forEach(q => q.addEventListener('input', recalc));
+  recalc();
 })();
 </script>
